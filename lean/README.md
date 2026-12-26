@@ -25,9 +25,9 @@ The replay uses the same Lean kernel. It is an additional consistency check. To 
 import Research
 #check HHW.exact27_concrete
 #check HHW.one_third_iff
-#check HHW.dStar_through_34
+#check HHW.dStar_through_37
 #print axioms HHW.one_third_iff
-#print axioms HHW.through_34
+#print axioms HHW.through_twelve_or_37
 ```
 
 The expected axioms for these two theorems are `propext`, `Classical.choice` and `Quot.sound`. The finite computations use kernel reduction. No part of the proof invokes a native decision oracle or assumes the output of a search.
@@ -46,6 +46,11 @@ The arguments of `M n d` are the item count and then the known number of defecti
 | `Profile`, `Fan`, `Choice` | `Profile.optimal_constant`, `Profile.sharp_envelope`, `Profile.optimize` | Sharp affine bounds and an optimal starting point for a restricted counting argument |
 | `Extension` | `B_ten`, `through_ten`, `dStar_through_31` | B(10) = 29 and the classification through d = 10 or n = 31 |
 | `Next` | `B_eleven`, `through_eleven`, `dStar_through_34` | B(11) = 32 and the classification through d = 11 or n = 34 |
+| `Scale`, `Further` | `Scale.notSolvable_34_11_31`, `B_twelve`, `dStar_through_37` | B(12) = 35 and the classification through d = 12 or n = 37 |
+| `Further` | `extend_endpoint`, `first_strict_failure` | Consequences of one more endpoint and the shape of a possible first failure below the diagonal |
+| `Synchronization` | `Synchronization.common_iff`, `Synchronization.parity_first_counts` | One tree for all smaller layers, with at most one bit unresolved, and lower bounds at a prescribed first query |
+| `ParityMax`, `ParityChoice`, `ParityGraph` | `ParityMax.maximum_sparse`, `ParityChoice.optimize`, `ParityGraph.strict_improvement` | Extremal and optimized counts, including the 13-item separation |
+| `TwoGood` | `TwoGood.individual_iff` | Criterion for arbitrary side information with exactly two good items |
 | `Extension` | `strict_classification_iff` | A reduction of the strict version to infinitely many lower bounds. This theorem leaves that version open. |
 
 The module `Leu` also proves a classification of the shifted diagonal in `HHW.Leu.shifted_iff` and the simultaneous characterization of two-item increments in `HHW.Leu.moving_triple_iff`.
@@ -54,7 +59,7 @@ The module `Leu` also proves a classification of the shifted diagonal in `HHW.Le
 
 1. Read `Model.lean` and `Concrete.lean` first. The latter relates decision trees on masks to actual nonempty pools and Boolean vectors. `HHW.exact27_concrete` states both directions of the height 25 result directly in terms of such trees.
 2. `Upper/Program.lean` proves the soundness of local strategy instructions. `Upper/Proof/` and `Upper/Certified.lean` prove all 474 fragments and 623 composition steps of the 26-item strategy.
-3. `Lower/` proves the lower-bound rules and checks 696 rows for the exact values near n = 27. `Boundary/Rows/` supplies another 3,804 rows for the smaller cases. `Longer/Ten.lean` concludes the extra lower bound at (28,9). The lower bounds allow arbitrary tests.
+3. `Lower/` proves the lower-bound rules and checks 696 rows for the exact values near n = 27. `Boundary/Rows/` supplies another 3,804 rows for the smaller cases. `Longer/Ten.lean` concludes the extra lower bound at (28,9). The roots at 31 and 34 items are in `Longer/Eleven.lean` and `Scale.lean`. The latter uses 966 rows, with a packed difference calculation in `Scale/Dynamic.lean`. The lower bounds allow arbitrary tests.
 4. `Monotone.lean`, `BoundaryRule.lean` and `Consequences.lean` prove the structural arguments. The premises of the conditional results are discharged in the final modules.
 5. `Audit.lean` and `Lower/Audit.lean` contain test cases, including malformed witnesses and false leaves.
 

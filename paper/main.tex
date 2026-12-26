@@ -56,11 +56,10 @@ counterexample at $(n,d)=(27,9)$, including a decision tree of height
 $25$ and a proof that this height is optimal. This is
 the smallest counterexample in both parameters. In fact,
 $\M(3d,d)=3d-1$ holds for positive integers $d$ precisely when $d\le 8$.
-The proof reduces the classification to two finite bounds,
-$\M(26,8)\le 23$ and $\M(23,7)\ge 21$. A recurrence for the last
-population size at which individual testing is optimal explains how
-the first failure propagates. We supply the decision trees, independent
-verification programs and Lean proofs.
+This follows from $\M(26,8)\le23$, $\M(23,7)\ge21$ and a threshold
+recurrence. Three further lower bounds classify optimality of individual
+testing for $d\le12$ or $n\le37$. We supply decision trees,
+independent verification programs and Lean proofs.
 \end{abstract}
 
 \input{sections/intro}
@@ -70,6 +69,8 @@ verification programs and Lean proofs.
 \input{sections/lower}
 \input{sections/threshold}
 \input{sections/equivalent}
+\input{sections/extensions}
 \input{verification}
+\input{sections/verification-extra}
 \input{sections/closing}
 \end{document}

@@ -76,12 +76,11 @@ constant for an affine upper bound beyond the threshold and explicit
 equalities in the two constrained problems of Leu's Conjecture~4.
 
 \paragraph{Proof structure.}
-Section~\ref{sec:upper} constructs the counterexample. The reduction
-lemmas in Section~\ref{sec:reductions} serve two purposes. They justify
-the finite lower-bound checks in Section~\ref{sec:lower} and give the
-threshold recurrence in Section~\ref{sec:threshold}, where we prove
-Theorem~\ref{thm:main}. We then give explicit counterexamples to Leu's
-other three formulations. Section~\ref{sec:lean} describes the formal
-proofs. The supplementary material is available in the repository
-\repo. Unless indicated otherwise, run the finite checks in its
-\code{certificates/} directory with Python 3.10+ for scripts and C++17 for compiled checks.
+Sections~\ref{sec:upper}--\ref{sec:lower} establish the construction,
+reductions and finite lower bounds used to prove Theorem~\ref{thm:main}
+in Section~\ref{sec:threshold}. Section~\ref{sec:equivalent} relates
+Leu's conjectures to changes in the threshold.
+Section~\ref{sec:extensions} extends the classification to $d\le12$
+or $n\le37$. Section~\ref{sec:lean} describes the Lean proofs.
+The supplementary material is in \repo. Unless indicated otherwise,
+run the finite checks in \code{certificates/} with Python 3.10+ or C++17.

@@ -1,0 +1,59 @@
+\paragraph{Further thresholds and comparisons with prior information.}
+The module \code{Leu} proves~\eqref{eq:shifted} and
+Theorem~\ref{thm:moving}. The modules \code{Extension}, \code{Next}
+and \code{Further} prove Theorems~\ref{thm:endpoint} and~\ref{thm:finite}.
+The statements \code{strict\_classification\_iff},
+\code{through\_twelve\_or\_37} and \code{dStar\_through\_37} give
+Corollary~\ref{cor:strict}, the finite classification and
+equation~\eqref{eq:largertable}, respectively.
+The module \code{Research} imports \code{Further} and \code{Leu}.
+The following commands in \code{lean/} build the research proofs and
+regression tests, then replay the proofs.
+{\small
+\begin{verbatim}
+lake build +Research +Audit
+lake env leanchecker --fresh -v Research
+\end{verbatim}
+}
+
+\paragraph{Counting in the larger certificates.}
+For the first two tables in Table~\ref{tab:more} one can expand
+inclusion--exclusion at fixed numbers of pools. Another option
+handles up to eight small pools that are disjoint from one another
+and from every remaining constraint. After deleting known good items,
+an empty positive pool gives count zero. For an isolated pool of
+remaining size $k\le3$, adjoining this constraint updates the counts by
+\begin{equation}\label{eq:diff}
+    F_{\mathrm{new}}(i)=F(i)-F(i-k),\qquad F_0(i)=\binom{i}{d}.
+\end{equation}
+Here $i$ is the available population size. The subtracted term counts
+sets missing the new pool. Disjointness leaves every previously processed
+pool intact when the $k$ items are deleted. Inclusion--exclusion then
+accounts for the other constraints.
+
+For $34$ items, \code{Scale} uses six bits per item label and checks
+each relabeling for injectivity. Of the $966$ rows, $496$ use the
+ordinary checker, $304$ use a version that evaluates
+\eqref{eq:diff} in parallel, and $166$ reuse earlier results.
+The parallel computation starts from a table of $12\cdot35$ binomial
+coefficients for $0\le d\le11$ and $0\le i\le34$. Lean verifies each
+entry and its strict upper bound $2^{31}$. For fixed $d$ we store the
+counts as a single natural number
+\[
+     T=\sum_{i=0}^{34} F(i)\,2^{32i}.
+\]
+Shifting $T$ left by $32k$ bits puts $F(i-k)$ in column $i$ when
+$i\ge k$. Write $H$ for the mask containing the top bit of each
+$32$-bit column and $L$ for the mask containing the other bits. With
+bitwise operations the update is
+\[
+ T'=\bigl((H\lor (L\land T))-(L\land(T\ll 32k))\bigr)\land L .
+\]
+The top bit prevents borrowing across columns, even in columns for
+which no count is needed. In a column used by the proof the difference
+in~\eqref{eq:diff} is nonnegative by inclusion and is less than
+$2^{31}$. Its low $31$ bits therefore give the exact answer. An
+empty pool has $k=0$ and clears every column.
+The lemmas \code{Scale.choose\_step} and
+\code{Scale.Dynamic.prep\_count} justify the column arithmetic and
+the repeated updates. The checker still covers queries of every size.

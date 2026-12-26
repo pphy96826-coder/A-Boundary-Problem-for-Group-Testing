@@ -2,6 +2,8 @@
 
 The preceding argument determines exactly when individual testing
 is optimal on $n=3d$ and identifies the first failure in $d<n\le3d$.
+The strict criterion for all $n\ge27$ still requires the infinite
+family of lower bounds in Corollary~\ref{cor:strict}.
 One can ask a separate asymptotic question. For every fixed $c<3$, is
 individual testing optimal for every $d<n\le cd$ once $d$ is sufficiently
 large? The recurrence permits the deficit $3d-\B(d)$ to remain bounded
@@ -9,6 +11,20 @@ or to grow. In particular, the strict inequality~\eqref{eq:strict} is
 compatible with $\dstar(n)/n$ tending to $1/3$. This work does not
 decide that limit. For recent work on fixed ratios below three,
 see Wu and Peng~\cite{wu}.
+
+\paragraph{A separate counting result.}
+The companion paper \emph{One adaptive group-testing tree for several
+defective counts} is available at
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{\code{supplements/layers/layers.pdf}}.
+For any upward-closed prior family and $d<n$, the optimal height for
+exactly $d$ defectives also suffices when the count can be any of
+$d,d-2,d-4,\ldots$ down to zero or one. More generally, the same height
+suffices for any subfamily with at most $d$ defectives in which no two
+inputs differ on just one item. In a $13$-item example with $d=11$
+and $29$ known positive pairs, the larger parity class has $64$ inputs
+but a subfamily of $65$ satisfies this separation condition. This
+improves the counting lower bound from six tests to seven. The proofs
+above are independent of this result.
 
 \paragraph{Materials and disclosure.}
 The repository \repo\ contains the proof sources, decision trees and
@@ -23,6 +39,7 @@ exploration, strategy search, programming, Lean formalization and
 preparation of this manuscript. This is a research draft. We make no
 claim of priority for the counterexample or of journal peer review.
 
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{hhw}
 M.~C. Hu, F.~K. Hwang and J.~K. Wang.

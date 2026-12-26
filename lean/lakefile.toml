@@ -42,6 +42,9 @@ name = "Extent"
 name = "Fan"
 
 [[lean_lib]]
+name = "Further"
+
+[[lean_lib]]
 name = "HHW"
 
 [[lean_lib]]
@@ -63,6 +66,15 @@ name = "Monotone"
 name = "Next"
 
 [[lean_lib]]
+name = "ParityChoice"
+
+[[lean_lib]]
+name = "ParityGraph"
+
+[[lean_lib]]
+name = "ParityMax"
+
+[[lean_lib]]
 name = "Profile"
 
 [[lean_lib]]
@@ -72,10 +84,19 @@ name = "Propagation"
 name = "Research"
 
 [[lean_lib]]
+name = "Scale"
+
+[[lean_lib]]
+name = "Synchronization"
+
+[[lean_lib]]
 name = "Theory"
 
 [[lean_lib]]
 name = "Triple"
+
+[[lean_lib]]
+name = "TwoGood"
 
 [[lean_lib]]
 name = "Upper"

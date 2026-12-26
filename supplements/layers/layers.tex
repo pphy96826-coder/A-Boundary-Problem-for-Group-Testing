@@ -1,0 +1,423 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={One adaptive group-testing tree for several defective counts},
+ pdfauthor={pphy96826-coder},pdfsubject={Parity, independent sets and adaptive OR testing},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}One adaptive group-testing tree for several defective counts}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\dist}{\mathop{\rm dist}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries One adaptive group-testing tree\\[2pt]for several defective counts}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+A worst-case height bound for identifying exactly $d$ defectives also
+permits recovery when the count is only known to belong to
+$\{d,d-2,d-4,\ldots\}$. This holds with arbitrary upward-closed prior
+information and $d<n$. We construct a single tree on all inputs with
+at most $d$ defectives whose leaves have Hamming diameter at most one.
+Its restriction to any independent set of the induced cube graph
+gives a counting bound. We determine when the parity count attains
+this bound, exhibit a strict separation, and optimize the choice of
+layer when the count is combined with positive-pair compression.
+\end{abstract}
+
+\section{One tree before the count is specified}
+
+An unknown set $D\subseteq[n]$ contains the defective items. A test of
+$Q\subseteq[n]$ returns the bit $\mathbf 1\{D\cap Q\ne\varnothing\}$.
+Tests are noiseless and adaptive. We minimize the worst-case number
+of tests subject to exact recovery on the promised inputs. Denote this
+minimum by $T(\A)$ for a family $\A$, with $T(\varnothing)=0$. Write
+$M(n,d)$ for the value on all $d$-subsets of $[n]$.
+
+Let $\F\subseteq 2^{[n]}$ be upward closed, so every superset of a
+member also belongs to $\F$. For instance, after some positive tests we
+may require the input to meet each corresponding pool. Negative pools
+can simply be removed from the ground set. Write
+\[
+  \F_k=\{D\in\F:|D|=k\},\qquad V_d=\bigcup_{k=0}^d\F_k.
+\]
+Two inputs are \emph{adjacent} if they differ on just one item. Call a
+family \emph{separated} if it contains no adjacent pair.
+
+Hwang, Song and Du~\cite{hsd} showed how to pass from a known count
+to an upper bound on that count with at most one additional test.
+We use the last negative answer in their argument
+\cite[Lemmas 1.10 and 2.3]{allemann} to retain the original height.
+The price is a single potentially undetermined item at each leaf.
+
+\begin{theorem}\label{thm:common}
+For $0\le d<n$, the following two heights are equal.
+\begin{enumerate}
+\item The minimum height $T(\F_d)$ of a tree identifying the exact layer.
+\item The minimum height of a tree on $V_d$ in which the inputs at each
+leaf have Hamming diameter at most one.
+\end{enumerate}
+Any informative first test of a tree for the first task can be retained
+in a tree of the same height bound for the second.
+\end{theorem}
+
+\begin{proof}
+Distinct exact inputs differ on at least two items, so any tree for the
+second task solves the first. Conversely take an exact tree of height at
+most $h$. If the exact layer is empty then so is $V_d$, by upward
+closure. Otherwise contract each node whose answer is predetermined
+on the exact inputs reaching it. Every remaining node is reached by
+an exact input. An informative root survives this operation.
+
+Route the smaller inputs down the pruned tree. Consider a leaf reached
+by some $A$ with $|A|<d$. Let $U$ consist of the items not excluded by
+any negative answer on this path. An exact input reaches the same
+leaf, so $|U|\ge d$. Every $d$-subset of $U$ containing $A$ is feasible
+and follows this path. Uniqueness therefore forces $|U|=d$.
+
+Since $d<n$, some test has excluded an item. The final answer must be
+negative. Otherwise the parent already had the same $U$ and hence only
+one possible exact input, contrary to pruning. Choose an item $y$
+newly excluded by this last answer. Put
+\[
+ X=\{x\in U: U\setminus\{x\}\text{ belongs to }\F
+                 \text{ and meets every positive pool on the path}\}.
+\]
+Every input at the leaf contains $U\setminus X$. In fact, if an input
+omits $x$, augmenting it to $U\setminus\{x\}$ certifies $x\in X$.
+
+For each $x\in X$ the sibling branch contains
+$(U\setminus\{x\})\cup\{y\}$. On this family a nonconstant OR test
+can single out at most one possible omitted item. It must avoid $y$
+and meet $U$ in exactly one item. Consequently the sibling subtree
+has height at least $|X|-1$. Both children have the same depth, so
+we may append $|X|-1$ singleton tests at our leaf, one for each
+item of $X$ except a chosen last item. The resulting leaves have the
+required diameter. Leaves reached only by an exact input need no
+change. All extensions fit within height $h$.
+\end{proof}
+
+\begin{corollary}\label{cor:simultaneous}
+The same tree, with a decoder appropriate to the promise, identifies
+every separated subfamily $\A\subseteq V_d$. If $\F_d\subseteq\A$, then
+$T(\A)=T(\F_d)$. In particular
+\[
+ T\Bigl(\bigcup_{j\ge0,\ 2j\le d}\F_{d-2j}\Bigr)=T(\F_d),
+ \qquad T(V_d)\le T(\F_d)+1 .
+\]
+\end{corollary}
+\begin{proof}
+A leaf has at most two inputs and any two distinct inputs there are
+adjacent. A separated family meets it at most once. If the entire
+exact layer is included it also gives the reverse inequality. A final
+singleton test distinguishes any remaining adjacent pair.
+\end{proof}
+
+If $d=n$, the full exact layer is a singleton while the same-parity
+promise already contains two distinct inputs for $n=2$. The strict
+inequality $d<n$ thus matters. The construction introduces only
+singleton tests and can also preserve any pathwise bound on the
+number of tests of size at least two.
+
+\section{Counting with the cube graph}
+
+Join adjacent inputs of $V_d$ by an edge to form a bipartite graph $G$.
+Write $\alpha(G)$ for its independence number. If height $h$ suffices
+on the exact layer, Corollary~\ref{cor:simultaneous} gives
+\begin{equation}\label{eq:alpha}
+ 2^h\ge\alpha(G)\ge
+ \max\left\{\sum_{\substack{k\le d\\k\text{ even}}}|\F_k|,
+            \sum_{\substack{k\le d\\k\text{ odd}}}|\F_k|\right\}.
+\end{equation}
+This also has a direct matching interpretation. The leaves containing
+two inputs form a matching, so there are at least $|V_d|-\nu(G)$
+nonempty leaves, where $\nu$ is maximum matching size. By K\H{o}nig's
+theorem this is $\alpha(G)$. The bound alone does not guarantee a
+decision tree attaining this number of leaves.
+
+One can apply \eqref{eq:alpha} separately to both outcomes of an
+informative first test $Q$. If $V^+$ and $V^-$ partition $V_d$ according
+to the outcome, then
+\[
+          \max\{\alpha(G[V^+]),\alpha(G[V^-])\}\le 2^{h-1}.
+\]
+This follows by retaining $Q$ in Theorem~\ref{thm:common}. It applies even
+when the reduced population in a branch has size exactly $d$ and a
+fresh use of the theorem there would be invalid.
+
+\begin{proposition}\label{prop:parity}
+The parity class of $d$ attains $\alpha(G)$ under either of two
+conditions.
+\begin{enumerate}
+\item $2d\le n+1$.
+\item Some item $u$ is free, in the sense that toggling membership of
+$u$ never changes membership in $\F$.
+\end{enumerate}
+In particular, for the full cube and every $0\le d<n$,
+\begin{equation}\label{eq:prefix}
+       \alpha(G)=\sum_{j=0}^{\lfloor d/2\rfloor}\binom n{d-2j}
+                         =\sum_{i=0}^d\binom{n-1}i.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For the first case, let $I$ be any independent set and take
+$k=d-1,d-3,\ldots$ down to zero or one. Each chosen $k$-set excludes
+$n-k$ supersets in $\F_{k+1}$ by upward closure. Each excluded set
+accounts for at most $k+1$ such incidences. Since $n-k\ge k+1$,
+\[
+ |I\cap\F_k|\ \le\ |\F_{k+1}\setminus I|.
+\]
+Summing over these disjoint pairs of layers and allowing the whole
+zero layer when unpaired proves the bound. For the second case, toggle
+the free item in every vertex whose parity differs from $d$. Each
+such vertex has size at most $d-1$, so its image remains in $V_d$.
+The map is injective and pairs the entire opposite class with different
+vertices of the class of $d$. An independent set takes at most one
+from each pair. Pascal's identity gives the second equality in
+\eqref{eq:prefix}.
+\end{proof}
+
+\paragraph{A strict improvement beyond both parity counts.}
+Take $n=13$ and $d=11$. On the items form a graph $H$ consisting of
+$K_{4,4,4}$ and an extra vertex joined by a single edge to one original
+vertex. Declare every nonedge of $H$ to be a positive pair. There are
+$\binom{13}2-49=29$ such conditions. A set of defectives is feasible
+precisely when its complement is a clique in $H$. For inputs in $V_d$
+the clique has at least two vertices. The only possibilities are $49$
+edges and $64$ triangles. Thus the better of the two parity counts
+requires six tests. The $64$ triangles together with the pendant edge
+give $65$ mutually nonadjacent inputs, forcing at least seven tests.
+
+In fact $\alpha(G)=65$. Each of the $48$ nonpendant edges is in four
+triangles, while a triangle contains just three edges. Any selection of
+$r$ nonpendant edges therefore excludes at least $4r/3$ triangles.
+Adding the possible pendant edge gives the asserted maximum. This
+example compares two counting bounds. Its actual cost is eleven, as
+the next result shows.
+
+\subsection{Exactly two good items}
+
+Let $n\ge2$ and let a graph $H$ on the items describe the possible
+pairs of good items. All other items are defective. Its complement
+$\overline H$ consists of pairs known to be positive. For $n=2$ the
+answer is determined without testing.
+
+\begin{theorem}\label{thm:two}
+Individual testing at cost $n-1$ is optimal precisely when
+$\overline H$ has at least three connected components.
+\end{theorem}
+\begin{proof}
+If there are at most two components, take a spanning forest of
+$\overline H$ and remove leaves one at a time, testing the removed
+vertex individually. Stop when two vertices remain or a good item
+is found. In the first case both remaining items must be good.
+In the second, a surviving neighbor of the good item in the forest
+must be defective. Knowing this extra item saves one test on the
+remaining population. A leaf with a neighbor exists whenever at
+least three vertices remain.
+
+Conversely, group the components into three nonempty parts. All
+cross-part pairs are possible. Restrict to these pairs, and suppose
+height $n-2$ suffices. Follow positive answers. A singleton test
+removes a vertex, while any larger test rules out at most one pair.
+If $m$ vertices remain in three nonempty parts and $k$ tests have
+not removed a vertex, then the remaining budget is $m-2-k$.
+Before the $k$ possible edge deletions the complete tripartite graph
+has at least $2m-3$ edges, minimized by sizes $1,1,m-2$.
+Thus at least $2m-3-k\ge m-1$ candidates remain.
+
+The strategy cannot test the sole remaining vertex of a part.
+If that vertex is good, it has at least $m-1-k$ possible partners.
+With one good item specified, each informative test distinguishes at
+most one partner from the others. Including the proposed singleton
+would require at least $m-1-k$ more tests. Every other test allows
+a positive answer preserving all three parts and the same counting
+argument. This is impossible when the budget runs out.
+\end{proof}
+
+In the 13-item example we can also apply this argument to the twelve
+old vertices alone. Restricting to their cross-part pairs requires
+eleven tests, with the pendant vertex known defective. For the upper
+bound test the old endpoint of the pendant edge. If it is good, at
+most nine partners remain. If it is defective the pendant vertex is
+defective too, leaving eleven items. The two branches therefore fit
+in eleven tests including the root.
+
+\paragraph{An unconstrained instance.}
+For $(n,d)=(10,3)$ there are $\binom{10}3=120$ exact inputs. Counting
+them alone permits height seven, while \eqref{eq:prefix} gives
+$120+10>2^7$. The usual pair procedure takes eight tests here, so
+$M(10,3)=8$. For completeness we give the pair bound below.
+
+\section{Optimizing a counting certificate}
+
+Write $g$ for the number of good items, so $n=g+d$. A saving on
+individual testing, which uses $n-1$ tests, gives another saving when
+one defective and one item are removed. We recall the argument to
+specify the transfer used in the count. The isolated-pair identity
+and the monotonicity it uses appear in Leu~\cite{leu}. A proof with
+overlapping positive side conditions is in the companion paper~\cite{main}.
+
+\begin{lemma}\label{lem:transfer}
+For $1\le d<n$ we have
+\begin{align}
+ M(n,d)&\ge\min\{n-1,\,2+M(n-1,d-1)\},\label{eq:transfer}\\
+ M(n,d)&\le\min\{n-1,\,\lfloor(n+3d)/2\rfloor-1\}.\label{eq:pair}
+\end{align}
+\end{lemma}
+\begin{proof}
+A specified positive pair has residual cost $1+M(n-1,d-1)$,
+by isolated-pair compression~\cite[Lemma 2.8]{leu}. For a first
+test containing at least two items restrict its positive outcome to
+a specified positive pair. For a singleton first test take the
+negative branch and apply induction on $n$, using
+$M(n-1,d-1)\le 1+M(n-2,d-1)$.
+The base $n=d+1$ has just one good item, so only singleton tests give
+information and $n-1$ tests may be needed. This proves
+\eqref{eq:transfer}.
+
+For \eqref{eq:pair} it suffices to consider $n>3d$.
+Test a pair. A negative outcome leaves $(n-2,d)$ at cost one.
+A positive outcome has total cost $2+M(n-1,d-1)$ including the first
+test. Substituting the affine bound in each branch proves it by
+induction, with $M(n,0)=0$ for the base cases $n\ge2$.
+\end{proof}
+
+\begin{theorem}\label{thm:choice}
+Fix $1\le d\le g$ and define
+\[
+ P_k=\sum_{j=0}^{\lfloor k/2\rfloor}\binom{g+k}{k-2j},
+ \qquad c=\min\{d,\max\{1,\lfloor g/3\rfloor\}\}.
+\]
+Among $1\le k\le d$, the quotient $P_k/4^k$ is maximized at $k=c$.
+Consequently the criterion
+\begin{equation}\label{eq:criterion}
+               P_k>2^{g+2k-d-2}
+\end{equation}
+proves $M(g+d,d)=g+d-1$ whenever it holds, and it holds for some $k$
+if and only if it holds at $c$.
+\end{theorem}
+\begin{proof}
+Suppose $M(g+d,d)\le g+d-2$. Applying \eqref{eq:transfer} repeatedly
+gives $M(g+k,k)\le g+2k-d-2$, since each step reduces the upper bound
+by two and the individual-testing cost by one. Then
+\eqref{eq:alpha} and \eqref{eq:prefix} contradict
+\eqref{eq:criterion}.
+
+For the optimization compare consecutive indices $1\le k<d$. Put
+\[
+ N=g+k-1,\quad B_i=\binom Ni,\quad S=\sum_{i=0}^k B_i,\quad
+ D=\sum_{i=0}^k(k-i)B_i.
+\]
+By \eqref{eq:prefix} and Pascal's identity,
+$P_k=S$ and $P_{k+1}=2S+B_{k+1}$. Summing the relation
+$(i+1)B_{i+1}-iB_i=(N-2i)B_i$ gives
+\begin{equation}\label{eq:ratio}
+              (k+1)B_{k+1}=(g-k-1)S+2D .
+\end{equation}
+If $g\ge3k+3$ then $B_{k+1}\ge2S$ and $P_{k+1}\ge4P_k$.
+
+In the remaining case $k<g\le3k+2$. For $i<k$ we have
+$g B_i\le k B_{i+1}$. Multiply by $k-i$ and sum over $0\le i<k$ to
+obtain $gD\le k(D+S)$.
+The integer $u=g-k$ lies between $1$ and $2k+2$, so
+$u(2k+3-u)\ge2k+2$. In particular
+\[
+          2D\le\frac{2k}{g-k}S\le (3k+3-g)S .
+\]
+Equation~\eqref{eq:ratio} now gives $B_{k+1}\le2S$ and
+$P_{k+1}\le4P_k$. The two comparisons give the claimed maximum,
+including both possible truncations to the interval $[1,d]$.
+Dividing \eqref{eq:criterion} by $4^k$ proves the final assertion.
+\end{proof}
+
+\paragraph{Strict improvement after optimizing.}
+The ordinary count $C_k=\binom{g+k}k$ has the same maximizing index
+after division by $4^k$, since $C_{k+1}/C_k=(g+k+1)/(k+1)$.
+For $g=15$ and $d=9$, take $c=5$. At this index
+\[
+  C_5=15\,504\ <\ 2^{14}=16\,384\ <\
+  P_5=15\,504+1\,140+20=16\,664 .
+\]
+Thus the ordinary count fails for every starting layer, while
+Theorem~\ref{thm:choice} proves $M(24,9)=23$. This compares two
+specific methods of proving a lower bound.
+
+\section{Verification}
+
+The accompanying Lean sources in the \repo{} use Lean 4.33.1 with its
+bundled standard library. Run \code{lake build +Research +Audit} from
+\code{lean/}. The following entry points are in the namespace
+\code{HHW}.
+
+\begin{description}
+\item[\normalfont\ttfamily Synchronization.] The theorems
+\code{common\_iff} and \code{common\_first} give the two directions
+and the fixed-root form of Theorem~\ref{thm:common}.
+The statements \code{parity\_iff}, \code{one\_more} and
+\code{parity\_first\_counts} give the parity, at-most-count and
+two-branch conclusions.
+\item[\normalfont\ttfamily ParityMax.] The theorems
+\code{maximum\_sparse}, \code{maximum\_free} and \code{unrestricted}
+compare arbitrary separated restrictions with the two sufficient
+conditions in Proposition~\ref{prop:parity}.
+\item[\normalfont\ttfamily ParityChoice.] The theorems
+\code{prefix\_identity}, \code{optimize}, \code{individual\_of\_choice}
+and \code{strict\_example} cover the prefix sum, the counting test
+and its separation at $(24,9)$.
+\item[\normalfont\ttfamily ParityGraph and TwoGood.]
+\code{strict\_improvement} certifies both parity counts and the lower
+bound from $65$ separated inputs. In \code{TwoGood},
+\code{individual\_iff} characterizes the boundary by the existence of
+three vertices in distinct complement components.
+\end{description}
+
+The script \code{python3 check\_example.py} independently enumerates
+the 13-item example and checks matching and independent-set witnesses.
+The discussion of maximum matching is an alternative explanation of
+the bound. The formal proofs use separated families directly.
+
+\paragraph{Scope and preparation.}
+This supplement develops a counting method. Its conclusions concern
+the stated testing model and do not resolve the remaining asymptotic
+boundary question. AI assistants contributed to the proofs, code and
+writing. This is a research draft.
+
+\begin{thebibliography}{9}
+\bibitem{hsd}
+F.~K. Hwang, T.~T. Song and D.~Z. Du.
+\href{https://doi.org/10.1137/0602045}{Hypergeometric and generalized
+hypergeometric group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 426--428.
+\bibitem{allemann}
+A.~Allemann.
+\href{https://publications.rwth-aachen.de/record/59084}{\emph{Improved
+Upper Bounds for Several Variants of Group Testing}}.
+Doctoral dissertation, RWTH Aachen, 2003.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper, Section~3.
+\end{thebibliography}
+\end{document}

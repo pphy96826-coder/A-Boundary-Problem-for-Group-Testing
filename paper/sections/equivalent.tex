@@ -47,3 +47,63 @@ when the query includes outside items. With this choice fixed, simulate
 the rest of the tree and read off the outside answer. We have proved
 $\M(23,7)\le h-1$, so $h\ge22$ by Proposition~\ref{prop:lower}.
 This proves~\eqref{eq:triple}.
+
+\subsection{The same comparisons at a general threshold}
+
+Leu's shifted equality admits an exact classification. For $d\ge1$,
+\begin{equation}\label{eq:shifted}
+    \M(3d+2,d)=3d \quad\Longleftrightarrow\quad d\le7 .
+\end{equation}
+For $d\le7$ this follows from~\eqref{eq:band} at $s=2$. For $d\ge8$
+take $k=d+1$ in~\eqref{eq:family} to obtain $\M(3d+2,d)\le3d-1$.
+
+To compare the three failures above, replace $3d$ by the actual
+threshold $b=\B(d)$. Fix a triple $A$ in a population of $b+2$ items
+containing $d$ defectives. Write $\mathcal E_d$ and $\mathcal P_d$
+for the two families specified respectively by $|A\cap D|=1$ and
+$|A\cap D|\ge1$. The following statement detects every increment
+of two in the threshold.
+
+\begin{theorem}\label{thm:moving}
+For $d\ge2$ and $b=\B(d)$ the following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\B(d+1)=b+2$.
+\item $\M(b+2,d)=b-1$.
+\item $\M(3,1)+\M(b,d)=\M(b+3,d+1)$.
+\item $\T(\mathcal P_d)\le b-2$.
+\item $\T(\mathcal E_d)=\T(\mathcal P_d)=b-2$.
+\end{enumerate}
+The equivalence of \textup{(i)}--\textup{(iii)} also holds for $d=1$.
+\end{theorem}
+\begin{proof}
+The equivalence of (i) and (ii) is~\eqref{eq:recurrence}. The left
+side of (iii) is $2+(b-1)=b+1$. If $\B(d+1)=b+2$, then $b+3$ is
+the first size after that threshold, and the cost stays at $b+1$.
+If $\B(d+1)=b+3$, the cost there is $b+2$. This proves the first
+three equivalences for $d\ge1$.
+
+Take $d\ge2$. Under (ii), a tree of height $b-1$ for $(b+2,d)$
+must start with at least three items. Otherwise the negative child
+contains an unrestricted copy of $(b,d)$ with only $b-2$ tests left.
+Choose a triple within the first query and restrict the positive child
+to inputs hitting that triple. Relabeling the triple as $A$ gives (iv).
+Conversely, under (iv) start by testing $A$. Its negative child has
+$b-1$ items, so individual testing fits in $b-2$ further tests.
+The total is at most $b-1$, and monotonicity from $(b,d)$ proves (ii).
+
+Finally, the simulation used for~\eqref{eq:triple} saves the first
+query touching $A$ in any tree for $\mathcal E_d$. Thus
+\[
+  \T(\mathcal P_d)\ \ge\ \T(\mathcal E_d)\
+     \ge\ 1+\M(b-1,d-1)\ \ge\ b-2 .
+\]
+The last inequality uses~\eqref{eq:iff} at $(b,d)$, which applies
+since $b\ge 2d+1$. Hence (iv) and (v) are equivalent.
+\end{proof}
+
+At $d=8$ we have $b=24$ and $\B(9)=26$. The three numerical
+counterexamples in this section therefore reflect the same change in
+the threshold. The split in (iii) satisfies the hypotheses of
+Conjecture~2 for every $d$, since $b+3\le3(d+1)$. When $b<3d$, the
+shifted and triple comparisons in the theorem concern a smaller
+population than in Leu's Conjectures~3 and~4.

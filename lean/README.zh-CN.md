@@ -38,6 +38,11 @@ lake env leanchecker --fresh -v Research
 | `HHW.threshold_lower` | n ≥ 27 时，逐测最优的最小正坏数至少为 ⌊n/3⌋+1 |
 | `HHW.general_upper` | n−d ≥ 17 时，M(n,d) ≤ min(n−1, ⌈(n−d)/2⌉+2d−2) |
 | `HHW.next_last` | 若 B(d) 为最后一个逐测最优的规模，则 B(d+1)=B(d)+2+[M(B(d)+2,d)=B(d)] |
+| `HHW.dStar_through_37` | 27 ≤ n ≤ 37 时，d*(n) = ⌊n/3⌋+1 |
+| `HHW.first_strict_failure` | 若 n < 3d 时也有反例，最早一个必为 (3t+2,t+1)，且 t ≥ 12 |
+| `HHW.Synchronization.common_iff` | 上闭先验下，d < n 时，恰 d 层的最优高度等于在所有较小层及本层上至多留下一个未定项所需的最优高度 |
+| `HHW.ParityChoice.optimize` | 固定好项数时，选择最佳的奇偶计数起点 |
+| `HHW.TwoGood.individual_iff` | 仅两个好项时，逐测高度最优的充要条件为可能好对图的补图至少有三个连通分量 |
 
 `Leu.lean` 还证明了 M(3d+2,d)=3d 恰在 1≤d≤7 时成立，以及阈值增量为 2 时三个等价条件的推广。
 
@@ -52,6 +57,8 @@ lake env leanchecker --fresh -v Research
 5. `Lower` 对任意首测进行排除，利用容斥、对称性和阳性对压缩。下界不限制池大小或查询顺序。`Lower/KernelProof.lean` 在 Lean 内核中分块检查 696 条断言和 1731 条引用。`HHW.lean` 将上下界合并。
 6. `Complete.lean` 用 `Boundary/Rows` 的 3,804 条断言和 13,865 条见证解除 `TwoFacts` 中的额外前提。由此证明恰好三分之一的精确分类及失败的最小性。`Triple.lean` 给出指定三元组问题的两个精确值。
 7. `Extension.lean` 用 `Longer.Ten` 排除 28 项恰有 9 坏时 25 次的策略，从而得到 B(10)=29，进而求出 2 到 31 项的全部阈值。`Next.lean` 还证明 B(11)=32 和 32 到 34 项的阈值。另证全体 n≥27 的严格版本等价于无穷多个有限下界成立，尚无这些下界的统一证明。
+8. `Scale.lean` 由 966 条断言和 5,218 条见证排除 34 项中 11 坏时 31 次的策略。`Further.lean` 据此推出 B(12)=35 及 d≤12 或 n≤37 的完整判据。
+9. `Synchronization.lean`、`ParityChoice.lean`、`ParityMax.lean`、`ParityGraph.lean` 和 `TwoGood.lean` 分别给出共同决策树、最优层选择、奇偶计数最大性的条件、严格改进实例与两个好项的图判据。
 
 `#print axioms` 对主结论只应列出 Lean 的标准公理 `propext`、`Classical.choice`、`Quot.sound`。所有具体的布尔归约均由内核检查，主证明没有原生计算公理、自定义公理或跳过的证明。
 
