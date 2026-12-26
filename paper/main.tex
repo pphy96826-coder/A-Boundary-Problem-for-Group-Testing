@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=26mm,top=27mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{microtype,booktabs,enumitem,fancyvrb,fancyhdr,xcolor}
+\usepackage{hyperref}
+\definecolor{linkink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{
+  pdftitle={A formally verified counterexample to the Hu--Hwang--Wang conjecture in adaptive group testing},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Minimax adaptive group testing with a known number of defectives},
+  pdfkeywords={group testing, decision trees, computer-assisted proof, Lean},
+  colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+  bookmarksnumbered=true
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{running}The Hu--Hwang--Wang conjecture in adaptive group testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=8000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\M}{M}
+\newcommand{\B}{B}
+\newcommand{\dstar}{d_*}
+\newcommand{\T}{T}
+\newcommand{\F}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{A-Boundary-Problem-for-Group-Testing}}
+\title{\bfseries\Large A formally verified counterexample to the\\[3pt] Hu--Hwang--Wang conjecture in adaptive group testing}
+\author{pphy96826-coder}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{abstract}
+For a population of $n$ items with exactly $d$ defectives, let $\M(n,d)$
+be the minimum worst-case number of adaptive, noiseless OR tests needed
+to identify all defectives. Hu, Hwang and Wang conjectured that individual
+testing is optimal whenever $d<n\le 3d$. We give a Lean kernel verification of the known
+counterexample at $(n,d)=(27,9)$, including a decision tree of height
+$25$ and a proof that this height is optimal. This is
+the smallest counterexample in both parameters. In fact,
+$\M(3d,d)=3d-1$ holds for positive integers $d$ precisely when $d\le 8$.
+The proof reduces the classification to two finite bounds,
+$\M(26,8)\le 23$ and $\M(23,7)\ge 21$. A recurrence for the last
+population size at which individual testing is optimal explains how
+the first failure propagates. We supply the decision trees, independent
+verification programs and Lean proofs.
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/upper}
+\clearpage
+\input{sections/reductions}
+\input{sections/lower}
+\input{sections/threshold}
+\input{sections/equivalent}
+\input{verification}
+\input{sections/closing}
+\end{document}

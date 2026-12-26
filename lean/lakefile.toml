@@ -1,0 +1,82 @@
+name = "hhw"
+version = "1.0.0"
+defaultTargets = ["HHW"]
+
+[[lean_lib]]
+name = "Arithmetic"
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_lib]]
+name = "Basic"
+
+[[lean_lib]]
+name = "Boundary"
+
+[[lean_lib]]
+name = "BoundaryRule"
+
+[[lean_lib]]
+name = "Choice"
+
+[[lean_lib]]
+name = "Complete"
+
+[[lean_lib]]
+name = "Concrete"
+
+[[lean_lib]]
+name = "Consequences"
+
+[[lean_lib]]
+name = "CoreProof"
+
+[[lean_lib]]
+name = "Extension"
+
+[[lean_lib]]
+name = "Extent"
+
+[[lean_lib]]
+name = "Fan"
+
+[[lean_lib]]
+name = "HHW"
+
+[[lean_lib]]
+name = "Leu"
+
+[[lean_lib]]
+name = "Longer"
+
+[[lean_lib]]
+name = "Lower"
+
+[[lean_lib]]
+name = "Model"
+
+[[lean_lib]]
+name = "Monotone"
+
+[[lean_lib]]
+name = "Next"
+
+[[lean_lib]]
+name = "Profile"
+
+[[lean_lib]]
+name = "Propagation"
+
+[[lean_lib]]
+name = "Research"
+
+[[lean_lib]]
+name = "Theory"
+
+[[lean_lib]]
+name = "Triple"
+
+[[lean_lib]]
+name = "Upper"
+

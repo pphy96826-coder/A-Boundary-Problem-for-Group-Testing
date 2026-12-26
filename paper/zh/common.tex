@@ -1,0 +1,40 @@
+\usepackage[margin=23mm,top=22mm,bottom=20mm,headheight=16pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,array,booktabs,fancyhdr,enumitem,fancyvrb,xcolor}
+\definecolor{ink}{HTML}{123343}
+\definecolor{teal}{HTML}{00685E}
+\definecolor{muted}{HTML}{425D68}
+\definecolor{line}{HTML}{A9C8C3}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{teal}\sffamily\lefttitle}
+\fancyhead[R]{\small\color{muted}\sffamily\righttitle}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength\parindent{0pt}\setlength\parskip{4pt plus .3pt}
+\setlength\abovedisplayskip{6pt}\setlength\belowdisplayskip{6pt}
+\setlength\abovedisplayshortskip{5pt}\setlength\belowdisplayshortskip{5pt}
+\setlength\jot{3pt}
+\setlist{topsep=3pt,leftmargin=1.6em,itemsep=3pt,parsep=0pt}
+\newcommand\hd[1]{\par\vspace{5pt}{\bfseries\large\color{ink}#1}\par\nobreak}
+\newcommand\sub[1]{\par{\bfseries\color{teal}#1}\quad}
+\newcommand\pg[1]{\newpage{\LARGE\bfseries\color{ink}#1}\par\smallskip}
+\newcommand\HHW{\href{https://doi.org/10.1137/0602011}{Hu--Hwang--Wang (1981)}}
+\newcommand\Leu{\href{https://doi.org/10.1017/S1446181108000175}{Leu (2008)}}
+\newcommand\M{\mathsf{M}}
+\newcommand\D{\mathcal D}
+\newcommand\C{\mathcal C}
+\newcommand\F{\mathcal F}
+\newcommand\B{B}
+\newcommand\code[1]{\texttt{#1}}
+\newcommand\hashof{\par\smallskip\centerline{\footnotesize\ttfamily a071d80344b4c265846331d5cd55e90d042fe87a756184553f3bc9dd3d5f80b6}\par}
+\newcommand\tablebody{%
+ 19 & 1 & 19 & 9 \\
+ 20 & 2 & 190 & 11 \\
+ 21 & 3 & 1\,330 & 13 \\
+ 22 & 4 & 7\,315 & 15 \\
+ 23 & 5 & 33\,649 & 17 \\
+ 24 & 6 & 134\,596 & 19 \\
+ 25 & 7 & 480\,700 & 21 \\
+ 26 & 8 & 1\,562\,275 & 23 \\
+}
+\raggedbottom

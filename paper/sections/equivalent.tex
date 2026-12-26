@@ -1,0 +1,49 @@
+\section{Explicit failures of Leu's equivalent conjectures}\label{sec:equivalent}
+
+In Section 3 of~\cite{leu}, Leu proved that three other conjectures
+are equivalent to the Hu--Hwang--Wang conjecture. We give explicit
+instances for all three. The numbering below is Leu's, with each
+population size written before its defective count.
+
+\paragraph{Conjecture 2.}
+The proposed strict inequality is
+\[
+  \M(n_1,d_1)+\M(n_2,d_2)<\M(n_1+n_2,d_1+d_2)
+\]
+for $0\le d_i<n_i$ and $0<d_1+d_2<n_1+n_2\le3(d_1+d_2)$.
+Taking $(n_1,d_1)=(3,1)$ and $(n_2,d_2)=(24,8)$ gives equality,
+\[
+  \M(3,1)+\M(24,8)=2+23=25=\M(27,9).
+\]
+The left side is the sum of two separate minimax costs. A strategy
+with the two counts known in advance might also test across the two
+blocks. The displayed equality makes no assertion about its optimum.
+
+\paragraph{Conjecture 3.}
+The proposed equality $\M(3d+2,d)=3d$ for every $d>0$ fails at $d=8$,
+since $\M(26,8)=23<24$.
+
+\paragraph{Conjecture 4.}
+Fix a triple $A$ among $3d+2$ items, and consider exactly $d>1$
+defectives. Write $\F_{=1}$ for the family with exactly one defective
+in $A$ and $\F_{\ge1}$ for the family with at least one in $A$.
+No test is charged for either piece of prior information. The proposed
+strict inequality is $\T(\F_{=1})<\T(\F_{\ge1})$. At $d=8$ we have
+\begin{equation}\label{eq:triple}
+ \T(\F_{=1})=\T(\F_{\ge1})=22.
+\end{equation}
+
+Indeed, the positive child of the root in the $26$-item tree gives
+$\T(\F_{\ge1})\le22$. Since $\F_{=1}\subseteq\F_{\ge1}$, the same
+upper bound holds for $\F_{=1}$. For the lower bound, the smaller
+family is the product of one defective among three and seven among
+the other $23$. Given a tree of height $h$ for this product, simulate
+it on the outside problem alone. Until a query touches $A$, make the
+same tests. Every feasible path must eventually touch $A$, since all
+three choices of its defective remain possible until then. At the
+first such query choose one of its tested members of $A$ as the unique
+defective in $A$ and take the positive child for free. This works even
+when the query includes outside items. With this choice fixed, simulate
+the rest of the tree and read off the outside answer. We have proved
+$\M(23,7)\le h-1$, so $h\ge22$ by Proposition~\ref{prop:lower}.
+This proves~\eqref{eq:triple}.

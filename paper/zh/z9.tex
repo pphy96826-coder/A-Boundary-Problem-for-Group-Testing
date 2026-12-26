@@ -1,0 +1,28 @@
+\pg{10\quad 严格不等式下的问题}
+$3d$ 项的精确分类留下另一个问题。对所有 $n\ge27$，是否有
+\[
+   \M(n,d)=n-1\quad\Longleftrightarrow\quad n<3d\qquad(1\le d<n)\ ?\tag{7}
+\]
+第 8 节已经证明从左到右的方向。反向等价于 $B(t)=3t-1$ 对所有 $t\ge9$ 成立。以下把验证 (7) 所需的下界集中到一列参数上。
+\sub{等价条件}
+式 (7) 对所有 $n\ge27$ 成立，当且仅当有无穷多个正整数 $t$ 满足
+\[
+\boxed{\M(3t-2,t-1)>3t-5.}\tag{8}
+\]
+事实上，当 $t\ge9$ 时，$B(t)\le3t-1$。第 5 节的充要条件给出
+\[
+ B(t)=3t-1\quad\Longleftrightarrow\quad
+ \M(3t-1,t)=3t-2\quad\Longleftrightarrow\quad (8).
+\]
+而 $3d-B(d)$ 单调不减。只要 (8) 在某个 $t\ge9$ 处成立，所有 $9\le d\le t$ 就必有 $3d-B(d)=1$。再由 $B(t+1)\ge B(t)+2=3t+1$ 可知，(7) 在 $27\le n\le3t+1$ 已全部成立。故无穷多个这样的 $t$ 足够。反过来，(7) 直接给出每个 $t\ge10$ 所需的等式。
+\sub{一项扩展}
+在 \code{lean/} 中运行 \code{lake build +Extension} 可核验上述等价条件，并复验其中 $t=10$ 的实例。利用 1\,945 条额外断言和 6\,454 条见证，排除 $(28,9)$ 的 25 次预算。于是 $B(10)=29$，故 (7) 至少在 $27\le n\le31$ 成立。这是有限范围的验证，无穷多个 $t$ 的下界仍待证明。
+\hd{文献与在先工作}
+
+\small
+M. C. Hu, F. K. Hwang, J. K. Wang. \emph{A boundary problem for group testing}. SIAM Journal on Algebraic Discrete Methods 2 (1981), 81--87. \href{https://doi.org/10.1137/0602011}{DOI 10.1137/0602011}.\par
+M.-G. Leu. \emph{A note on the Hu--Hwang--Wang conjecture for group testing}. ANZIAM Journal 49 (2008), 561--571. \href{https://doi.org/10.1017/S1446181108000175}{DOI 10.1017/S1446181108000175}.
+\par\href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md}{Yolanda101，有限证书，2026 年 12 月 10 日}。第 7 节给出了不超过 17 个好样本的结果及多个精确值。\href{https://www.transoperability.com/research/005/}{H. C. Jung} 也报告了 $(21,7)$ 与 $(24,8)$ 两个端点。
+\par\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933}{NickPlaysCrypto，2026 年 12 月 15 日，公开记录 933}。给出了 $(27,9)$ 的 25 次策略及穷举程序。另见\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/937}{记录 937} 中的形式化说明。
+\par C. D. Spergel. \emph{Counterexamples to the Hu--Hwang--Wang conjecture for adaptive group testing at every $d\ge9$}. \href{https://doi.org/10.5281/zenodo.25612611}{Zenodo v1.4.0，2026 年 12 月 24 日}。报告了 $(27,9)$、$(26,8)$ 等参数的精确值、反例的传播以及阈值增量。其\href{https://github.com/cspergel/hhw-conjecture/tree/v1.4.0/formal}{公开 Lean 文件}验证了 27 项上界。
+\par P. Wu and Q. Peng. \emph{Individual testing below $2.984575d$ in adaptive group testing}. \href{https://doi.org/10.5281/zenodo.25121706}{Zenodo v2.0.0，2026 年 12 月 12 日}。该预印本研究充分大 $d$ 时的最优范围。本文没有复核其渐近论证。

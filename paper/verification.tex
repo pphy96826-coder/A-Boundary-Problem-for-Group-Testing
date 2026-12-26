@@ -1,0 +1,134 @@
+\section{Formal verification in Lean}\label{sec:lean}
+
+The upper certificate for $(26,8)$ alone suffices to prove
+$\M(3d,d)\leq 3d-2$ for every $d\geq 9$. Separate lower certificates
+establish the exact values and the minimality of the counterexample.
+Lean also checks the deductions from these finite bounds to statements
+with unbounded parameters.
+
+\paragraph{Correspondence with decision trees.}
+In \code{Model.lean}, an input is a natural number whose low $n$ bits
+encode the defective set and whose higher bits vanish. Bit $i$ represents
+item $i+1$ for $0\leq i<n$. A query is positive
+when its bitwise intersection with the input is nonzero. The inductive
+predicate \code{Can h P} allows a leaf whenever at most one input satisfies
+$P$, including when the family is empty. An internal node with budget
+$h+1$ requires a proof with budget $h$ for each answer.
+The predicate \code{Solvable n d h} takes $P$ to be the family of all
+$n$-bit masks of weight $d$.
+
+Mask queries may be redundant. The lemma \code{solvable\_iff\_exists\_tree}
+in \code{Concrete.lean} identifies \code{Solvable n d h} with the existence
+of an \code{ORTree n} of height at most $h$ with nonempty pools and a full
+$n$-bit answer at every leaf, returning the input on every vector of
+weight $d$. The proof truncates masks to the available coordinates and
+removes queries with a forced answer. The stronger conclusion in
+\code{counterexample\_tree} gives a tree of height exactly $25$ for
+$(27,9)$ in which both answers occur at every internal node among inputs
+reaching that node. The minimax definition in \code{Arithmetic.lean}
+satisfies $\M(n,d)\leq h$ if and only if \code{Solvable n d h}.
+
+\paragraph{Checking the strategy.}
+The hand-written theorem \code{Upper.sound} proves by induction on a
+strategy description that acceptance implies solvability of its state.
+The generated description for $(26,8)$ contains $117{,}477$ instructions.
+Of these, $116{,}854$ lie in $474$ separately checked fragments and the
+remaining $623$ combine their conclusions. These counts measure the
+description. A single instruction can invoke a general strategy or reuse
+one continuation after either result of a singleton test on a positive
+pair. In the latter case, the proof removes a known defective and checks
+that the projected inputs in each branch can be recovered uniquely.
+
+An answer instruction proposes a mask $W$ of the required weight.
+For remaining support $U$ and positive pools $\mathcal P$, the checker
+verifies the weight and rules out every feasible hitting set for
+$\mathcal P\cup\{U\setminus W\}$ of that weight in $U$. It branches on
+the possible hits of one outstanding pool, removing each pool hit by the
+chosen item. With one item left, it suffices to intersect the outstanding
+pools with $U$. Hence every feasible input is contained in $W$ and, by
+equal weight, equals $W$. This argument also covers unreachable leaves.
+
+\paragraph{Checking impossibility.}
+The lower checker represents sets by lists of distinct labels, with
+equality up to permutation. The lemma \code{Lower.ofSolvable} transports
+any mask strategy into this representation. Each table entry asserts
+that a family admits no strategy within a specified budget. The proof of
+\code{Lower.Kernel.check\_sound} assumes only the validity of earlier
+claims and acceptance of the current entry.
+
+For a budget of $h+1$, the checker can reject a state outright by the
+leaf bound. Otherwise it covers the canonical first queries of
+Section~\ref{sec:lower} by intervals $L\subseteq Q\subseteq H$.
+The positive family for $L$ embeds in the positive family for $Q$,
+and the negative family for $H$ embeds in the negative family for $Q$.
+Thus an endpoint count exceeding $2^h$ on the corresponding side
+disposes of the interval. A witness may also certify a hard positive
+branch for a subset of $L$, or a hard negative branch for a superset
+of $H$. Lean checks the reference, reverses any singleton or isolated
+positive pair compressions, and verifies an injective relabeling into
+the branch. The pair lemma applies to arbitrary strategies, including
+ones that postpone testing the pair. The coverage proof quantifies over
+every canonical query, so a missing interval cannot yield a proof.
+
+The table for $(26,8)$, $(27,9)$ and $(27,10)$ expands $596$ rows
+by making $100$ auxiliary capacity claims explicit. Lean checks the
+resulting $696$ claims and $1{,}731$ witness references in $89$ blocks
+starting from an empty history. The separate table for the first eight diagonal cases
+and neighboring instances contains $3{,}804$ claims and $13{,}865$
+witnesses. Its lookup hints select a proposed reason for excluding an
+interval. The lemma \code{inspect\_sound} requires that reason to pass
+the mathematical check for the actual endpoints. Both checkers use
+packed set operations and binomial tables whose agreement with the
+list operations and the counting recurrence is proved in Lean.
+
+\paragraph{Dependencies and reproduction.}
+The following declarations in namespace \code{HHW} illustrate the
+separation between an upper bound and an exact value.
+{\small
+\begin{verbatim}
+theorem upper27 : Solvable 27 9 25 := upper27_of_seed8 upper26
+theorem exact27 : Exact 27 9 25 :=
+  exact_of_adjacent upper27 Lower.notSolvable_27_9_24
+theorem M_27_9 : M 27 9 = 25 := M_eq_iff.mpr exact27
+\end{verbatim}
+}
+The module \code{Complete} uses just one lower bound from the second
+table, $\M(23,7)\geq 21$, to derive \code{one\_third\_iff} and
+\code{smallest}. There is also a second proof of the result at $n=27$.
+The lemmas \code{TwoFacts.exact27} and \code{TwoFacts.threshold27}
+derive the value and threshold from $\M(23,7)\geq 21$ and
+$\M(26,8)\leq 23$ alone. For the two triple
+families, \code{Triple.lean} reuses the positive child of the certified
+root query and proves the reduction to $(23,7)$, giving
+\code{triple\_equality}.
+
+With Lean 4.33.1 and its bundled standard library, run the following
+commands in \code{lean/}. The successive targets cover the upper
+bound and its propagation, the exact values at $(26,8)$, $(27,9)$
+and $(27,10)$, and the classification on $n=3d$ with the minimality
+theorem.
+{\small
+\begin{verbatim}
+lake build +CoreProof
+lake build
+lake build +Complete
+\end{verbatim}
+}
+The finite checks use \code{decide +kernel}. The search programs and
+certificate generators are outside the trusted base. The proofs use
+only the standard axioms \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}, with no reliance on \code{native\_decide}.
+The optional command
+\code{lake env leanchecker --fresh -v Complete} replays the stored
+proofs in a fresh environment using the same Lean kernel.
+
+For regression tests, \code{lake build +Audit} checks that the strategy
+checker rejects ambiguous answers and queries with no remaining budget,
+and that the lower checker rejects repeated image labels, a missing
+reference and a pair expansion violating isolation. Two optional Python
+scripts check the data separately. The script \code{tools/compare.py}
+regenerates the upper proof fragments, their assembly and the $696$-row
+table from \code{tree26.bin.gz} and \code{lower27.txt}, comparing all
+$16$ generated files byte for byte. The script \code{boundary\_audit.py}
+decodes the second table and independently checks the witnesses and
+query coverage without using the interval lookup hints.

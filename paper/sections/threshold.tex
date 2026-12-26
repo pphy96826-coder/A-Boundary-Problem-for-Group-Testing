@@ -1,0 +1,160 @@
+\section{Propagation and the exact boundary}\label{sec:threshold}
+
+\subsection{One tree suffices for a family of upper bounds}
+
+\begin{theorem}\label{thm:family}
+For integers $k\ge9$ and $d\ge0$,
+\begin{equation}\label{eq:family}
+ \M(2k+d,d)\le k+2d-2 .
+\end{equation}
+In particular, $\M(3d,d)\le 3d-2$ for every $d\ge9$. For $n-d\ge17$,
+\begin{equation}\label{eq:rounded}
+ \M(n,d)\le \min\{n-1,\,\lceil(n-d)/2\rceil+2d-2\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The only finite input is $\M(26,8)\le23$. Repeated application of
+\eqref{eq:descent} gives
+\[
+ \M(18+d,d)\le 7+2d,\qquad 1\le d\le8.
+\]
+Indeed, $7+2d\le(18+d)-2$ throughout this range. For $d=9$ the bound
+at $k=9$ is exactly the opening-pair construction of
+Section~\ref{sec:upper}. For $d\ge10$ and $k=9$ individual testing
+suffices.
+
+Now induct on $k+d$. The cases $k=9$ and $d=0$ are settled. For $k>9$
+and $d\ge1$ use~\eqref{eq:upperstep}. Its negative term is at most
+$1+(k-1)+2d-2$, and its positive term is at most $2+k+2(d-1)-2$.
+Each is $k+2d-2$. Taking $k=d$ proves the diagonal bound. Taking
+$k=\lceil(n-d)/2\rceil$ and padding with at most one known good item
+gives~\eqref{eq:rounded}.
+\end{proof}
+
+For fixed $d\ge1$, the upper bound~\eqref{eq:rounded} is eventually
+strictly less than $n-1$. The set defining $\B(d)$ is therefore finite.
+It contains $d+1$ by the one-good-item case of Lemma~\ref{lem:first}.
+By~\eqref{eq:addone}, after the first saving there is a saving at
+every larger $n$. Monotonicity in $d$ similarly makes the set defining
+$\dstar(n)$ a nonempty final interval. We have proved
+\begin{equation}\label{eq:twoaxes}
+ \M(n,d)=n-1\quad\Longleftrightarrow\quad n\le\B(d)
+             \quad\Longleftrightarrow\quad d\ge\dstar(n).
+\end{equation}
+
+\subsection{The recurrence}
+The next lemma and the two possible increments of the threshold
+are given in~\cite[Section 5 and Corollary 2]{spergel}. We include
+the derivation to make the dependence on the finite bounds explicit.
+
+\begin{lemma}\label{lem:addtwo}
+If $0\le d<n$ and $\M(n,d)=h\le n-2$, then $\M(n+2,d)\le h+1$.
+\end{lemma}
+\begin{proof}
+Induct on $d$, starting with the immediate case $d=0$. When $d>0$,
+\eqref{eq:descent} gives
+$\M(n-1,d-1)\le h-2\le n-4$.
+By induction, $\M(n+1,d-1)\le h-1$. Applying~\eqref{eq:upperstep}
+to $(n+2,d)$ bounds each of its two terms by $h+1$.
+\end{proof}
+
+\begin{theorem}\label{thm:recurrence}
+We have $\B(1)=3$. For each $d\ge1$, writing $b=\B(d)$,
+\begin{equation}\label{eq:recurrence}
+ \B(d+1)=b+2+\mathbf 1\{\M(b+2,d)=b\}=\M(b+2,d)+3 .
+\end{equation}
+In particular, $2d+1\le\B(d)\le 3d$, and $3d-\B(d)$ increases by
+either zero or one at each step.
+\end{theorem}
+\begin{proof}
+The leaf bound and bisection give $\M(n,1)=\lceil\log_2 n\rceil$,
+hence $\B(1)=3$. Monotonicity in $n$ and the definition of $b$ give
+$\M(b+1,d)=b-1$. Applying~\eqref{eq:addone} and
+Lemma~\ref{lem:addtwo} gives
+\[
+  \M(b+2,d)\in\{b-1,b\},\qquad \M(b+3,d)\le b .
+\]
+Now apply~\eqref{eq:iff} at defective count $d+1$. At size $b+2$
+the criterion holds since $\M(b+1,d)=b-1$. At size $b+4$ it fails
+since $\M(b+3,d)<b+1$. At size $b+3$ it holds exactly when
+$\M(b+2,d)=b$. These three tests give both forms of
+\eqref{eq:recurrence}. The remaining assertions follow by summing
+the increments.
+\end{proof}
+
+Equation~\eqref{eq:recurrence} reduces the choice between increments
+of two and three to a single decision at defective count $d$. Computing
+the next threshold still requires solving that decision.
+
+\begin{corollary}\label{cor:intercept}
+For each $d\ge1$ we have $2\M(n,d)+5\le n+\B(d+1)$ for all $n>\B(d)$.
+The constant $\B(d+1)$ is optimal in the sense that
+\begin{equation}\label{eq:profile}
+ \max_{n>\B(d)}\{2\M(n,d)+5-n\}=\B(d+1).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Let $b=\B(d)$. By Lemma~\ref{lem:addtwo}, the expression in braces
+cannot increase when $n$ is replaced by $n+2$ in this range.
+Its maximum therefore occurs at $b+1$ or $b+2$. At the first size
+its value is $b+2$. At the second it is $2\M(b+2,d)+3-b$,
+which equals $b+1$ or $b+3$ according as $\M(b+2,d)=b-1$ or $b$.
+Taking the larger value gives~\eqref{eq:recurrence}.
+\end{proof}
+
+\subsection{From two finite bounds to the first failure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:lower} gives $\M(23,7)\ge21$, so~\eqref{eq:iff}
+gives $\M(24,8)=23$. Consequently $\B(8)=24$ by the upper bound
+$\B(8)\le24$. As $3d-\B(d)$ is nonnegative and nondecreasing, this
+forces $\B(d)=3d$ for $1\le d\le8$.
+
+Proposition~\ref{prop:upper} gives $\M(26,8)\le23$. Monotonicity and
+the value at $(24,8)$ now give
+\[
+   \M(24,8)=\M(25,8)=\M(26,8)=23.
+\]
+In the other direction, \eqref{eq:descent} at $(26,8)$ gives
+$\M(25,7)\le21$. Hence
+$\M(23,7)=\M(24,7)=\M(25,7)=21$.
+
+By~\eqref{eq:recurrence}, $\B(9)=23+3=26$ and $\B(10)\ge28$.
+Thus $\M(26,9)=25$. The first value after the threshold is unchanged,
+so $\M(27,9)=25$. Also $\M(27,10)=26$. The equivalence
+\eqref{eq:twoaxes} yields $\dstar(27)=10$.
+
+For $d\ge9$ we have $\B(d)\le3d-1$, either by the recurrence or
+directly by Theorem~\ref{thm:family}. This proves the diagonal
+classification. A failure in $d<n\le 3d$ must have $d\ge9$, and hence
+$n>\B(d)\ge\B(9)=26$, which proves minimality.
+\end{proof}
+
+The recurrence also determines a short interval of exact values
+after each of the first seven thresholds. For $1\le d\le 7$ and
+$0\le s\le3$,
+\begin{equation}\label{eq:band}
+ \M(3d+s,d)=3d-1+\lfloor s/2\rfloor .
+\end{equation}
+Indeed $\B(d)=3d$ and $\B(d+1)=3d+3$. The value at $s=1$ is the
+unchanged cost immediately after $\B(d)$, and~\eqref{eq:recurrence}
+gives the value at $s=2$. For $s=3$ use monotonicity and
+Lemma~\ref{lem:addtwo} starting from $s=1$. In the formalization,
+\code{Profile.optimal\_constant} and \code{small\_band} give
+\eqref{eq:profile} and~\eqref{eq:band}, respectively.
+
+By~\eqref{eq:twoaxes}, the full criterion for $1\le d\le9$ and $d<n$ is
+$\M(n,d)=n-1$ if and only if $n\le\min\{3d,26\}$.
+Reading the thresholds in the other direction gives
+\[
+ \dstar(n)=
+ \begin{cases}
+    \lceil n/3\rceil,&2\le n\le26,\\
+    10,&27\le n\le28.
+ \end{cases}
+\]
+For $n\ge27$, put $d=\lfloor n/3\rfloor$. Then $d\ge9$ and
+$n\ge3d>\B(d)$, whence
+\begin{equation}\label{eq:strict}
+  \dstar(n)\ge\lfloor n/3\rfloor+1 .
+\end{equation}

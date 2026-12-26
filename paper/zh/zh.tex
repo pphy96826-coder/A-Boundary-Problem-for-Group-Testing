@@ -1,0 +1,87 @@
+\documentclass[UTF8,fontset=fandol,11pt,a4paper]{ctexart}
+\newcommand\lefttitle{自适应混合检测\quad 已知坏样本总数}
+\newcommand\righttitle{pphy96826-coder\quad 研究稿}
+\input{common}
+\hypersetup{pdfauthor={pphy96826-coder},pdftitle={27 个样本中恰有 9 个坏样本，恰需 25 次检测}}
+\begin{document}
+{\huge\bfseries\color{ink}27 个样本中恰有 9 个坏样本，\\[4pt]恰需 25 次检测}\par
+{\large\color{teal}Hu--Hwang--Wang 猜想反例的形式化验证及扩展}\par{\small\sffamily pphy96826-coder}\par
+设 $1\le d<n$，未知坏集 $D\subseteq [n]$ 满足 $|D|=d$。每次任选非空样本池 $Q\subseteq[n]$，得到无噪声的二值结果 $\mathbf 1\{Q\cap D\ne\varnothing\}$。允许依据以往结果选池，要求零错误找出整个 $D$。记所有策略中最小的最坏检测次数为 $\M(n,d)$。
+\hd{1\quad 恰有三分之一坏时的完整分类}
+逐一检测在最坏情形需要 $n-1$ 次。确实，前 $n-2$ 项中可恰有 $d-1$ 坏，最后两项仍有两种可能。\HHW{} 猜想，$n\le 3d$ 时任何策略都要用 $n-1$ 次。本文给出
+\[
+\boxed{\M(27,9)\le 25<26,\qquad \M(3d,d)\le 3d-2\quad(d\ge9).}
+\]
+仅一棵 26 项的树就能推出这两条上界。第 7、8 节证明第一条取等号，且 27 是最小反例。特别地，$\M(3d,d)=3d-1$ 当且仅当 $1\le d\le8$。第 9 节给出 Lean 核验方法。
+\sub{在先工作}
+\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933}{NickPlaysCrypto} 已于 2026 年 12 月 15 日公开 27 项策略。\href{https://doi.org/10.5281/zenodo.25612611}{Spergel} 此后给出精确值及 $d\ge9$ 的推广。本文给出上下界的 Lean 证明和可复验的分类。相关文献见第 10 节。
+\hd{2\quad 决策树的开局}
+先测 $\{26,27\}$。阴性时，剩下 25 项中恰有 9 坏，逐一检测至多再花 24 次。阳性时，单测 27。
+\begin{itemize}
+\item 若 27 坏，前 26 项中恰有 8 坏，使用高度 23 的树。
+\item 若 27 好，26 必坏。前 25 项中恰有 8 坏，补一个已知好项，仍用同一棵树。从查询中删去虚拟项即可，空池直接取阴性。
+\end{itemize}
+总次数至多 $\max\{1+24,2+23\}=25$。这里并未假定初次阳性池中恰有一个坏样本。
+\sub{关键的 26 项子问题}
+依次测 $\{1,2,3\}$、$\{4,5,6\}$，第一池阴性就不测第二池。第一池阴性时剩 23 项，至多再测 22 次。第一池阳性、第二池阴性时有 23 项和一个指定的阳性三元组，树中给出了至多 21 次的解。若两池都阳性，仍有
+\[
+\binom{26}{8}-2\binom{23}{8}+\binom{20}{8}=707\,617
+\]
+种坏集。证书 \code{K2.bin.gz} 在这个子问题上至多再测 21 次。它先测 $\{7,8,9\}$，若为阴性就测 $\{10,11\}$，若为阳性则测 $\{10,11,12\}$。后续所有查询均包含在文件中。
+\sub{一条达到 25 次的路径}
+令坏集为 $\{16,17,\ldots,23,25\}$。首测阴性，接着逐一测 1 至 24，最后由总数推知 25 坏。这说明所给树高确为 25。第 7 节独立证明不存在更矮的树。
+\pg{3\quad 如何独立核验反例}
+\sub{文件格式}
+解压 \code{tree27.bin.gz}，按小端序读取 32 位无符号整数。零表示叶子，非零整数 $q$ 的第 $i-1$ 位表示是否检测第 $i$ 项。节点按前序写入，先阴性子树，再阳性子树。每个内部节点只存一个固定查询。其位置由此前的答复唯一决定，选池时不需要知道坏集。
+\sub{验证原理}
+根节点候选族为全部 $\binom{27}{9}=4\,686\,825$ 个九元子集。遇到非零 $q$ 就按位与运算将候选精确分成两族。递归要求两族都非空，深度不超过 25，叶子候选数恰为一，且没有剩余数据。归纳可知，每个节点的候选族恰好等于与此前所有答复相容的坏集，故叶子中的唯一候选就是策略的输出。需要时可从沿途答复重新计算它。
+\hd{完整核验代码\quad\normalfont\normalsize Python 3 标准库}
+\IfFileExists{../short_check.py}{\def\checkfile{../short_check.py}}{\def\checkfile{../../certificates/short_check.py}}
+\VerbatimInput[fontsize=\footnotesize,baselinestretch=1.02,frame=lines,rulecolor=\color{line},framesep=5pt]{\checkfile}
+\sub{复验结果}
+该程序和单独编写的 C++17 程序均通过。后者先解析整棵树，再让每一种输入从根走到叶，检查没有两个输入到达同一叶，所有叶子都被访问。两者不调用任何决策树搜索程序。
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+内部节点 & 叶子 & 总节点 & 深度 25 的叶子\\\midrule
+4\,686\,824 & 4\,686\,825 & 9\,373\,649 & 1\,816\,004 \\\bottomrule
+\end{tabular}
+\end{center}
+最大检测池含 7 项。个别检测中有已知好项，可直接略去，所有答复均保持不变。解压后共 $37\,494\,596$ 字节，以下为 SHA-256，供核对文件版本。
+\hashof
+\pg{4\quad 从一个反例得到无限多个反例}
+先给出一个无需文献下界的构造。令 $k\ge9$ 且 $d\ge0$，约定 $\M(n,0)=0$。则
+\[
+\boxed{\M(2k+d,d)\le k+2d-2.}\tag{1}
+\]
+取 $k=d\ge9$ 得到第一页的第二个结论。对固定 $d$，增加一个已知好项再套用策略，说明 $\M(n,d)$ 关于 $n$ 不减。故当 $n-d\ge17$ 时，也有
+\[
+\M(n,d)\le\min\{n-1,\,\lceil(n-d)/2\rceil+2d-2\}.
+\]
+\sub{边界数据}
+当 $k=9$ 且 $1\le d\le8$ 时，逐一核验下表中的八棵树即可。前七棵在 \code{seed/} 中，最后一棵是 \code{tree26.bin.gz}。也可从最后一行开始，反复用下页的 (3) 逐行向上推出所有预算，省去前七棵树。
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n=18+d$ & $d$ & 全部输入数 & 所给树高 $7+2d$ \\ \midrule
+\tablebody
+\bottomrule
+\end{tabular}
+\end{center}
+\sub{归纳}
+按 $k+d$ 归纳。$d=0$ 直接结束。若 $d\ge k+1$，则 $2k+d-1\le k+2d-2$，逐一检测就够。余下情况除上表外，均可先测两项。
+\begin{itemize}
+\item 阴性后删去两项，转到 $(k-1,d)$，总次数至多 $1+(k-1)+2d-2=k+2d-2$。若 $k=9$，这里必有 $d=9$，此时剩下 25 项，直接逐一测至多 24 次即可。
+\item 阳性后单测一项，就能确定一坏。转到 $(k,d-1)$，必要时保留一个已知好项。总次数至多 $2+k+2(d-1)-2=k+2d-2$。
+\end{itemize}
+因此 (1) 成立。任一时刻只需保留已知样本状态、当前池的答复和一棵固定大小的末段树。
+\hd{复现}
+在解压目录运行 \code{python3 short\_check.py} 即可验证 $(27,9)$。运行 \code{python3 run\_checks.py} 可核验所有树，\code{bash run\_cpp.sh} 用另一种算法复验。生成器与拼接代码见 \code{generate/} 和 \code{assemble.py}。
+\par 运行 \code{python3 play.py 9 --manual} 可逐步输入结果，或用 \code{python3 play.py 40 --random 17} 模拟 120 项中有 40 坏的检测。模拟中的坏集仅由回答检测的函数读取。
+\input{z4}
+\input{z5}
+\input{z6}
+\input{z7}
+\input{z8}
+\input{z9}
+\end{document}

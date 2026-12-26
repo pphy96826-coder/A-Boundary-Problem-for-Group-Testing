@@ -1,0 +1,163 @@
+\section{A strategy saving one test at \texorpdfstring{$(27,9)$}{(27,9)}}\label{sec:upper}
+
+\begin{proposition}\label{prop:upper}
+There is a tree of height $23$ for $(26,8)$ whose first query is the
+triple $\{1,2,3\}$. Consequently $\M(27,9)\le 25$.
+\end{proposition}
+
+\subsection{The opening pair}
+Suppose first that the $26$-item tree is available. With nine defectives
+among $27$ items, test $\{26,27\}$. If the answer is negative, test the
+remaining $25$ items individually, inferring the last status. If the
+answer is positive, test item $27$ alone.
+\begin{itemize}
+\item If $27$ is defective, the first $26$ items contain eight defectives.
+Use the $26$-item tree. Item $26$ may still be defective.
+\item If $27$ is good, item $26$ is defective. Append one known good
+item to the first $25$ and use the same tree. Omit this extra item from
+queries and answer any resulting empty query negatively without a test.
+\end{itemize}
+The worst-case cost is at most $\max\{1+24,2+23\}=25$. This argument
+allows both members of the first pair to be defective.
+
+\subsection{Two triples}
+For $(26,8)$, test $A=\{1,2,3\}$. A negative answer leaves $23$ items
+and a budget of $22$, sufficient for individual testing. On a positive
+answer test $C=\{4,5,6\}$. We now have $21$ tests left.
+
+\paragraph{Only the first triple is positive.}
+Remove $C$. There are $23$ items with eight defectives and a specified
+positive triple $A$. Write the remaining size as $2k+1+d$ and
+allocate $k+2d-2$ tests. Initially $(k,d)=(7,8)$. If $d\ge k+2$,
+individual testing suffices. If $d=1$, identify the defective in $A$
+with at most two tests. Otherwise, for $k\ge 3$, test two items outside
+$A$. A negative answer changes $(k,d)$ to $(k-1,d)$ at cost one.
+A positive answer followed by a singleton test identifies one defective
+outside $A$. Remove it, retaining any known good item as a dummy, to
+obtain $(k,d-1)$ at cost two. The budget decreases by exactly the
+respective cost.
+
+At $k=2$ only $d=2,3$ need attention beyond the stopping rules.
+For $d=3$ the same pair step leads either to six items with five tests
+available or to $(k,d)=(2,2)$. For the latter case, label the seven items
+so that $A=\{1,2,3\}$. There are two defectives and four tests.
+Test $\{1,4\}$.
+\begin{itemize}
+\item On a negative answer, test item $2$. If it is defective, the
+other defective is among $\{3,5,6,7\}$. Otherwise $3$ is defective and
+the other is among $\{5,6,7\}$. Two more tests suffice by bisection.
+\item On a positive answer, test $\{2,3\}$. If positive, each of the
+two disjoint tested pairs has exactly one defective. If negative,
+item $1$ is defective and the other is among $\{4,5,6,7\}$.
+Again two tests suffice.
+\end{itemize}
+
+\paragraph{Both triples are positive.}
+The number of possible defective sets is
+\[
+ \binom{26}{8}-2\binom{23}{8}+\binom{20}{8}=707\,617.
+\]
+The file \code{K2.bin.gz} supplies a tree of height $21$ for this family.
+Its first query is $\{7,8,9\}$. The next query is $\{10,11\}$ after a
+negative answer or $\{10,11,12\}$ after a positive one. Subsequent tests
+may intersect previously tested pools. The finite verification below
+establishes the claimed height and correctness for every input.
+This completes the construction in Proposition~\ref{prop:upper}.
+
+\paragraph{How the strategy was found.}
+The search records the unresolved items, the remaining defective
+count and the known positive pools. It groups items by
+their memberships in those pools. Among candidate splits that fit
+both leaf budgets, it prefers small differences between branch sizes.
+A positive pair disjoint from all other constraints permits reuse of
+a continuation after either singleton outcome, as explained in
+Lemma~\ref{lem:pair}. For small families the search can work directly
+with a list of candidates. These choices affect how quickly one finds
+a tree. The files \code{generate/witness.cpp} and \code{assemble.py} give
+the search and assembly procedures.
+
+\subsection{Reading and checking the trees}\label{sec:reading}
+Each decompressed file consists of unsigned $32$-bit words in little-endian
+order. A zero is a leaf. A nonzero word is the test mask, with bit $i-1$
+representing item $i$. Its negative subtree immediately follows it, then
+its positive subtree. The only information needed to select each query
+is the sequence of earlier outcomes.
+
+The two larger files in Table~\ref{tab:trees} have no prior conditions.
+Run \code{python3 short\_check.py} to check all $\binom{27}{9}$ inputs
+using only the largest file, or \code{python3 run\_checks.py} to check
+all trees. The separate checker \code{independent.cpp} routes each input
+to a leaf and verifies that every leaf is reached exactly once.
+The checks are independent of the search heuristics.
+
+\begin{table}[!t]
+\centering\small
+\caption{Decision trees in the certificate archive. The last column
+counts inputs attaining the stated height.}\label{tab:trees}
+\medskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+File & Inputs & Nodes & Height & Deepest leaves\\
+\midrule
+\code{K2.bin.gz} & $707\,617$ & $1\,415\,233$ & $21$ & $322\,952$\\
+\code{tree26.bin.gz} & $1\,562\,275$ & $3\,124\,549$ & $23$ & $687\,944$\\
+\code{tree27.bin.gz} & $4\,686\,825$ & $9\,373\,649$ & $25$ & $1\,816\,004$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At depth $25$ our tree has $1\,816\,004$ leaves. The corresponding
+counts in~\cite{nick} and~\cite[Table 1]{spergel} are $3\,684\,495$
+and $1\,936\,672$, respectively. Thus the three trees differ even up to
+relabeling of items.
+
+\paragraph{A complete check of the smaller certificate.}
+The following Python code checks the two-positive-triple tree.
+The masks $7$ and $56$ represent $A$ and $C$. The list passed to each
+recursive call consists exactly of the inputs consistent with the path
+to that node. The partition preserves this invariant. Thus the unique
+input at a leaf determines its output, even though leaf labels are omitted
+from the file. A missing word raises an exception, and the final check
+rejects any extra words.
+
+\begin{Verbatim}[samepage=true,fontsize=\small,frame=lines,framesep=5pt,rulecolor=\color{running}]
+from gzip import decompress
+from itertools import combinations
+from pathlib import Path
+from struct import iter_unpack
+
+raw = decompress(Path("K2.bin.gz").read_bytes())
+words = iter_unpack("<I", raw)
+
+def visit(family, h):
+    q, = next(words)
+    if not family or h < 0 or q >= (1 << 26):
+        raise ValueError("invalid node")
+    if q == 0:
+        if len(family) != 1:
+            raise ValueError("ambiguous leaf")
+        return
+    no, yes = [], []
+    for x in family:
+        (yes if x & q else no).append(x)
+    visit(no, h - 1)
+    visit(yes, h - 1)
+
+sets = map(sum, combinations([1 << i for i in range(26)], 8))
+inputs = [x for x in sets if x & 7 and x & 56]
+visit(inputs, 21)
+if len(inputs) != 707617 or next(words, None) is not None:
+    raise ValueError("count or length mismatch")
+print("PASS")
+\end{Verbatim}
+
+
+For comparison, the $27$-item strategy uses all $25$ tests on
+$D=\{16,17,\ldots,23,25\}$. The first pair is negative. Testing
+items $1$ through $24$ leaves precisely one unlocated defective, so
+the strategy infers that $25$ is defective.
+
+The SHA-256 digest of the decompressed \code{K2.bin.gz} stream is
+\begin{center}
+\small\code{90b8e64dc7d928a16b30a60636fe98527439d8d8b3bef1a065882b1ad501f5fc}
+\end{center}

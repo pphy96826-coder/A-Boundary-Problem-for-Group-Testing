@@ -1,0 +1,30 @@
+\pg{9\quad 在 Lean 4 中复验}
+\sub{从位掩码到实际决策树}
+在仓库的 \code{lean/} 目录中，\code{Model.lean} 把“高度至多 $h$”定义为归纳命题。叶子至多容纳一个候选，内部节点按位与是否非零划分候选，两棵子树的高度上界各减一。\code{Concrete.lean} 证明该命题与第 1 节的模型等价。可以取长度 $n$ 的布尔向量作输入，查询非空，每个内部节点的两个答案都可实现，叶子输出完整坏集。
+\hd{两类独立的证书}
+\sub{上界}
+把 26 项树中可由一般策略处理的部分替换为相应定理，得到 $117\,477$ 条指令。其中 $116\,854$ 条分成 474 段，另用 623 次规则应用拼接。显式分支须覆盖两个答案。若使用已知坏项或阳性对归约，则需先验证归约前提。声称已识别坏集时，检查器排除所有不同的候选。程序接受蕴含存在合法策略的引理对任意指令序列成立。第 3 节另行直接检查 27 项树。
+\sub{下界}
+第一组把第 7 节的 596 行和 100 个直接用容量排除的状态写成 696 条断言、1\,731 条引用。第二组在 \code{Boundary/} 中包含 3\,804 条断言、13\,865 条见证。两组均在内核中核验首测覆盖、归约和重标号。第二组还直接验证前八个对角点。
+\hd{复验命令}
+使用 \code{lean-toolchain} 指定的 Lean 4.33.1，自带标准库即可。在 \code{lean/} 中运行
+\begin{Verbatim}[fontsize=\small,frame=lines,rulecolor=\color{line},framesep=5pt]
+lake build +Complete +Audit
+lake env leanchecker --fresh -v Complete
+\end{Verbatim}
+第二条用同一内核在新环境重放证明项。若只关心反例和所有 $d\ge9$ 的推广，可单独执行 \code{lake build +CoreProof}。下表中的定理位于 \code{HHW} 命名空间。
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+定理 & 可核验的结论\\\midrule
+\code{exact27\_concrete} & 合法布尔决策树的最小高度为 25\\
+\code{dStar\_27} & $d_*(27)=10$\\
+\code{one\_third\_iff}、\code{smallest} & 对角线上的完整分类和最小性\\
+\code{recurrence}、\code{dStar\_lower} & 递推式 (2) 与 $n\ge27$ 时的阈值下界\\
+\code{triple\_equality} & 指定三元组的两个问题都恰需 22 次\\
+\bottomrule
+\end{tabular}
+\end{center}
+主定理的公理审计仅列出 \code{propext}、\code{Classical.choice} 与 \code{Quot.sound}。证明不依赖搜索器运行结果的可信性。读者仍需检查形式化的定义是否符合所问模型。
+\sub{说明}
+本研究稿由人工智能辅助推导、编程和撰写，尚未经期刊同行评审。原始证书、代码和形式证明见 \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{GitHub 仓库}。

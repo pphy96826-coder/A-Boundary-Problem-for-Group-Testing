@@ -1,0 +1,378 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=26mm,top=27mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{teal}{HTML}{075D65}
+\definecolor{slate}{HTML}{525B66}
+\hypersetup{
+  pdftitle={One four-item test is necessary and sufficient at the first Hu--Hwang--Wang counterexample},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Pool sizes in adaptive group testing with a known number of defectives},
+  colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,bookmarksnumbered=true
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}Pool sizes at the first Hu--Hwang--Wang counterexample}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{slate!50}\leaders\hrule height\headrulewidth\hfill}}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newcommand{\F}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\code}[1]{\texttt{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{\bfseries\Large One four-item test is necessary and sufficient\\[3pt]
+at the first Hu--Hwang--Wang counterexample}
+\author{pphy96826-coder}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{abstract}
+Nine defectives among 27 items can be identified with 25 adaptive OR tests.
+How large must the test pools be? We show that a cap of three items forces
+26 tests. Under a cap of four, the minimum number of four-item tests in
+the entire decision tree of height 25 is one. The key instance has eight defectives among 26 items.
+We prove a sharp one-test gap there and transfer it to 27 items without
+duplicating the four-item node. We give an explicit tree, an exhaustive
+replay and independent finite searches for the bounds.
+\end{abstract}
+
+\section{The smallest pool-size cap at optimal height}
+
+Let $D$ be an unknown $d$-subset of $[n]=\{1,\ldots,n\}$. A test of a
+nonempty pool $Q$ returns $1$ if $Q\cap D\ne\varnothing$ and $0$ otherwise.
+A strategy is a binary tree whose tests may depend on preceding answers.
+Every reachable leaf must identify $D$ exactly. For $w\ge1$, let $M_w(n,d)$
+denote the minimum worst-case number of tests when $|Q|\le w$ at every node.
+Write $M=M_\infty$ for the unrestricted optimum. The arguments of $M_w$
+give population size first. We set $M_w(n,0)=M_w(n,n)=0$.
+
+Hu, Hwang and Wang~\cite{hhw} conjectured $M(n,d)=n-1$ for $1\le d<n\le3d$.
+The adjective \emph{first} refers to the smallest population and defective
+count in this region for which the equality fails. Yolanda101~\cite[Sections 6--7]{yolanda} reported the finite cases
+through $d=8$, including $M(24,8)=23$. NickPlaysCrypto~\cite{nick} posted
+a 25-test strategy at $(27,9)$. Spergel~\cite{spergel} gave a further
+construction and reported the exact unrestricted values at $(26,8)$ and
+$(27,9)$. We ask how much pooling is needed to attain these heights.
+Our computations assume none of the cited numerical bounds.
+
+\begin{theorem}\label{thm:main}
+The first counterexample is $(27,9)$. The exact heights there and at
+the auxiliary instance $(26,8)$ are
+\[
+\begin{array}{c|ccc}
+(n,d)&M_3&M_4&M\\ \hline
+(26,8)&24&23&23\\
+(27,9)&26&25&25 .
+\end{array}
+\]
+At each unrestricted optimum the minimum number of nodes testing more
+than three items is one. This minimum is attained by a tree whose unique
+such node tests exactly four items.
+\end{theorem}
+
+This counts nodes across the whole tree. A strategy using one four-item
+test on each of several disjoint branches could have a larger count.
+The constructions below also minimize the worst-case number of tests
+of size greater than three along a single path.
+
+\paragraph{Verification scope.}
+The pool-size results and node counts in this note are computer-assisted
+proofs checked by standalone C++ programs. They lie outside the Lean kernel
+proof of the unrestricted results in the companion paper.
+The source files, tree and replication instructions are in the
+\code{supplements/width} directory of the \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{accompanying repository}.
+
+\newpage
+\section{A single four-item node}\label{sec:tree}
+
+\paragraph{The opening on 26 items.}
+Test disjoint pools in the following order, stopping at the first negative
+answer or after all six tests.
+\[
+ \{1,2,3\},\quad\{4,5,6\},\quad\{7,8,9\},\quad
+ \{10,11,12\},\quad\{13,14,15\},\quad\{16,17,18,19\}.
+\]
+Let $k$ count the positive answers before the first negative, with $k=6$
+if all six answers are positive. Delete the items in the negative pool,
+if any. The remaining family consists of all eight-subsets hitting each
+positive pool. The last column gives the tests still available out of 23.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular}{@{}crlrr@{}}
+\toprule
+$k$ & Items & Positive pools & Candidates & Budget\\
+\midrule
+0 &23& None &490,314&22\\
+1 &23& One triple &364,344&21\\
+2 &23& Two triples &262,684&20\\
+3 &23& Three triples &182,331&19\\
+4 &23& Four triples &120,447&18\\
+5 &22& Five triples &57,915&17\\
+6 &26& Five triples and one quadruple &84,240&17\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All seven continuations use pools of size at most three. Section~\ref{sec:search}
+describes a computation establishing their existence directly. The file
+\code{single.tree.gz} supplies a complete tree. Exactly $57{,}915+84{,}240
+=142{,}155$ inputs reach its four-item test.
+
+\paragraph{Lifting the tree to 27 items.}
+Choose $p=16$ from the four-item pool and write $x=27$. Test $\{p,x\}$.
+A negative answer leaves 25 items and nine defectives, so 24 individual
+tests suffice. On a positive answer, test $x$ alone.
+If $x$ is defective, apply the 26-item tree unchanged. If $x$ is good,
+then $p$ is defective. The remaining 25 items have eight defectives.
+Use the known good $x$ to fill position $p$ in the 26-item tree.
+Equivalently, remove $p$ from every query of that copy and skip tests
+whose answers are forced. This reduces its four-item pool to a triple.
+Only the unchanged copy retains a four-item node. Both copies cost at most
+23 more tests, giving a total of at most 25.
+
+\paragraph{Exhaustive replay.}
+The program \code{replay.cpp} enumerates the inputs at each population
+size and partitions them by the actual OR answer at every node. Each
+leaf receives exactly one input. The table counts internal nodes by
+test size after omitting forced tests in the lifted tree.
+
+\begin{center}
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+$(n,d)$ & Height & Leaves & Size 1 & Size 2 & Size 3 & Size 4\\
+\midrule
+$(26,8)$ & 23 & 1,562,275 & 1,457,228 & 88,594 & 16,451 & 1\\
+$(27,9)$ & 25 & 4,686,825 & 4,511,806 & 149,318 & 25,699 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In either tree exactly $142{,}155$ inputs reach the four-item node.
+For 27 items they all have $x$ defective. We make no optimality claim
+about this input count. The tree uses one 32-bit little-endian word
+per node in preorder, with the negative child first. Zero marks a leaf.
+A nonzero mask has bit $i-1$ set exactly when the test contains item $i$.
+
+\newpage
+\section{Reductions that preserve the pool-size bound}\label{sec:reduce}
+
+For a family $\F$ of possible inputs write $T_w(\F)$ for its optimal
+height. Restricting $\F$ cannot increase $T_w$. Let $\F(U,d,\PP)$ consist
+of the $d$-subsets of $U$ meeting every member of a family $\PP$ of
+known positive pools. Leu~\cite[Lemma 2.8]{leu} treats the unrestricted
+positive-pair reduction. Yolanda101~\cite[Lemma 3]{yolanda} allows other
+positive pools disjoint from the pair. We show that the reduction also
+preserves a given cap $w$.
+
+\begin{lemma}\label{lem:pair}
+Let $a,b,v$ be distinct items outside $V$ and let $\PP$ consist of
+subsets of $V$. For $1\le d<|V|+2$ and a nonempty family on the left,
+\[
+ T_w\bigl(\F(V\cup\{a,b\},d,\PP\cup\{\{a,b\}\})\bigr)
+ =1+T_w\bigl(\F(V\cup\{v\},d-1,\PP)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Test $a$. If it is defective, delete it and use $b$ as $v$. Otherwise
+delete the defective $b$ and use the good $a$ as $v$. This proves the
+upper bound.
+
+For the reverse bound, let the original tree have height $h$. A compressed
+input $X$ expands by retaining $X\cap V$ and making both $a,b$ defective
+if $v\in X$, or exactly one of them defective otherwise. There are at least
+two original inputs. Indeed, one defective in the pair gives two orientations,
+and if both are defective we may move one to a good item in $V$. Thus $h\ge1$.
+
+Simulate the original tree on the compressed input. At the first test
+touching the pair, fix a tested endpoint as defective and let the other
+endpoint represent $v$. Follow the positive branch for free. Later tests
+can use this assignment without increasing their sizes. An original leaf
+determines the compressed input.
+
+Suppose the first $h-1$ tests avoid the pair. At most two original inputs
+can remain. If there are distinct compressed candidates $X,Y$ and either
+omits $v$, its two orientations and an expansion of the other give three
+original inputs. If both contain $v$, replace $v$ in $X$ by an item
+$y\in Y\setminus X$. All positive conditions are preserved, and $Y$ shows
+that $y$ avoids every negative pool. This gives a candidate omitting $v$,
+again a contradiction. The simulation can therefore stop by depth $h-1$.
+\end{proof}
+
+\paragraph{A lower bound from the first test.}
+Restricting to inputs hitting a chosen pair gives
+$M_w(n,d)\ge1+M_w(n-1,d-1)$ for $1\le d<n$. In this range $M_w(n,d)$
+is nondecreasing in $d$. For $d=1$ this is immediate. For $d\ge2$,
+test one item in the $(n,d-1)$ problem and apply induction on $n$ to
+bound each remaining cost by $M_w(n-1,d-1)$. Hence a singleton first
+test also gives $M_w(n+1,d)\le1+M_w(n,d)$ for $0\le d<n$.
+
+We claim that for $1\le d<n$,
+\begin{equation}\label{eq:transfer}
+ M_w(n,d)\ge\min\{n-1,\,2+M_w(n-1,d-1)\}.
+\end{equation}
+Induct on $n$ at fixed $d$. For $n=d+1$ only singletons can locate the
+unique good item, requiring $n-1$ tests in the worst case. For a first
+pool of size at least two, restrict its positive branch to inputs
+hitting a fixed pair in that pool and apply Lemma~\ref{lem:pair}. For
+a singleton take its negative branch. The lower bound is then
+\[
+ 1+M_w(n-1,d)\ge\min\{n-1,\,3+M_w(n-2,d-1)\}
+               \ge\min\{n-1,\,2+M_w(n-1,d-1)\}.
+\]
+
+\newpage
+\section{Finite verification}\label{sec:search}
+
+For a family $\F$ and remaining height $h\ge0$, write $S_w(\F,h)$ for
+$T_w(\F)\le h$. A singleton or empty family succeeds, and $|\F|>2^h$
+fails. Otherwise for $h>0$ use
+\[
+ S_w(\F,h)=\bigvee_Q
+ \bigl(S_w(\F_0(Q),h-1)\land S_w(\F_1(Q),h-1)\bigr),
+ \qquad \F_0(Q)=\{D\in\F:D\cap Q=\varnothing\},
+\]
+where $\F_1(Q)=\F\setminus\F_0(Q)$ and we take only pools of size at most
+$w$ with both answers possible. The formula partitions by the first test.
+If $|\F|\le h+1$, testing a singleton that distinguishes two candidates
+at each step suffices.
+
+\paragraph{State and symmetry.}
+Delete fixed items, reducing $d$ by the number of known defectives.
+Remove positive pools already hit, delete known good items from the
+others, and discard duplicate pools and supersets of smaller pools.
+The resulting family is exactly $\F(U,d,\PP)$ on the remaining coordinates.
+For an isolated positive pair apply Lemma~\ref{lem:pair}. Group items
+with identical membership in the positive pools. A permutation within
+any group preserves the family, so it suffices to take a prefix of each
+group for every possible vector of group sizes used. For a given ordering of the pools, the multiset of incidence columns
+(including zero columns) and $d$ determine the state up to relabeling. Memoization uses complete
+keys. A proved success holds at larger heights and a proved failure at
+smaller heights.
+
+\paragraph{Pruning.}
+An impossible positive branch excludes all supersets of the query.
+An impossible negative branch excludes all subsets. In both cases the
+larger family would still contain the impossible one. Each branch must
+have at most $2^{h-1}$ candidates. With $n=|U|$ and $w\ge2$, we also use
+\begin{equation}\label{eq:pairbound}
+ M_w(n,d)\le\min\{n-1,\,\lfloor(n+3d)/2\rfloor-1\}
+ \qquad (1\le d<n).
+\end{equation}
+For $n\le3d$ test individually. Otherwise test a pair. A negative answer
+deletes two items at cost one. A positive answer and a singleton reduce
+to $(n-1,d-1)$ at cost two by Lemma~\ref{lem:pair}. The second bound
+decreases by one and two respectively, proving it by induction. If $d=1$
+the positive branch finishes in two tests.
+
+\paragraph{Size-three search.}
+The program \code{check\_width.cpp} explicitly partitions the input masks.
+When $h<n-1$ a query larger than $n-h$ can be shrunk to that size. Its
+positive family only shrinks and its negative branch leaves $h$ items,
+solvable in $h-1$ tests. At $h\le6$ the capacity check leaves at most
+64 candidates. Each item gives a bit mask of candidates containing it.
+The program forms unions of at most three masks, omitting duplicate
+unions and additions that change nothing. With four candidates and
+two tests, a $2+2$ split is necessary and sufficient. It requires one
+column of weight two or two distinct columns of weight one.
+
+Each small search has a local allowance of 350 expansions. At exhaustion
+the upper computation returns failure and the lower computation returns
+success. These choices can only obstruct the respective proofs, since the
+recursion is monotone in both child answers. The cache is cleared before
+switching modes. In the upper computation only success certifies a result,
+and in the lower computation only failure does. In particular, any extra
+pruning caused by an unresolved upper branch can only hide a solution.
+In the lower run every branch pruned as impossible has a proved failure.
+
+\newpage
+\section{Verification results and proof of Theorem~\ref{thm:main}}
+
+The upper run of \code{check\_width.cpp} succeeds on each of the seven
+families of Section~\ref{sec:tree}. The lower run starts with all
+$\binom{26}{8}$ inputs and no prescribed opening. It rejects height 23
+with $w=3$. The counts below distinguish large states expanded, small
+searches entered, small searches reaching their allowance and applications
+of Lemma~\ref{lem:pair}.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Run & Large states & Small searches & Cutoffs & Pair reductions\\
+\midrule
+Seven upper bounds & 90,392 & 69,652 & 36,217 & 224,020\\
+One lower bound & 355,822 & 25,850 & 2,062 & 491,308\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Unrestricted lower bounds.}
+The separate program \code{check\_boundary.cpp} uses the same first-test
+recursion without a cap on pool size. It counts negative inputs by
+inclusion--exclusion, with $\binom{a}{d}=0$ for $a<d$,
+\[
+ t(Q)=\sum_{\mathcal I\subseteq\PP}(-1)^{|\mathcal I|}
+ \binom{n-\left|Q\cup\bigcup_{A\in\mathcal I} A\right|}{d},
+ \qquad |\F|=t(\varnothing).
+\]
+A negative answer deletes $Q$ and removes its items from all previous
+pools. A positive answer adds $Q$ to $\PP$. A known positive singleton
+is deleted at zero cost. The program stores $n,d,h$ and all relabeled
+pool masks. It declines to reject unresolved states, including those
+with more than eight pools after simplification. It rejects a height
+only by a capacity bound, an exact reduction or exclusion of every
+possible first test. The ten successful rejections give
+\[
+ M(3d,d)\ge3d-1\ (1\le d\le8),\qquad M(26,8)\ge23,\qquad M(26,9)\ge25.
+\]
+
+\begin{proof}[Completion of the proof]
+At $(26,8)$, the size-three rejection and~\eqref{eq:pairbound} give
+$M_3=24$. The unrestricted rejection and the tree give $M=M_4=23$.
+Applying~\eqref{eq:transfer} at $(27,9)$ gives $M_3\ge26$ and $M\ge25$.
+Individual testing and the lifted tree attain these bounds. Hence every
+optimal tree needs a node of size at least four, and Section~\ref{sec:tree}
+attains the stated minimum.
+
+Since $M(n+1,d)\le1+M(n,d)$, equality $M(n,d)=n-1$ propagates to smaller
+populations at fixed $d$. The first eight rejections therefore cover all
+$d<n\le3d$ with $d\le8$. The last rejection covers $d=9$ up to $n=26$,
+and monotonicity in $d$ covers larger $d$ there. At $n=27$,
+\eqref{eq:transfer} gives $M(27,10)\ge26$, also covering every larger
+$d<27$. This proves minimality and uniqueness at $n=27$.
+\end{proof}
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{hhw} M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu} M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{nick} NickPlaysCrypto.
+\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933}{Nine defectives among 27 items can be identified in 25 tests}.
+Research note, GitHub pull request 933, 15 December 2026.
+\bibitem{spergel} C.~D. Spergel.
+\href{https://doi.org/10.5281/zenodo.25612611}{Counterexamples to the Hu--Hwang--Wang conjecture for adaptive group testing at every $d\ge9$}.
+Preprint, version 1.4.0 (2026).
+\bibitem{yolanda} Yolanda101.
+\href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md}{A weighted Kraft inequality for adaptive group testing}.
+Working paper, revision \code{0529b29}, 10 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

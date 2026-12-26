@@ -1,0 +1,58 @@
+# 已知坏样本数的自适应 OR 组检测
+
+本包使用 Lean 4.33.1 和自带标准库。所有有限证书都写成 Lean 源码。无需原始树、Python、C++、Mathlib 或第三方库。安装好对应工具链后可离线复验。
+
+## 从源码核验
+
+解压，在含有 `lakefile.toml` 的目录中运行
+
+```sh
+lake build +CoreProof
+lake build
+lake build +Complete
+lake build +Research +Audit
+```
+
+第一条验证反例及其无穷推广，第二条补上 27 项问题的精确值和阈值。第三条核验完整的对角线分类和反例最小性。第四条再核验扩展表与检查器测试。只执行最后一条即可完成上述所有检查。若要限制并发，可在终端先执行 `export LEAN_NUM_THREADS=1`。计算量较大，部分模块会有一段时间没有输出。
+
+在构建完成后，还可以在空环境重放主模块及其依赖的证明
+
+```sh
+lake env leanchecker --fresh -v Research
+```
+
+`leanchecker` 使用同一个 Lean 内核。它额外检查编译后保存的证明项能否在新环境中重放。证明可信性不依赖所用的树搜索程序。
+
+## 精确命题
+
+模型为预知恰有 d 个坏样本。每个检测池是样本的任意非空子集，若且唯若含坏样本就返回阳性。允许完全自适应，要求对所有输入准确识别全部坏样本，代价取最坏路径上的检测数。逐测允许根据总数推知最后一项，最多用 n−1 次。
+
+| Lean 定理 | 数学含义 |
+|---|---|
+| `HHW.exact26` | M(26,8) = 23 |
+| `HHW.exact27` | M(27,9) = 25 |
+| `HHW.exact27_10` | M(27,10) = 26 |
+| `HHW.threshold27` | 对 1 ≤ d < 27，逐测最优当且仅当 d ≥ 10 |
+| `HHW.refute_finite_third` | n ≤ 3d 时逐测总是最优这一命题为假 |
+| `HHW.trees` | 对每个 d ≥ 9，存在合法自适应 OR 树，能在 3d−2 次内识别 3d 项中所有 d 个坏项 |
+| `HHW.threshold_lower` | n ≥ 27 时，逐测最优的最小正坏数至少为 ⌊n/3⌋+1 |
+| `HHW.general_upper` | n−d ≥ 17 时，M(n,d) ≤ min(n−1, ⌈(n−d)/2⌉+2d−2) |
+| `HHW.next_last` | 若 B(d) 为最后一个逐测最优的规模，则 B(d+1)=B(d)+2+[M(B(d)+2,d)=B(d)] |
+
+`Leu.lean` 还证明了 M(3d+2,d)=3d 恰在 1≤d≤7 时成立，以及阈值增量为 2 时三个等价条件的推广。
+
+这些有限结果和无穷上界均不判定阈值比例的渐近极限。
+
+## 证明结构
+
+1. `Model.lean` 定义 `Solvable n d h`。它表示存在高度至多 h 的策略。`Concrete.lean` 将掩码与布尔向量双向对应，证明与合法 OR 决策树的等价性。`Basic.lean` 中 `Exact n d h` 要求高度 h 可达，所有更小高度均不可达。`HHW.exact27_concrete` 直接给出布尔树表述的上下界。
+2. `Upper/Program.lean` 用归纳证明策略证书检查器的可靠性。`Upper/Rules.lean` 验证普通分支、固定坏项和阳性对归约。`Upper/Leaf.lean` 排除每个候选答案以外的可能输入。`Upper/Cheap.lean` 处理可以直接逐测或配对的子树。
+3. `Upper/Proof` 包含 474 个策略片段，`Upper/Certified.lean` 用 623 步将其拼成 26 项上界。组合规则允许用一棵较难子树覆盖两个答案，因此所证结论是存在有效策略。二进制原始树可用独立脚本逐节点核验。
+4. `Monotone.lean` 与 `BoundaryRule.lean` 证明两种参数的单调性、降阶引理、精确递推、阈值存在唯一性。`CoreProof.lean` 给出反例和推广。
+5. `Lower` 对任意首测进行排除，利用容斥、对称性和阳性对压缩。下界不限制池大小或查询顺序。`Lower/KernelProof.lean` 在 Lean 内核中分块检查 696 条断言和 1731 条引用。`HHW.lean` 将上下界合并。
+6. `Complete.lean` 用 `Boundary/Rows` 的 3,804 条断言和 13,865 条见证解除 `TwoFacts` 中的额外前提。由此证明恰好三分之一的精确分类及失败的最小性。`Triple.lean` 给出指定三元组问题的两个精确值。
+7. `Extension.lean` 用 `Longer.Ten` 排除 28 项恰有 9 坏时 25 次的策略，从而得到 B(10)=29，进而求出 2 到 31 项的全部阈值。`Next.lean` 还证明 B(11)=32 和 32 到 34 项的阈值。另证全体 n≥27 的严格版本等价于无穷多个有限下界成立，尚无这些下界的统一证明。
+
+`#print axioms` 对主结论只应列出 Lean 的标准公理 `propext`、`Classical.choice`、`Quot.sound`。所有具体的布尔归约均由内核检查，主证明没有原生计算公理、自定义公理或跳过的证明。
+
+可选交叉检验使用 Python 3.10 或以上版本。`python3 boundary_audit.py` 解码和复核小规模证书，附加 `--row 3684` 查看关键的 (23,7) 行。运行 `python3 longer_audit.py` 另可核验 28 和 31 项的证书，[说明见此](Longer/README.zh-CN.md)。若相邻目录有原始文件，还可执行 `python3 tools/compare.py` 从 26 项树和下界表重新生成 16 个源码文件并比对。也可用 `--certificates 路径` 指定证书目录。

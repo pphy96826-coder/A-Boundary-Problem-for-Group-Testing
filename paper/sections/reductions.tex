@@ -1,0 +1,124 @@
+\section{Reductions for arbitrary strategies}\label{sec:reductions}
+
+Restricting the input family cannot increase the optimal height. A
+query that is constant on the current family can be removed, following
+its forced answer. We will use these facts even when the original tree
+has redundant tests. The positive-pair identity and monotonicity below
+specialize to Lemmas 2.8 and 2.5 of Leu~\cite{leu}. We give proofs
+because the lower certificates also use the version with several known
+positive pools in~\cite[Lemma 3]{yolanda}.
+
+\subsection{Compression of an isolated positive pair}
+
+For a finite set $U$ and a family $\PP$ of subsets of $U$, let
+\[
+ \F(U,d,\PP)=\{D\subseteq U: |D|=d,\ D\cap E\ne\varnothing
+                           \text{ for every }E\in\PP\}.
+\]
+Thus the sets in $\PP$ are known to be positive. They may overlap.
+
+\begin{lemma}\label{lem:pair}
+Let $U=V\cup\{a,b\}$ with $a,b$ distinct and outside $V$, and let every
+pool in $\PP$ be contained in $V$. Suppose $1\le d<|U|$ and the family
+on the left below is nonempty. For a new item $v$,
+\[
+ \T\bigl(\F(U,d,\PP\cup\{\{a,b\}\})\bigr)
+   =1+\T\bigl(\F(V\cup\{v\},d-1,\PP)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Test $a$. If positive, delete $a$ and rename $b$ as $v$. Otherwise
+delete the defective $b$ and use the known good $a$ as $v$. This gives
+the upper bound.
+
+For the converse, take a correct tree of height $h$ on the left. An input
+$X$ on the right expands to an input on the left by keeping its outside
+items in $V$ and making both $a,b$ defective if $v\in X$, or just one
+of $a,b$ defective if $v\notin X$. There are at least two possible
+original inputs. Indeed, an input with just one defective in the pair
+allows both orientations. From one with both defective we may move one
+defective to a good item of $V$, preserving all positive constraints.
+Thus $h\ge 1$.
+
+Simulate the tree on the smaller instance. Until a query touches the
+pair, perform the same tests on $V$. On the first query touching the
+pair, choose a tested endpoint to be a fixed defective and let the
+other endpoint carry the status of $v$. Take the positive branch without
+a test. All subsequent queries can be simulated under this fixed
+assignment, and the original output determines $X$. This saves at least
+one test.
+
+It remains to justify stopping after $h-1$ tests if no query so far
+has touched the pair. At most two original possibilities can remain,
+since there is at most one test left in the original tree. Suppose two
+distinct compressed candidates $X,Y$ remain. If one omits $v$, its two
+expansions and an expansion of the other give at least three original
+possibilities. If both contain $v$, choose $y\in Y\setminus X$.
+Replacing $v$ by $y$ in $X$ preserves every positive condition, since
+all previous tests were on $V$. It also preserves every negative
+condition, since $Y$ avoids those pools. We have obtained a candidate
+omitting $v$, again a contradiction. Hence the compressed input is
+already determined. An earlier original leaf likewise determines it.
+\end{proof}
+
+\subsection{Monotonicity and the first query}
+
+Adding a known good item gives $\M(n,d)\le \M(n+1,d)$ for $0\le d\le n$.
+Restricting to a positive pair and applying Lemma~\ref{lem:pair} gives
+\begin{equation}\label{eq:pairrestrict}
+ \M(n,d)\ge 1+\M(n-1,d-1),\qquad 1\le d<n .
+\end{equation}
+Also $\M(n,d-1)\le \M(n,d)$ in this range. Indeed the case $d=1$
+is immediate. For $d\ge2$ use induction on $n$ and first test one item
+in the $(n,d-1)$ problem. Both remaining costs are bounded by
+$\M(n-1,d-1)$ by induction, so~\eqref{eq:pairrestrict} proves the claim.
+Testing a singleton in the $(n+1,d)$ problem now gives
+\begin{equation}\label{eq:addone}
+ \M(n,d)\le \M(n+1,d)\le 1+\M(n,d),\qquad 0\le d<n .
+\end{equation}
+
+\begin{lemma}\label{lem:first}
+For $1\le d<n$ we have
+\begin{equation}\label{eq:lowerstep}
+ \M(n,d)\ge\min\{n-1,\,2+\M(n-1,d-1)\}.
+\end{equation}
+When $n\ge d+2$ we also have
+\begin{equation}\label{eq:upperstep}
+ \M(n,d)\le\max\{1+\M(n-2,d),\,2+\M(n-1,d-1)\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the lower bound fix $d$ and induct on $n$. If $n=d+1$, every
+pool of size at least two is positive. Locating the one good item by
+singletons requires $n-1$ tests in the worst case.
+
+Suppose $n\ge d+2$. For a first query of size at least two, restrict
+the positive child to inputs hitting a fixed pair in the query.
+Lemma~\ref{lem:pair} gives a total cost of at least $2+\M(n-1,d-1)$.
+For a singleton first query take the negative child. The cost is at least
+\[
+  1+\M(n-1,d)
+  \ \ge\ \min\{n-1,\,3+\M(n-2,d-1)\}
+  \ \ge\ \min\{n-1,\,2+\M(n-1,d-1)\},
+\]
+where the last step uses~\eqref{eq:addone}. This covers every first
+query, regardless of the later choices. For the upper bound, first
+test a pair. On a negative answer remove it, and on a positive answer
+apply the upper-bound construction of Lemma~\ref{lem:pair}.
+\end{proof}
+
+Two implications will be used repeatedly. For related reductions see
+Hu, Hwang and Wang~\cite{hhw} and Spergel~\cite[Section 5]{spergel}. For $1\le d<n$ a strategy
+saving at least one test forces a shorter strategy with one fewer
+defective,
+\begin{equation}\label{eq:descent}
+  \M(n,d)\le h\le n-2
+  \quad\Longrightarrow\quad \M(n-1,d-1)\le h-2 .
+\end{equation}
+This is~\eqref{eq:lowerstep}. Also, for $1\le d\le n-2$,
+\begin{equation}\label{eq:iff}
+  \M(n,d)=n-1\quad\Longleftrightarrow\quad \M(n-1,d-1)\ge n-3 .
+\end{equation}
+Indeed, if the right side fails then both terms of the maximum
+in~\eqref{eq:upperstep} are at most $n-2$. The reverse implication
+follows from~\eqref{eq:lowerstep}.

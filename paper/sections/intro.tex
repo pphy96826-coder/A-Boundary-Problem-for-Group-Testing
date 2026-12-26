@@ -1,0 +1,87 @@
+\section{The boundary problem}\label{sec:intro}
+
+A test on a nonempty set $Q\subseteq[n]=\{1,\ldots,n\}$ returns
+$\mathbf 1\{Q\cap D\ne\varnothing\}$, where $D$ is the unknown defective
+set and $|D|=d$ is known. A strategy may choose $Q$ from all previous
+answers. It must recover $D$ exactly for every admissible input.
+For a family $\F$ of possible defective sets, let $\T(\F)$ be the
+minimum, over all correct binary decision trees, of the largest
+number of tests along a root-to-leaf path. Thus
+\[
+  \M(n,d)=\T\left(\binom{[n]}{d}\right),\qquad
+  \M(n,0)=\M(n,n)=0 .
+\]
+Throughout, the population size comes first. Leu~\cite{leu} uses the
+opposite order. We consider $1\le d<n$ unless a boundary case is specified.
+
+Testing items individually uses at most $n-1$ tests, since the last
+status follows from the total. Even with early stopping this strategy
+can require $n-1$ tests. The first $n-2$ items can include exactly $d-1$
+defectives, leaving two possible assignments to the last two items.
+Hu, Hwang and Wang~\cite{hhw} conjectured that $\M(n,d)=n-1$ whenever
+$n\le 3d$. The question is whether any adaptive strategy can save even
+one test in this region.
+
+\begin{theorem}\label{thm:main}
+The exact values at the first counterexample and two related instances are
+\[
+  \M(26,8)=23,\qquad \M(27,9)=25,\qquad \M(27,10)=26.
+\]
+For every positive integer $d$,
+\[
+  \M(3d,d)=3d-1 \quad\Longleftrightarrow\quad d\le 8.
+\]
+Whenever $1\le d<n\le 3d$ and $\M(n,d)<n-1$, we have $n\ge 27$ and $d\ge 9$.
+\end{theorem}
+
+It is useful to read the boundary in two directions. Define
+\[
+  \B(d)=\max\{n>d:\M(n,d)=n-1\},\qquad
+  \dstar(n)=\min\{1\le d<n:\M(n,d)=n-1\}.
+\]
+Section~\ref{sec:threshold} proves that these extrema exist for $d\ge 1$
+and $n\ge 2$, respectively. The equality $\M(n,d)=n-1$ is equivalent
+both to $n\le\B(d)$ and to $d\ge\dstar(n)$. We obtain
+\[
+ \B(d)=3d\ \ (1\le d\le 8),\qquad \B(9)=26,\qquad \dstar(27)=10.
+\]
+For all $n\ge 27$ we have $\dstar(n)\ge\lfloor n/3\rfloor+1$.
+The asymptotic behavior of $\dstar(n)/n$ does not follow from a one-test
+saving at each multiple of three.
+
+\paragraph{Relation to earlier work.}
+Leu~\cite[Theorem 3.4]{leu} connected successive instances on the line
+$n=3d$ through the shifted instance $(3d+2,d)$. In particular, under
+$\M(24,8)=23$, the proposed equality $\M(27,9)=26$ is equivalent to
+$\M(26,8)=24$. The decisive construction here solves the latter problem
+in $23$ tests. We give the direct reduction to $(27,9)$ so that the
+counterexample can be checked without any previous exact values.
+
+NickPlaysCrypto~\cite{nick}
+posted a height-$25$ strategy for $(27,9)$ and later reported a local Lean
+verification~\cite{nicklean}. Spergel~\cite{spergel}
+gave a further decision tree, exact values for $(27,9)$ and $(26,8)$,
+and a persistence argument covering every $d\ge9$. His formal upper
+bound for $(27,9)$ uses Lean's \code{native\_decide}.
+Yolanda101~\cite[Sections 6--7]{yolanda} reported the cases through
+$d=8$, including the key value $\M(23,7)=21$.
+Jung~\cite{jung} also reported certificates for $(21,7)$ and $(24,8)$.
+
+Here we give a unified Lean kernel proof covering construction,
+optimality, propagation and minimality. The two numerical inputs are
+$\M(26,8)\le 23$ and $\M(23,7)\ge21$. We verify both in the formal
+model, including the exclusion of every first query in the lower bound. None of the numerical results
+from the cited computations is assumed. We also give an optimal
+constant for an affine upper bound beyond the threshold and explicit
+equalities in the two constrained problems of Leu's Conjecture~4.
+
+\paragraph{Proof structure.}
+Section~\ref{sec:upper} constructs the counterexample. The reduction
+lemmas in Section~\ref{sec:reductions} serve two purposes. They justify
+the finite lower-bound checks in Section~\ref{sec:lower} and give the
+threshold recurrence in Section~\ref{sec:threshold}, where we prove
+Theorem~\ref{thm:main}. We then give explicit counterexamples to Leu's
+other three formulations. Section~\ref{sec:lean} describes the formal
+proofs. The supplementary material is available in the repository
+\repo. Unless indicated otherwise, run the finite checks in its
+\code{certificates/} directory with Python 3.10+ for scripts and C++17 for compiled checks.
