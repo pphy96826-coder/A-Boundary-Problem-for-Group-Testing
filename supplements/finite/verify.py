@@ -1,6 +1,7 @@
 """Finite zero-error OR-test lower bounds, Python 3.10 or newer.
 All comparisons use integers. Input .cert files are untrusted hints.
-The exact-layer first stage is followed by same-parity weighted counts.
+The 37-item first stage uses exact-layer counts. All other stages may
+use same-parity weighted counts.
 """
 
 from ast import literal_eval
@@ -17,7 +18,11 @@ if not __debug__:
     raise RuntimeError("Assertions are required")
 # Map each supported n to d, excluded height, emitted states, distinct
 # states, and the exact number of expanded nodes.
-ROOTS = {37: (12, 34, 682, 677, 1376)}
+ROOTS = {
+    37: (12, 34, 682, 677, 1376),
+    40: (13, 37, 775, 764, 5291),
+    43: (14, 40, 2473, 2441, 20787),
+}
 MAX_D = max(row[0] for row in ROOTS.values())
 bc = int.bit_count
 
@@ -160,7 +165,7 @@ def size(e):
     return max(e).bit_length()
 
 
-@cache
+@lru_cache(maxsize=13000)
 def pol(e):
     n = size(e)
     terms = {0: 1}
@@ -175,12 +180,12 @@ def pol(e):
     return tuple(sum(a * comb(q, k) for q, a in enumerate(p) if a) for k in range(n + 1))
 
 
-@cache
+@lru_cache(maxsize=22000)
 def poly(E):
     return pol(E[0]) if len(E) == 1 else ((1,) if not E else conv(pol(E[0]), poly(E[1:])))
 
 
-@cache
+@lru_cache(maxsize=60000)
 def raw(n, d, k, E):
     f = n - 3 * k - sum(size(e) for e in E)
     if d < 0 or d > n or f < 0 or k < 0:
@@ -251,7 +256,7 @@ def forced(e):
 stronger = cache(stronger)
 
 
-@cache
+@lru_cache(maxsize=22000)
 def extraw(E):
     if not E:
         return (1,)
@@ -278,7 +283,7 @@ def enough(n, d, k, E, t):
 
 
 # Normalize a set of arbitrary retained marks, possibly disconnected.
-@cache
+@lru_cache(maxsize=48000)
 def normalize(e):
     e = frozenset(x for x in e if not any(x != y and (x & y) == y for y in e))
     if 0 in e:
@@ -311,7 +316,7 @@ def normalize(e):
     return (s, p, k, tuple(sorted(E)))
 
 
-@cache
+@lru_cache(maxsize=25000)
 def isom(e):
     # A simple valid relabeling heuristic using degrees then repeated refinement.
     x = size(e)
@@ -338,7 +343,7 @@ def isom(e):
     return u
 
 
-@cache
+@lru_cache(maxsize=10000)
 def initials(e):
     C = {}
     for i in range(size(e)):
@@ -348,7 +353,7 @@ def initials(e):
     return tuple(C.values())
 
 
-@cache
+@lru_cache(maxsize=35000)
 def part(e, q):
     k = normalize(tuple(x & ~q for x in e))
     if k is None:
@@ -359,7 +364,7 @@ def part(e, q):
     return k, (0,) * s + p
 
 
-@cache
+@lru_cache(maxsize=36000)
 def qparts(e, outer, d, threshold):
     out = {}
     qcells = initials(e)
@@ -381,14 +386,14 @@ def qparts(e, outer, d, threshold):
     return tuple((a, b, c, tuple(D)) for (a, b, c), D in out.items())
 
 
-@cache
+@lru_cache(maxsize=15000)
 def pinbad(e, b):
     # Delete the constraints met by this particular defective.
     assert b.bit_count() == 1 and any(b & r for r in e)
     return normalize(tuple(x for x in e if not x & b))
 
 
-@cache
+@lru_cache(maxsize=65000)
 def bound(n, d, k, E, t):
     if d < 0 or d > n:
         return False
@@ -417,7 +422,7 @@ def pin_child(e0, bit, n, d, k, E, t):
     )
 
 
-@cache
+@lru_cache(maxsize=28000)
 def positive(E, X, a, b, y):
     # add one complete query as new constraint
     V = list(E)
@@ -440,7 +445,7 @@ def positive(E, X, a, b, y):
     return (s, i, h, tuple(sorted(tuple(V) + H)))
 
 
-@cache
+@lru_cache(maxsize=21000)
 def polyW(E, k, j):
     P = extraw(E)
     return tuple(conv(P, w) for w in mixed(k, j))
@@ -633,9 +638,10 @@ def verify(exe, n, d, t, expected, distinct, expanded):
             assert pt not in allowed, "Repeated hint"
             allowed.add(pt)
     assert len(allowed) == expanded, "Wrong number of hints"
-    run = subprocess.run(
-        [exe, str(n), str(d), str(t)], check=True, stdout=subprocess.PIPE, text=True
-    )
+    args = [exe, str(n), str(d), str(t)]
+    if n != 37:
+        args.append(str(location / f"early{n}.cert"))
+    run = subprocess.run(args, check=True, stdout=subprocess.PIPE, text=True)
     pts = set()
     lines = run.stdout.splitlines()
     assert len(lines) == expected, (n, len(lines), expected)

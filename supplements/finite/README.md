@@ -1,10 +1,10 @@
-# An independent check at 37 items
+# Finite lower bounds for adaptive OR group testing
 
 **pphy96826-coder** · [Main paper](../../paper/main.pdf) · [中文证明](README.zh-CN.md)
 
-For exactly 12 defectives among 37 items, the optimum worst-case cost is **35 adaptive OR tests**. A query is positive if it contains a defective item. We require zero error and allow the next query to depend on the previous answers. Write $M(n,d)$ for the least possible worst-case height of a tree identifying all $d$ defectives among $n$ items.
+An adaptive test asks whether a chosen nonempty subset contains a defective item. The next test can depend on prior answers. Write $M(n,d)$ for the minimum worst-case number of tests required to identify exactly $d$ defectives among $n$ items with zero error.
 
-This supplement establishes $M(37,12)>34$ by a C++ and Python computation. Section 1 gives the matching upper bound. This particular lower bound is outside the Lean formalization. Section 6 gives the separate mathematical deduction of the individual-testing threshold through 40 items, using the main paper's general results.
+Each row below proves a strict lower bound $M(n,d)>t$ by a C++ and Python computation. The pair strategy in Section 1 supplies the matching upper bound $t+1$. The rows are independent proofs. The 37-item bound also has a [separate Lean proof](../../lean/Scale37.lean). Here the 40- and 43-item bounds rely on the two-stage computation. Section 6 uses the 43-item case and general theorems from the main paper to deduce the threshold for individual testing through 46 items.
 
 ## Reproduction
 
@@ -16,13 +16,17 @@ bash run.sh
 
 This builds a temporary executable, runs the regression tests and verifies every listed root. A nonzero exit code means that verification failed. Leave assertions enabled. Set `CXX` or `PYTHON` to choose the compiler or interpreter. On macOS, `SDKROOT` can select an installed SDK. The computation uses only files in this directory.
 
-| $n$ | $d$ | Excluded height $t$ | First-stage checks | Emitted | Distinct | Expanded |
-|---:|---:|---:|---:|---:|---:|---:|
-| 37 | 12 | 34 | 102,953 | 682 | 677 | 1,376 |
+| $n$ | $d$ | Excluded height $t$ | $M(n,d)$ | First-stage checks | Early hints | Emitted | Distinct | Expanded |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 37 | 12 | 34 | 35 | 102,953 | 0 | 682 | 677 | 1,376 |
+| 40 | 13 | 37 | 38 | 139,711 | 8 | 775 | 764 | 5,291 |
+| 43 | 14 | 40 | 41 | 390,640 | 18 | 2,473 | 2,441 | 20,787 |
 
-Here a root $(n,d,t)$ means the unrestricted assertion $M(n,d)>t$. A first-stage state revisited at a larger budget counts as another check. The second stage merges equivalent emitted states, then expands the nontrivial subproblems by checking their possible first queries. Every line of `proof37.cert` is a tuple `(n, d, k, E, t)` as defined in Section 4. It suggests which states to expand. Every expansion is checked. A missing, repeated or unused hint is an error.
+A first-stage state revisited at a larger budget counts as another check. The second stage merges equivalent emitted states and checks all possible first queries at each expanded node. Each line of `proofN.cert` gives a tuple `(n, d, k, E, t)` as defined in Section 4. It only suggests which states to expand. Every expansion is proved. Missing, repeated or unused expansion hints cause an error.
 
-To rerun only one listed root, use `bash run.sh 37`. Further cases using the same rules can be added to `ROOTS` in `verify.py` with their own `proofN.cert` and expected counts. The first-stage implementation checks its size limits and stops on exceeding its search budget. A stopped computation proves nothing.
+Here `N` stands for the number of items at the root. The 37-item proof uses only `proof37.cert`. The larger cases also use `earlyN.cert` to designate extra states for the second stage. Each line lists `n d t` followed by positive pool masks in decimal notation. Matching requires equality of the parameters and every mask. The second stage must prove each of the designated states.
+
+For a subset of the rows, run `bash run.sh 37` or `bash run.sh 37 40`. Further cases within the same rules can be added to `ROOTS` in `verify.py` with their own `proofN.cert`, `earlyN.cert` and expected counts. The first stage checks size limits and stops on exceeding its search budget. A stopped computation proves nothing.
 
 ## Correction to an earlier draft
 
@@ -30,7 +34,7 @@ An earlier checker deleted the positive pools containing an item fixed as defect
 
 The current `pin_child` accounts for the fixed defective and then for any forced singletons and isolated pairs. With $s$ additional forced singletons and $p$ isolated pairs, the child has parameters $(n-1-s-p,d-1-s-p,t-1-p)$. The file `test.py` checks the four-item counterexample, the child parameters, parity sums and small instances solved directly by enumerating all OR queries. Only the corrected computation reported in the table is used here. The earlier draft's other numerical claims are excluded.
 
-Sections 1–4 describe the single-layer reductions and the enumeration of tests. Section 5 proves the stronger count across layers of the same parity used in the second stage.
+Sections 1–4 describe the single-layer reductions and the enumeration of tests. Section 5 proves the stronger count across layers of the same parity used by both stages.
 
 ## 1. Reductions and general bounds
 
@@ -96,9 +100,9 @@ $$
 P_R(x)=\sum_{B\subseteq R}(-1)^{|B|}(1+x)^{u-|\bigcup B|}.
 $$
 
-Multiply the component factors and $1+x$ per free item to obtain $C_j$ as the coefficient of $x^j$. The C++ bounds are $n\le58$, $d\le22$ and at most 26 pools in a component. Coefficients of disjoint products are bounded by $\binom{58}{j}$ and fit signed 64-bit integers. The signed inclusion-exclusion sum before cancellation has magnitude at most $2^{26}2^{58}$ and uses signed 128-bit integers.
+Multiply the component factors and $1+x$ per free item to obtain $C_j$ as the coefficient of $x^j$. The C++ bounds are $n\le49$, $d\le16$ and at most 26 pools in a component. Coefficients of disjoint products are bounded by $\binom{49}{j}$ and fit signed 64-bit integers. The signed inclusion-exclusion sum before cancellation has magnitude at most $2^{26}2^{49}$ and uses signed 128-bit integers.
 
-After the direct bounds, states with $399C_{d-1}\le101C_d$ go to the second stage for proof. All others use the following branch choices. Let $m$ count pools, $c$ count pairs with one private item, and $j$ count triangle components consisting of three pairs. Use region A when $25(n-m-t)+14c+25j\le53$ and region B otherwise. Both numerical cutoffs only select how to prove a state.
+After the direct bounds, states with $399C_{d-1}\le101C_d$ go to the second stage for proof. So do exact matches in `earlyN.cert`. All others use the following branch choices. Let $m$ count pools, $c$ count pairs with one private item, and $j$ count triangle components consisting of three pairs. Take $r=53$ for the 37-item root and $r=50$ for the larger roots. Use region A when $25(n-m-t)+14c+25j\le r$ and region B otherwise. Both numerical cutoffs only select how to prove a state.
 
 Charge one test and use the first applicable rule for every informative query.
 
@@ -106,7 +110,7 @@ Charge one test and use the first applicable rule for every informative query.
 2. In region A, fix any tested private endpoint of a pair as defective.
 3. If two private items remain available, require a tested pair from different pools to be positive.
 4. For a singleton give a negative answer.
-5. For a query of size at least three with at most one private item, require a tested triple to be positive. Take three free items or one private item and two free items.
+5. Suppose the query contains at least three items and at most one private item. For the 37-item root use a positive triple consisting of three free items or one private item and two free items. For the larger roots in A, use two tested free items as a positive pair and compress the pair. In B, if there is a private endpoint of a pair, use that endpoint and one free item as a positive pair. Otherwise require a positive triple consisting of three free items or a private item of a triple and two free items.
 6. For two free items use a positive pair and compress it in A, or answer negative in B. For one private item of a triple and a free item answer positive in A and negative in B. For one private endpoint of a pair and a free item the remaining case is B, where the answer is positive.
 
 With only two good items, a test of three or more items is uninformative. Adding a pool after the preceding rules touches at most one private item of each old pool, preserving the degree and intersection bounds. After a negative answer shorten the affected pools and apply the reductions of Section 1. Pair compression always requires a remaining good item.
@@ -197,7 +201,11 @@ Every comparison in Section 3 holds coefficientwise. The positive and negative r
 
 ### Implementation
 
-`reach.cpp` uses exact-layer counts throughout. The second stage, `verify.py`, uses the same polynomials but changes coefficient extraction. For polynomials $A,B$ it returns
+The first stage of the 37-item proof uses only the exact layer. The larger roots use $C_d+C_{d-2}+\cdots$ for the leaf bound, including after iterating the lifting inequality. The ratio test for sending states to the second stage still uses $C_d$ and $C_{d-1}$ separately. An additional lower bound uses the weights $W_k$ of Section 3 for the $k$ isolated triples, with $e=75/1000$. The implementation rounds each coefficient down to a multiple of $2^{-18}$ after each step. All operations are monotone in the coefficients, so this gives a valid lower bound. The leading coefficient remains one.
+
+In `reach.cpp` the array `parity[f][j]` stores $\binom f j+\binom f{j-2}+\cdots$. Ordinary counts sum to at most $2^{49}$. The scaled weighted sum is bounded by $2^{18}2^{49}(1.075)^{16}<2^{69}$ because $W_k\le(1.075 A)^k$ coefficientwise. The recurrence before division by 1,000 also fits signed 128-bit integers.
+
+The second stage, `verify.py`, uses the same polynomials but changes coefficient extraction. For polynomials $A,B$ it returns
 
 $$
 \sum_i A_i\bigl(B_{r-i}+B_{r-i-2}+\cdots\bigr)
@@ -207,9 +215,9 @@ at index $r$, with out-of-range entries zero. Fixed defects decrease $r$, which 
 
 An informative first test on the exact layer is still informative on the union of layers. Synchronization preserves this test, so the combined leaf bounds apply in its branches. If the verifier instead uses a recursive restriction, it suffices to take that restriction of the original branch on the exact layer. This permits both arguments within the same enumeration.
 
-## 6. From the 37-item bound to the threshold
+## 6. From the 43-item bound to the threshold
 
-The pair upper bound and the checked strict lower bound give $M(37,12)=35$. The lifting inequality then yields $M(38,13)\ge\min\{37,2+35\}=37$, with equality by individual testing.
+The pair upper bound and the checked strict lower bound give $M(43,14)=41$. The lifting inequality then yields $M(44,15)\ge\min\{43,2+41\}=43$, with equality by individual testing.
 
 For this final deduction we use the [main paper](../../paper/main.pdf). Define $B(d)$ as the last $n>d$ with $M(n,d)=n-1$. The one-item inequalities in Section 1 make this an initial interval in $n$. The results we need are
 
@@ -219,14 +227,14 @@ B(d)\le3d-1\quad(d\ge9),\qquad
 2\le B(d+1)-B(d)\le3\quad(d\ge1).
 $$
 
-Thus $B(13)=38$. For $9\le d\le13$ the bound on increments gives $B(d)\ge38-3(13-d)=3d-1$, so equality holds. Also $B(14)\ge40$. The least $1\le d<n$ making individual testing optimal consequently satisfies
+Thus $B(15)=44$. For $9\le d\le15$ the bound on increments gives $B(d)\ge44-3(15-d)=3d-1$, so equality holds. Also $B(16)\ge46$. The least $1\le d<n$ making individual testing optimal consequently satisfies
 
 $$
 d_*(n)=
 \begin{cases}
 \lceil n/3\rceil & 2\le n\le26,\\
-\lfloor n/3\rfloor+1 & 27\le n\le40.
+\lfloor n/3\rfloor+1 & 27\le n\le46.
 \end{cases}
 $$
 
-The general implications are formalized as `endpoint_iff`, `optimal_of_endpoint` and `dStar_of_endpoint` in [Extension.lean](../../lean/Extension.lean). Here their premise at parameter 13 comes from the computation above. This argument does not determine all larger thresholds.
+The general implications are formalized as `endpoint_iff`, `optimal_of_endpoint` and `dStar_of_endpoint` in [Extension.lean](../../lean/Extension.lean). Here their premise at parameter 15 comes from the computation above. This argument does not determine all larger thresholds.

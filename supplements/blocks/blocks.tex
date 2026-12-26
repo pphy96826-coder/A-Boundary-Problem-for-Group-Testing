@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Exact path costs for simultaneous clique expansion in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Adaptive group testing, clique expansion and decision-tree paths},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Clique expansion in adaptive group testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Exp}{\mathop{\rm Exp}\nolimits}
+\newcommand{\setm}{\mathbin{\setminus}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\C}{\mathcal C}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\R}{\mathcal R}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\cost}{\mathop{\rm cost}\nolimits}
+\title{\Large\bfseries Exact path costs for simultaneous clique expansion\\[2pt]
+in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Replace each item in an adaptive group-testing problem by a block of
+copies. A defective item gives a wholly defective block. A good item
+gives a block with one good member at an unknown position. We express
+the exact minimax height of the expanded problem as a minimum over
+trees on the original items. Each path pays once for every item it
+tests and for every good item it leaves untested. This identity
+gives a long path on which every defective is tested, a sharp
+stabilization bound for one block, and an example where the costs
+of two expansions do not add. The main equivalences are verified
+in Lean.
+\end{abstract}
+
+\section{A formula on the original ground set}
+
+Let $U$ be a finite set of items and $\F\subseteq 2^U$ a nonempty
+family of possible defective sets. A test on a nonempty pool
+$Q\subseteq U$ reports whether $Q\cap D\ne\varnothing$ for the true
+input $D\in\F$. Tests are noiseless and adaptive. We require exact
+recovery and minimize the worst-case number of tests, denoted by
+$T(\F)$. Write $M(n,d)=T(\binom{[n]}d)$. The family $\F$ may have
+members of different sizes.
+
+Assign to each $i\in U$ a nonempty block $C_i$. All blocks are
+pairwise disjoint. Write $w_i=|C_i|-1$. In the \emph{expansion}
+$\Exp_{\C}(\F)$, an input $D\in\F$ gives all physical inputs obtained
+by the following independent choices.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item If $i\in D$, every member of $C_i$ is defective.
+\item If $i\notin D$, exactly one member of $C_i$ is good. Its position
+can be chosen arbitrarily.
+\end{itemize}
+Every pair in a block is therefore positive, giving the clique
+terminology of~\cite{pairs}. All tests on the expanded ground set are
+allowed, including those meeting several blocks. Recovery requires
+the positions of the good members as well as the original input.
+For $|D|=d$ the physical defective count is $d+\sum_{i\in U}w_i$.
+
+For a correct decision tree $\tau$ on $\F$, let $\ell_\tau(D)$ be the
+length of the path followed by $D$, and $A_\tau(D)$ the union of the
+pools tested on that path. Define
+\begin{equation}\label{eq:cost}
+ \cost_w(\tau,D)=\ell_\tau(D)+
+       \sum_{i\in A_\tau(D)\,\cup\,(U\setm D)} w_i .
+\end{equation}
+Repeated appearances of a label contribute only once to the sum.
+
+\begin{theorem}\label{thm:main}
+For arbitrary $\F$ and block sizes as above,
+\begin{equation}\label{eq:main}
+             T(\Exp_{\C}(\F))=\min_{\tau}\max_{D\in\F}\cost_w(\tau,D),
+\end{equation}
+where $\tau$ ranges over the correct trees on the original ground set.
+\end{theorem}
+
+\clearpage
+\begin{proof}
+\emph{From an original tree to physical tests.}
+Follow $\tau$. When a label $i$ first occurs in a test, examine $w_i$
+members of $C_i$ individually. If one is good, use this known good
+member to represent $i$. Otherwise use the remaining member. In both
+cases every other member is known defective and the representative
+has the original status of $i$. Each test of $\tau$ now costs one test
+on representatives. At the leaf the original defective set is known.
+For each good label never tested, use at most $w_i$ further singletons
+to locate its good member. Every untested defective label gives an
+entirely defective block. This proves the upper bound.
+
+\emph{From physical tests to an original tree.}
+Start with a correct physical tree of height $h$. Maintain the remaining
+members $K_i\subseteq C_i$, initially $C_i$. Deleted members have
+been fixed defective. For each surviving original input, all its
+realizations on the remaining blocks are still consistent with the
+physical path. At a physical query, proceed as follows.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item If the query meets a fixed defective, follow the positive
+branch without an original test.
+\item Otherwise, if it meets some $K_i$ with $|K_i|\ge2$, fix one
+tested member of this block defective and delete it from $K_i$.
+Take the positive branch without an original test. Even when $i$
+is good, every possible position of its good member in the
+smaller block remains available.
+\item In the remaining case every queried member represents a
+one-member block $K_i$. Ask the corresponding original test and
+follow its outcome.
+\end{enumerate}
+These steps preserve the invariant. At a physical leaf the output
+determines the original input $D$. Each $i\notin D$ must then have
+$|K_i|=1$, since two remaining positions would give distinct
+physical outputs. Every label used in an original query also reached
+$|K_i|=1$. Thus each label in the sum in~\eqref{eq:cost} accounts
+for $w_i$ different skipped tests in step~2. That step deletes only
+one member per test, so the charges are disjoint. The resulting
+original tree has path costs at most $h$.
+\end{proof}
+
+\paragraph{Two costs need not add.}
+Let $\F=\{\{a,b\},\{c,d\}\}$ and expand $a$ and $c$ with costs $p$
+and $s$. Each input needs at least one ordinary test and owes the cost
+of its good expanded label. Testing $b$ alone attains both bounds,
+so the optimum is $1+\max\{p,s\}$. Expanding either label alone
+increases the optimum by its full cost.
+
+\paragraph{The same optimization with local payments.}
+One can implement the right-hand side of~\eqref{eq:main} without
+remembering which labels have already been queried. Start with the
+price vector $w$. A unit of price may be paid at any time by reducing
+one positive coordinate by one. Each actual test still costs one and
+may use only zero-price labels. At a leaf the original input must be
+unique and all its good labels must have price zero. To implement
+a given $\tau$, finish paying for each label at its first appearance
+and pay for any remaining good labels at the leaf. Conversely,
+forgetting the payment steps in such a procedure leaves an ordinary
+tree. Every label in~\eqref{eq:cost} has been paid for in full.
+This is the intermediate model used in the formal proof.
+
+\clearpage
+\section{One block and its stabilization threshold}
+
+Fix $x\in U$ and expand only $x$, with $m=p+1$ members.
+Write $H_p$ for the optimum,
+$\B=\{D\in\F:x\in D\}$ and $\G=\F\setm\B$. We set $T(\varnothing)=0$.
+Consider a partial decision tree $\rho$ using only tests on
+$U\setm\{x\}$. Its leaves may be unresolved. Let $\A_L$ be the
+nonempty subfamily reaching a leaf $L$, and let $r_L$ be its depth.
+Empty branches are pruned. The tree with no tests is allowed.
+
+\begin{proposition}\label{prop:prefix}
+The optimum for one expansion is
+\begin{equation}\label{eq:prefix}
+ H_p=\min_\rho\max_L
+   \bigl(r_L+T(\A_L)+p\,\I\{\A_L\cap\G\ne\varnothing\}\bigr).
+\end{equation}
+If $\G\ne\varnothing$, then
+\begin{equation}\label{eq:stable}
+ H_{p+1}=H_p+1\qquad\text{for every }p\ge T(\B).
+\end{equation}
+\end{proposition}
+\begin{proof}
+For the upper bound in~\eqref{eq:prefix} use the specified outside
+tests, then an optimal tree for $\A_L$. A block already known to be
+entirely defective costs nothing. Otherwise $p$ singletons suffice
+to obtain a representative. For the converse, cut an original tree
+in~\eqref{eq:main} just before the first test involving $x$ on each
+path, or at its leaf if no such test occurs. At a cut node where $x$
+would be tested, every continuation pays $p$. At an original leaf
+with $x$ untested, the charge is $p$ exactly when $x$ is good. The
+largest ordinary continuation length at a cut is at least $T(\A_L)$.
+This proves~\eqref{eq:prefix}.
+
+Increasing $p$ by one adds at most one. For the other direction,
+take an optimal pruned prefix at price $p+1$ and stop as soon as $\G$
+becomes impossible. Such a stop at depth $r$ has a sibling containing
+an input of $\G$, whence $H_{p+1}\ge r+p+1$. At price $p$, its own
+cost is at most $r+T(\B)\le r+p$. Leaves still admitting $\G$ cost
+one less at the new price. Thus $H_p\le H_{p+1}-1$.
+\end{proof}
+
+\paragraph{Sharpness.}
+Let $|S|=s\ge2$ and take three additional labels $x,y,z$. Use
+\[
+ \B=\{\{x,z\}\cup(S\setm\{i\}): i\in S\},\qquad
+ \G=\{S\cup\{y\}\}.
+\]
+Each informative test singles out just one input. Indeed, a test
+constant on $\B$ can only distinguish the sole member of $\G$.
+A test varying on $\B$ contains exactly one member of $S$ and
+neither $x$ nor $z$, so it isolates one input of $\B$ by a negative
+answer. Thus $T(\B)=s-1$ and $T(\F)=s$ for $\F=\B\cup\G$.
+The good-$x$ input costs at least $1+p$. Testing $z$ first attains
+$H_p=\max\{s,1+p\}$, so the threshold $p=s-1$ in~\eqref{eq:stable}
+cannot be lowered in general.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Block size $m$ & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+\midrule
+Price $p=m-1$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
+Optimum $H_p$ when $s=4$ & 4 & 4 & 4 & 4 & 5 & 6 & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $s=4$, the first three increases of the block size have no effect
+on the optimum. The test of $z$ separates the inputs needing a search
+within $S$ from those needing a search within the block. The bound
+$p\ge T(\B)$ marks the point at which this second search can no
+longer fit into the spare depth on the other branch.
+
+\clearpage
+\section{A long path that tests every defective}
+
+Let $0\le d<n$ and let $\R$ be a list of prescribed positive pools.
+Assume the family
+\[
+ \F=\{D\subseteq U: |D|=d,\ D\cap Q\ne\varnothing
+                              \text{ for each }Q\in\R\},
+ \qquad |U|=n ,
+\]
+is nonempty. Call a label \emph{free} if it occurs in none of these
+pools. Denote the set of free labels by $V$. With no prior pools,
+$V=U$.
+
+\begin{lemma}\label{lem:free}
+If $w_i=0$ for every $i\notin V$, then
+\begin{equation}\label{eq:add}
+      \min_\tau\max_{D\in\F}\cost_w(\tau,D)
+                  =T(\F)+\sum_{i\in V}w_i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the free labels one at a time. The isolated clique identity
+of~\cite[Section 2]{pairs} adds exactly $w_i$ tests at each step.
+Its hypotheses persist because all new positive pairs lie inside
+the block just created, the remaining free labels are outside those
+pairs, and the number $n-d$ of good items stays positive. The
+intermediate families are nonempty. Applying Theorem~\ref{thm:main}
+to the simultaneous expansion proves~\eqref{eq:add}.
+\end{proof}
+
+\begin{theorem}\label{thm:path}
+In every correct tree $\tau$ on $\F$ there is an input $D$ with
+\begin{equation}\label{eq:path}
+       \ell_\tau(D)\ge T(\F),
+       \qquad D\cap V\subseteq A_\tau(D).
+\end{equation}
+In particular, when $1\le d<n$ and $\R=\varnothing$, some path of
+length at least $M(n,d)$ tests every defective.
+\end{theorem}
+\begin{proof}
+Let $K$ exceed the height of $\tau$. Assign price $K$ to each free
+label and zero to every other label. A path missing even one free
+defective costs strictly less than $K|V|$. By Lemma~\ref{lem:free},
+some path costs at least $T(\F)+K|V|$. This path covers all free
+defectives and has the required ordinary length.
+\end{proof}
+
+The covering condition asks that each defective occur in a queried
+pool. Several defectives can occur together in one pool, and the
+tree may infer their statuses later. In the full exact layer, \eqref{eq:path} gives the equivalent minimax description
+\[
+ M(n,d)=\min_\tau
+      \max_{\substack{|D|=d\\D\subseteq A_\tau(D)}}\ell_\tau(D).
+\]
+The inner maximum is always over a nonempty family. A proof of a
+height bound on just these paths can therefore certify a strategy
+on the whole instance, possibly using a different tree.
+
+\begin{proposition}\label{prop:deep}
+If every internal node of $\tau$ has both outcomes feasible, a
+deepest path satisfies the covering condition in~\eqref{eq:path}.
+\end{proposition}
+\begin{proof}
+When $\tau$ is a single leaf, no free item can be defective. Otherwise
+moving that defective to a good item would give a second input.
+Now take a deepest internal node. Its children are leaves, and two
+distinct feasible inputs $X,Y$ reach the node. Every free label $i$
+still untouched can be good there. Indeed, if $i\in X\cap Y$, replace
+$i$ in $X$ by an element of $Y\setm X$. This keeps every positive
+answer and respects every negative one. If the last query leaves
+some free label untouched, choose an input making that label good.
+All free labels untouched at the resulting leaf are interchangeable.
+Uniqueness forces them all to be good. If none remains untouched,
+either child works.
+\end{proof}
+
+\clearpage
+\section{The size of prescribed positive pools}
+
+Here we consider the pools used to \emph{specify} a family in advance.
+This size restriction places no limit on the subsequent OR tests.
+The uniform classification of~\cite[Section 2]{pairs} leads to families
+formed from disjoint supports. Let $d\ge1$, let $S_1,\dots,S_r$ be
+pairwise disjoint subsets of $U$ with $|S_j|\ge d$, and suppose
+\[
+  \varnothing\ne\A=\bigcup_{j=1}^r\binom{S_j}{d}
+             \ \subsetneq\ \binom Ud .
+\]
+\begin{proposition}\label{prop:width}
+Among all lists of positive pools specifying $\A$ inside the exact
+layer, the least possible size of the largest pool is
+\begin{equation}\label{eq:width}
+                 b=\sum_{j=1}^r (|S_j|+1-d).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Every prescribed pool must meet every $d$-subset of each $S_j$, so
+it contains at least $|S_j|+1-d$ members of $S_j$. There must be at
+least one pool since the family is proper. Conversely, for each
+$X\in\binom Ud\setm\A$, choose $|S_j|+1-d$ labels in $S_j\setm X$
+for every $j$ and take their union as a pool. These choices exist
+since $|S_j\cap X|\le d-1$. Each pool has size $b$, meets all
+members of $\A$ and excludes $X$. The finite list of these pools
+specifies exactly $\A$.
+\end{proof}
+
+For example, a family of this form specified by pools of size at most
+two has either one support of size at most $d+1$ or exactly two
+supports, both of size $d$.
+
+\section{Verification}
+
+In the \repo{}, use Lean 4.33.1 and run the following from \code{lean/}.
+\begin{verbatim}
+lake build +Multi.Deepest +Clique.Schedule +Clique.Width
+\end{verbatim}
+The declarations for Theorem~\ref{thm:main} belong to the namespace
+\code{HHW.Clique.Multi}. The theorem \code{priced\_iff\_plan} relates
+path costs to a local rule that spends one unit of a label's price
+at a time. The theorem \code{expansion\_iff} relates these costs to
+physical testing for every integral height budget.
+The declarations \code{free\_pricing\_iff} and \code{free\_expansion\_iff}
+give the transfer at the full additive budget. The statement
+\code{restrict\_depth} converts a bound on covering paths to an
+ordinary bound. The theorem \code{covered\_minimax} uses the concrete
+Boolean-vector model and the minimax value $M$ from~\cite{main}.
+The theorems \code{deepest\_path} and \code{deepest\_cover} verify
+Proposition~\ref{prop:deep} with and without prior pools.
+
+In the namespace \code{HHW.Clique}, \code{schedule\_iff} and
+\code{stabilization} give the two assertions of
+Proposition~\ref{prop:prefix}, while \code{Width.realizable\_iff}
+gives Proposition~\ref{prop:width}. The illustrative examples
+are proved here on paper.
+
+\paragraph{Scope and preparation.}
+These results apply to exact recovery with noiseless adaptive OR tests.
+They do not settle the asymptotic individual-testing boundary.
+AI assistants contributed to the exploration, proofs, implementation
+and writing. This is a research draft. No priority claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{pairs}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for individual testing
+with known positive pairs}}. Companion paper, Section 2.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper.
+\end{thebibliography}
+\end{document}

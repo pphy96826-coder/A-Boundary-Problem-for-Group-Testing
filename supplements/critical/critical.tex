@@ -1,0 +1,677 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={One large test per defective in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Exact worst-case costs at the critical budget},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}One large test per defective in adaptive group testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\cost}{\mathcal T}
+\newcommand{\markset}{\mathcal R}
+\newcommand{\fracpart}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\title{\Large\bfseries One large test per defective in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+An adaptive OR procedure must identify exactly $d$ defectives among
+$n$ items without error. Suppose that every feasible path can contain
+at most $d$ tests of size three or more. We determine the exact
+worst-case cost for $n\ge 2d^2+2d+3-G_d$, where $G_d$ is an integer
+defined by $d$ finite individual-testing boundaries. The coefficient
+of $n$ drops from $1/2$ with $d-1$ large tests to $d/(2d+2)$ with
+$d$ large tests. The integer constant in this threshold cannot be
+lowered uniformly, as shown by the instance of fourteen items with
+two defectives. We also obtain a formula with disjoint positive pools
+given in advance. Both formulas and the exception are verified in Lean.
+\end{abstract}
+
+\section{The critical budget}
+
+In noiseless adaptive group testing the unknown defective set is
+identified by asking whether it meets selected nonempty pools.
+The number $d$ of defectives is known, with $1\le d<n$.
+Each answer costs one test. A test of three or more items is
+\emph{large}. Let $M_b(n,d)$ denote the minimum worst-case height of
+a correct tree using at most $b$ large tests on each feasible path.
+A large test consumes one unit of this allowance for either answer.
+All singletons and pairs are permitted. The budget in this paper
+applies to the entire path, so an individual item can appear in
+several large tests.
+
+The individual-testing boundary in the unrestricted problem goes
+back to Hu, Hwang and Wang~\cite{hhw}. Write $B_b(j)$ for the
+largest population with $j$ defectives on which individual testing
+at cost $n-1$ is optimal under allowance $b$. Define
+\[
+  \gamma_j=3j-B_{j-1}(j),\qquad
+  G_d=\sum_{j=1}^d\gamma_j,\qquad G_0=0.
+\]
+The companion paper~\cite[Theorem 1.1]{budget} gives the exact value
+when the number of defectives exceeds the allowance. In particular,
+for $N>j\ge1$,
+\begin{equation}\label{eq:previous}
+ M_{j-1}(N,j)=\min\left\{N-1,\,
+        \fl{\frac{N+3j-\gamma_j}{2}}-1\right\}.
+\end{equation}
+We determine what happens when the allowance reaches the count.
+
+\begin{theorem}\label{thm:main}
+For $n\ge 2d^2+2d+3-G_d$ and $d\ge1$,
+\begin{equation}\label{eq:root}
+ \boxed{M_d(n,d)=\fracpart{\frac{d(n+3d+1)-G_d}{2(d+1)}} .}
+\end{equation}
+For $d=2$ and $n=14$ the right side is seven, while the optimum is
+eight.
+\end{theorem}
+
+Only finite instances with at most $3d$ items enter the definition
+of $G_d$. In particular, $G_d=0$ for $d\le8$ by the unrestricted
+equalities $M(3j,j)=3j-1$ through $j=8$~\cite{main}, where $M$ allows
+arbitrarily many large tests. With
+$d=2$ the formula simplifies to $\lceil(n+7)/3\rceil$ for $n\ge15$.
+For all $d$, $n\ge2d^2+2d+3$ suffices independently of $G_d$.
+
+\subsection{Prior information}
+
+Suppose a family $\markset$ of $m$ pairwise disjoint pools is known
+to be positive. Call them \emph{marked} and let $w$ be their total
+size. All other items are \emph{free}. There are $v$ items in total
+and exactly $m+D$ defectives. We may use $D$ large tests. The
+initial information costs no tests. Denote the minimum worst-case
+cost by $\cost(v,\markset,D)$.
+
+\begin{theorem}\label{thm:marked}
+Suppose each initial mark has size at least four and put $d=m+D$.
+If $D\ge1$ and
+\begin{equation}\label{eq:space}
+                     v-w\ \ge\ 2d(D+1)+mD+3-G_D ,
+\end{equation}
+then
+\begin{equation}\label{eq:marked}
+ \cost(v,\markset,D)
+     =\fracpart{\frac{w+D(v+m+3D+1)-G_D}{2(D+1)}} .
+\end{equation}
+For $D=0$ the answer is $\lceil w/2\rceil$ without a lower
+bound on the number of free items.
+\end{theorem}
+
+\begin{proposition}\label{prop:lower}
+For $D\ge2$, the right side of \eqref{eq:marked} is a lower bound
+whenever all marks have size at least two and
+\[
+                    v-w+m+G_D\ge D^2+1.
+\]
+In particular the lower bound in \eqref{eq:root} holds for
+$d\ge2$ and $n\ge d^2+1-G_d$.
+\end{proposition}
+
+Theorem~\ref{thm:main} follows from the unmarked case and the
+exception proved in Section~\ref{sec:exception}. In the proof,
+$d$ stays fixed as an upper bound on the total defective count and
+$m_0$ denotes the initial number of marks. The letters $v,m,w,D$
+will also denote the parameters of later states.
+
+\section{Compression and projected counts}
+
+A known good item can be retained as a padding label, then omitted
+from actual queries, with an empty query answered for free.
+Deleting items known to be defective costs nothing after their
+status has been established. These conventions preserve the
+large-test allowance.
+
+\begin{lemma}\label{lem:compression}
+A specified positive pair disjoint from all other positive conditions
+can be replaced by one free item, reducing the population, the
+defective count and the minimum required height by one each.
+The allowance stays fixed. Assume that the family is nonempty and
+has at least one good item.
+\end{lemma}
+\begin{proof}
+Test one endpoint, delete a known defective, and use the other
+item, with good padding if necessary. For the reverse direction
+write $x$ for the replacement. Each compressed input expands by
+making both endpoints defective when $x$ is defective, and precisely
+one otherwise. Simulate all tests on outside items. At the first test
+touching the pair, fix a tested endpoint defective, use the other as
+$x$, and take the positive answer for free. No simulated pool grows.
+
+For completeness, suppose an original tree has height $h$.
+There are at least two original inputs. If both endpoints were
+defective in an input, one could move a defective to a good outside
+item without losing any positive condition. Thus $h\ge1$. If the
+first $h-1$ tests have all avoided the pair, at most two original
+inputs remain. Two different compressed candidates, one omitting
+$x$, would have at least three expansions. If both contain $x$,
+take a defective outside item of the second that is good in the
+first and replace $x$ by this item in the first. All positive
+conditions persist, and the second candidate ensures that the new
+item avoids every negative pool. This again gives at least three
+expansions. Hence after $h-1$ outside tests the compressed input
+is determined. This is the budget-preserving form of the
+positive-pair argument of~\cite[Lemma 2.8]{leu}
+and~\cite[Lemma 2.1]{budget}.
+\end{proof}
+
+We use two immediate consequences of the companion
+paper~\cite[Sections 2 and 3]{budget}. For a fixed allowance $b$,
+individual optimality is an initial interval in population size,
+$2j+1\le B_b(j)\le3j$, and $B_b(j+1)\ge B_b(j)+2$. Also
+\begin{equation}\label{eq:short}
+  M_b(N,j)\le h\le N-2\quad\Longrightarrow\quad
+  M_b(N-1,j-1)\le h-2
+             \qquad(1\le j<N).
+\end{equation}
+This follows by restricting a nonsingleton query to a positive
+pair, or taking the negative answer to a singleton and using
+induction as in~\cite{budget}. Repeating the implication gives
+$h\ge2j$. Here $M_b(N,0)=0$.
+
+\begin{lemma}\label{lem:gamma}
+For $i,j\ge1$ and $D\ge2$,
+\[
+ \binom{4i+1}{i}>2^{3i-1},\qquad
+ 0\le3j-B_b(j)\le\fl{\frac{j-1}{2}},\qquad
+ G_{D-1}\le\frac{(D-2)^2}{4}.
+\]
+\end{lemma}
+\begin{proof}
+The binomial coefficients for $i=1,2,3$ are $5,36,286$.
+For $i\ge3$ the ratio of successive coefficients is
+\[
+ \frac{4(4i+2)(4i+3)(4i+5)}{(3i+2)(3i+3)(3i+4)}>8.
+\]
+The difference of the two cross products after dividing by four
+is $10(i-3)^3+88(i-3)^2+226(i-3)+138>0$.
+A height of $5i-1$ at $(5i+1,2i)$ would give height at most
+$3i-1$ at $(4i+1,i)$ by \eqref{eq:short}. The binomial estimate
+excludes this by counting leaves, proving the boundary inequality
+for even $j$. The growth bound on $B_b$ gives the odd case,
+including $B_b(1)=3$ as the base. Summing the resulting estimates
+$\gamma_j\le\lfloor(j-1)/2\rfloor$ gives the last assertion.
+\end{proof}
+
+\begin{lemma}[Projection]\label{lem:projection}
+If $M_b(N,D)\le H\le N-2$, $1\le D<N$ and
+$N+3D-2H\ge D+2$, then $H\ge3D-1$.
+\end{lemma}
+\begin{proof}
+Suppose $H\le3D-2$ and set $i=H-2D+1$. By \eqref{eq:short},
+$1\le i<D$. Apply \eqref{eq:short} successively $D-i$ times to the
+original bound. It gives height $H-2(D-i)=3i-1$ on $N-D+i$ items
+with $i$ defectives. But
+\[
+  N-D+i=(N+3D-2H)+3i-2\ge4i+1,
+\]
+contradicting the input count in Lemma~\ref{lem:gamma}.
+\end{proof}
+
+\section{Forcing the large tests}\label{sec:lower}
+
+The lower bound uses a restriction of the inputs after each answer.
+In a state with remaining height $T$ put
+\begin{equation}\label{eq:score}
+ N=v-m,\qquad H=T-m,\qquad
+ J=N+3D-2H=v+m+3D-2T .
+\end{equation}
+Assume that all marks have size at least two and that $v>m+D$.
+Insisting on a specified positive pair inside each mark and applying
+Lemma~\ref{lem:compression} repeatedly gives
+\begin{equation}\label{eq:compress}
+                     M_D(N,D)\le H .
+\end{equation}
+Indeed any choice of one defective per pair can be completed with
+$D$ more defectives. After compression the remaining items are
+unconstrained apart from the count. We use \eqref{eq:compress} only
+as a height bound and choose answers on the actual restricted tree.
+
+\begin{lemma}\label{lem:lower}
+Let $D\ge1$ and $v>m+D$. Allow arbitrary disjoint initial marks of
+size at least two. If a tree has height $h\le v-2$, allowance
+$D$ and initial score $J_0=v+m+3D-2h\ge\max\{D+2,4\}$, then
+\begin{equation}\label{eq:account}
+                 2h\ge w+D(J_0+1)-G_D.
+\end{equation}
+When $D=0$ the bound $2h\ge w$ holds without a score assumption.
+\end{lemma}
+\begin{proof}
+Prune tests of known answer and omit known good items from pools.
+Keep $J\ge J_0$, the remaining allowance at most $D$, and the
+marks disjoint. While $D>0$ we also maintain $T\le v-2$, or
+equivalently $H\le N-2$. By \eqref{eq:compress} and
+Lemma~\ref{lem:projection},
+\[
+ H\ge 3D-1,\qquad N-H=J+H-3D\ge J-1\ge3 .
+\]
+Thus there are at least three good items. A single query will
+remove at most two items, so the required height gap persists.
+
+A large test cannot touch an old mark. Otherwise fix a tested
+member of that mark defective and take the positive answer. Remove
+this item and the satisfied mark. After restricting and compressing
+each remaining mark we obtain $(N,D)$ at height $H$ with allowance
+at most $D-1$. Both terms in \eqref{eq:previous} exceed $H$, since
+$N-H\ge2$ and $J\ge\max\{D+2,4\}\ge\gamma_D+4$ by
+Lemma~\ref{lem:gamma}.
+For a large test of $q$ free items we must have
+\begin{equation}\label{eq:large}
+                  q\ge J-1-\gamma_D \ge J_0-1-\gamma_D .
+\end{equation}
+In fact if $q\le J-2-\gamma_D$, then $N-q>H\ge D$. A negative
+answer is feasible and compression would leave $(N-q,D)$ with
+height $H-1$ and allowance at most $D-1$. This contradicts
+\eqref{eq:previous}, since $N-q+3D-\gamma_D\ge2H+2$.
+We therefore answer positively and mark the entire tested pool.
+This decreases $D$ by one and preserves $J$.
+
+For a singleton or pair we use the following rules in order.
+\begin{enumerate}
+\item If the test touches a two-item mark, fix one tested member
+of it defective. Give a positive answer, remove this item, and
+release its partner as a free item.
+\item If the test consists of two items of a marked triple, answer
+positively and replace the triple by the queried pair.
+\item Otherwise answer negatively and delete the tested items.
+\end{enumerate}
+The first two rules impose restrictions that can be completed
+with the required count. They leave $J$ unchanged or raise it by
+two. The last rule removes at most two items and leaves every
+mark with at least two members, so it too is feasible and does
+not decrease $J$. Each rule reduces $w$ by at most two and
+preserves $D$.
+
+A leaf with $D>0$ is excluded by \eqref{eq:compress}. Once $D=0$,
+each surviving mark contains exactly one defective and the free
+items are good. The same three small-test rules apply until there
+are no marks, since a nonempty mark still allows at least two
+choices. No large test remains. Hence the small tests remove at
+least the initial $w$ plus the sizes of all newly marked pools, at
+a rate of at most two per test. Restoring the initial parameters,
+there were exactly $D$ large tests, one for each residual count
+$i=D,D-1,\ldots,1$. By \eqref{eq:large},
+\[
+            2h\ \ge\ 2D+w+\sum_{i=1}^{D}(J_0-1-\gamma_i)
+                  =w+D(J_0+1)-G_D .
+\]
+The terminal argument alone proves the assertion at $D=0$.
+\end{proof}
+
+\begin{proof}[Lower bounds in Theorem~\ref{thm:marked} and
+Proposition~\ref{prop:lower}]
+The case $D=0$ is settled above. For $D\ge1$ a height $h$
+strictly below \eqref{eq:marked} would give
+\[
+ J_0>\frac{v-w+m+2D+G_D}{D+1}.
+\]
+For $D\ge2$ the weaker hypothesis in Proposition~\ref{prop:lower}
+makes this fraction at least $D+1$. Also $v-m\ge v-w+m\ge
+D^2+1-G_D\ge 2D+1$ by Lemma~\ref{lem:gamma}. For $D=1$,
+\eqref{eq:space} gives $J_0\ge4$ and $v-m\ge 2D+1$ directly.
+In either case $J_0\ge \max\{D+2,4\}$, so
+$2h\le v+m+2D-2\le 2v-3$. Thus $h\le v-2$, and substituting
+for $J_0$ in \eqref{eq:account} gives the claimed lower bound,
+a contradiction.
+\end{proof}
+
+\section{Two procedures with prior information}\label{sec:aux}
+
+\begin{lemma}\label{lem:terminal}
+If each mark has size at least four and contains exactly one
+defective, and every other item is good, then $\lceil w/2\rceil$
+singletons and pairs suffice.
+\end{lemma}
+\begin{proof}
+This is a special case of~\cite[Theorem 1.1]{terminal}. We give
+the argument here. One pool of size $k\ge2$ with one defective
+takes at most
+$\lceil k/2\rceil$ tests. Test pairs and use a singleton on a
+positive pair. To avoid rounding losses, handle odd sizes in pairs.
+For two odd sizes at least five, test pairs within the first until
+it has size three, then within the second until it has size five.
+A negative removes two items. A positive permits a singleton to
+finish the current pool and leaves enough tests for the other,
+since the pool just tested had size at least five.
+
+For sizes three and five, test an item $a$ from the first with an
+item $b$ from the second. A negative leaves sizes two and four,
+solvable in three further tests. On a positive answer test $b$
+alone. If $b$ is defective the first pool takes two more tests.
+Otherwise $a$ is defective and four items of the second pool
+remain, also requiring at most two tests. Thus two odd pools cost
+at most half their combined size. At most one odd pool is left over.
+\end{proof}
+
+We construct the upper bound of Theorem~\ref{thm:marked} by strong
+induction on the initial total count $d$. When $d=1$ and $D\ge1$
+there are no initial marks. Test a pool of $\lfloor v/2\rfloor$
+items. By searching the indicated half using pairs and singletons,
+the cost is at most $1+\lceil v/4\rceil$, as required.
+For $d\ge2$ we may now use \eqref{eq:root} at smaller positive
+counts. This induction is separate from the recursion on $D$
+in Section~\ref{sec:upper}.
+
+\begin{lemma}[A large negative answer]\label{lem:neg}
+Let $m$ disjoint marks have sizes $k_i\ge3$, total size $w$, and
+let $D\ge1$, $m+D\le d$. Suppose that only $D-1$ large tests remain.
+Put
+\[
+ U=v-w-\sum_{i=1}^m(k_i-3).
+\]
+Assuming the preceding induction hypothesis, a height of
+\begin{equation}\label{eq:C}
+ C=\fl{\frac{v+m+3D-\gamma_D}{2}}-1
+\end{equation}
+suffices if $U\ge3$ for $D=1$, or
+$U\ge2D^2-D+2-G_{D-1}$ for $D\ge2$.
+\end{lemma}
+
+\begin{proof}
+Process one mark at a time. Start with $T=C$ tests available.
+Use primes for the current parameters and write
+\[
+ L=v'+m'+3D'-2T,\qquad
+ U'=v'-w'-\sum_{\text{current marks}}(k_i'-3).
+\]
+Initially $L\le\gamma_D+3$ and $U'=U$. A size-two mark may occur
+in this procedure. Resolve such a mark immediately with a singleton,
+deleting a known defective and releasing its partner. Both $L$ and
+$U'$ are unchanged.
+
+For a mark of current size $k\ge3$, test one member $a$ with a free
+item $x$. A negative answer removes both items and reduces $k$ by
+one, preserving $L$ and $U'$. On a positive answer, scan the remaining
+$k-1$ members of this mark in disjoint pairs, using a second free item
+to complete the final pair if $k$ is even. Let $s=\lfloor k/2\rfloor$.
+\begin{itemize}
+\item If all $s$ pairs are negative, $a$ is defective. Remove it and
+the $2s$ proven good items. Discharge the mark and retain $x$ as
+free. The $1+s$ tests preserve $L$ and increase $U'$ by
+$2k-4-2s\ge0$.
+\item If pair number $j$ is the first positive scan, it and $\{a,x\}$
+are disjoint positive pairs. Test one endpoint of each, delete one
+known defective per pair and discard the old mark. All its surviving
+members are now free. Any further information may be ignored.
+The changes in $(v',m',D',T)$ are
+$(-2j,-1,-1,-j-3)$, including the $2(j-1)$ proven good items.
+Thus $L$ rises by two and $U'$ rises by $2k-3-2j\ge1$.
+This event requires $D'\ge1$ before the step.
+\end{itemize}
+Whenever a mixed test is initiated all marks have size at least
+three, so there are at least $U'\ge U\ge3$ free labels. Labels
+known good are allowed under the padding convention.
+
+Let $r$ count the events in the second case. At the end there are
+$u$ items with $z=D-r$ defectives, no marks and allowance $D-1$.
+The remaining height satisfies
+\begin{equation}\label{eq:rescue}
+         u\ge U+r,\qquad 2T\ge u+3z-\gamma_D-3-2r .
+\end{equation}
+If $r=0$, then $u>D$ and \eqref{eq:previous} finishes the task by
+integrality of $T$. If $D=1$ and $r=1$, then $z=0$, $u\ge4$ and
+$2T\ge-1$, so no further test is needed or charged.
+
+Assume $D\ge2$ and $r\ge1$. Then $z\le D-1$ and
+\[
+ u\ge2D^2-D+3-G_{D-1}
+      \ge 2z^2+2z+3-G_z .
+\]
+The last inequality uses the monotonicity of $2z^2+2z+3-G_z$,
+which follows from Lemma~\ref{lem:gamma}. The induction hypothesis
+therefore applies at $z>0$, and the input is determined if $z=0$.
+In either case the required height fits provided
+\begin{equation}\label{eq:bill}
+              u+2z+G_z\ge(z+1)(\gamma_D+3+2r).
+\end{equation}
+Indeed \eqref{eq:rescue} then gives
+$2(z+1)T\ge z(u+3z+1)-G_z$.
+For $D\ge4$ the left side of \eqref{eq:bill} is at least
+$7D^2/4+2$ by Lemma~\ref{lem:gamma}, while the right side is at most
+\[
+   (z+1)\frac{5D+9-4(z+1)}{2}\ \le\ \frac{(5D+9)^2}{32}.
+\]
+The difference is positive since $31D^2-90D-17>0$ for $D\ge4$.
+For $D=2,3$ use $\gamma_D=0$ together with $u\ge9,18$,
+respectively, and $0\le z<D$. This proves \eqref{eq:bill}.
+Every step costs the indicated number of tests, and the terminal
+height has been shown nonnegative on every path.
+\end{proof}
+
+\section{Choosing the next pool}\label{sec:upper}
+
+Return to the main construction. The initial total count $d\ge2$
+and initial number $m_0$ of marks remain fixed. Each recursive call
+has $m+D\le d$, $D$ large tests left, and marks of sizes at least
+four. For the current height bound $T$ define
+\begin{equation}\label{eq:K}
+ \begin{aligned}
+ J&=v+m+3D-2T,& K_i&=J-1-\gamma_i\quad(1\le i\le D),\\
+ S&=2T-w-D(J+1)+G_D .
+ \end{aligned}
+\end{equation}
+The quantity $S$ is the slack in \eqref{eq:account}. We maintain
+\begin{equation}\label{eq:invariants}
+ J\ge2d+1+m_0,\qquad S\ge0,\qquad
+                 J+\frac{S}{D+1}>2d+2+m_0 .
+\end{equation}
+Initially take $T$ equal to the ceiling in \eqref{eq:marked}.
+This is the least integer with $S\ge0$. The identity
+\[
+             J+\frac S{D+1}=\frac{v-w+m+2D+G_D}{D+1}
+\]
+and \eqref{eq:space} give the strict inequality. Rounding adds
+less than one to the real height, so $S<2(D+1)$ initially. This
+gives the first inequality as well. In every recursive transition
+$J$ and $S$ will be nondecreasing and $D$ nonincreasing. Hence all
+three inequalities persist. In particular, for $D>0$,
+\begin{equation}\label{eq:exactslack}
+                 DJ+S\ge D(2d+2+m_0)+1
+\end{equation}
+by integrality. The unit on the right will be useful in the last
+call with $D=1$. For $D=0$ we finish with
+Lemma~\ref{lem:terminal}, using $2T\ge w$.
+
+\subsection{Reducing the old marks}
+
+Fix a call with $D\ge1$. In a mark of size $k\ge2D+4$, test two
+members. A negative removes both items and leaves $J,S$ unchanged.
+A positive permits a singleton to identify one defective. Delete
+that defective and discharge the entire mark, retaining all its other
+items as free. The two tests reduce $v$ and $m$ by one each and
+reduce $w$ by $k$. Thus $J$ increases by two and $S$ increases
+by $k-2D-4\ge0$. Repetition reduces all marks to sizes at most
+$2D+3$, and every surviving mark has size at least four.
+
+When $d>2D$ we precede these internal tests by the following step.
+While two odd marks both have size at least $2D+5$, test one item
+from each. A negative makes both sizes even while preserving $J,S$.
+On a positive answer test one of the endpoints individually. Delete
+one known defective and discharge its mark. The other mark retains
+its full size, using padding if its tested member is known good.
+The changes in $J,S$ are exactly those of the preceding positive
+case. Each such test resolves at least one of the two odd sizes.
+Then carry out the internal tests.
+
+We check that when $d>2D$ at most $m_0+1$ marks finish at size
+$2D+3$. Every new mark has arisen from a test of size $K_i$ at
+a previous residual count $i>D$. By \eqref{eq:invariants} and
+Lemma~\ref{lem:gamma} its initial size was at least
+$2d-\lfloor(d-1)/2\rfloor$. For $d>2D$ and $D\ge2$, this is at
+least $2D+4$. The same is true if $D=1$ and $d\ge4$, and if
+$D=1,d=3$ it follows from the finite equalities
+$\gamma_i=0$ for $i\le3$ in Section~1.
+Each earlier reduction at a count $j>D$ leaves every surviving
+mark at least as large as the minimum of its incoming size and
+$2j+2\ge2D+4$. Thus only the $m_0$ original marks can be shorter
+than $2D+4$ at entry. Among the others at most one odd size
+survives the preliminary step. The internal tests preserve the
+parity of every surviving mark. This proves the claim.
+
+\subsection{The large test and its branches}
+
+Query $K_D$ free items, with $K_D$ now evaluated after all reductions.
+This size is at least $2d-\lfloor(d-1)/2\rfloor\ge4$.
+The exact number of free items that would remain outside this
+test is
+\[
+ F=v-w-K_D=DJ+S-m-2D+1-G_{D-1}.
+\]
+We prove there are enough items by bounding the resource in
+Lemma~\ref{lem:neg} on the negative branch,
+$U=F-\sum_i(k_i-3)$, where $k_i$ are the current sizes.
+If $d\le2D$, then $\sum_i(k_i-3)\le2Dm$. Applying
+\eqref{eq:exactslack} and $m\le d-D$ yields
+\[
+ U\ge2D^2+D-d+Dm_0+2-G_{D-1}
+     \ge2D^2-D+2-G_{D-1}.
+\]
+If $d>2D$, our additional reduction gives
+$\sum_i(k_i-3)\le(2D-1)m+m_0+1$. Hence
+\[
+ U\ge 2D^2+(D-1)m_0+1-G_{D-1}
+     \ge2D^2-D+2-G_{D-1}.
+\]
+In both cases the bound is three when $D=1$ and is positive for all
+$D$. Thus $F\ge U>0$ and the query exists.
+
+On a negative answer, apply Lemma~\ref{lem:neg} to the remaining
+$v-K_D$ items with allowance $D-1$. Substitution into \eqref{eq:C}
+gives exactly
+\[
+             \fl{\frac{v-K_D+m+3D-\gamma_D}{2}}-1=T-1.
+\]
+On a positive answer, add the entire queried pool as a new mark.
+The updates are $m\gets m+1$, $D\gets D-1$, $w\gets w+K_D$ and
+$T\gets T-1$. They preserve both $J$ and $S$. Start the next
+call with the reduced count.
+
+Each preliminary reduction decreases either the number of relevant
+odd marks or the total marked size. Each positive large answer
+decreases $D$. The negative branch uses the induction hypothesis
+only at smaller initial defective counts. This proves termination,
+the budget bound and the upper bound in Theorem~\ref{thm:marked}.
+
+\paragraph{Example.}
+For $d=3,n=27$ the bound is fourteen. Initially $J=8$ and $S=1$.
+The first test has size seven. A negative leaves twenty items
+and height thirteen, as in \eqref{eq:previous}. Follow instead
+two successive positive answers on disjoint sets of size seven.
+Now $D=1$. Test one member of each mark together. If this is
+negative, both marks have size six. An internal pair in each,
+if both negative, reduces both sizes to four. There are thirteen
+free items. A final large test of seven free items, if positive,
+leaves three marks of sizes four, four and seven. Six tests have
+been used and Lemma~\ref{lem:terminal} gives the remaining eight.
+
+\section{A necessary exception at fourteen items}\label{sec:exception}
+
+Suppose two defectives among fourteen items could be found in
+seven tests with at most two large queries. Then $J_0=6$ and
+\eqref{eq:account} is tight with $G_2=0$. Along the path of
+Lemma~\ref{lem:lower}, each large query must have exactly five
+items and each small query must remove exactly two units of
+marked size. In particular the first query has size five. Take
+its positive branch.
+
+A small second test could remove two units only by testing a
+pair inside the five-item mark. But its positive answer would
+allow compression of the pair, implying $M_1(13,1)\le4$.
+In fact $M_1(13,1)=5$ by the single-defective case of
+Theorem~\ref{thm:marked}. Thus the
+second test is also large, on five free items.
+
+Now take a negative answer. Nine items remain with two defectives,
+a five-item mark, and only five singleton or pair tests left.
+There are $\binom92-\binom42=30$ inputs. A test other than a
+pair inside the mark has at most twelve positive inputs. Indeed
+one marked item occurs in eight candidate pairs and one free
+item in five, with one shared pair. Two free items occur in
+only ten candidates altogether. A negative answer would then
+leave at least eighteen possibilities for four tests. On the
+other hand a pair inside the mark could be positive, and
+compression would imply $M_0(8,1)\le3$ in contradiction with
+\eqref{eq:previous}. This excludes seven tests.
+
+For eight tests, query two disjoint six-item pools, stopping at
+the first negative answer. A negative leaves eight items and two
+defectives. Forget any prior hit and use six pair or singleton
+tests by~\cite[Theorem 1.1]{budget}. Two positive answers give
+two groups of six, each with one defective, again solvable in six
+further tests by Lemma~\ref{lem:terminal}.
+
+Consequently replacing $+3$ by $+2$ in the uniform condition
+$n\ge 2d^2+2d+3-G_d$ would give a false assertion. This example
+does not determine the least sufficient population for each $d$.
+
+\clearpage
+\section{Verification and scope}
+
+The formulas concern a pathwise cap on large tests. They leave the
+unrestricted individual-testing boundary undetermined. The
+\repo{} contains Lean proofs of the results, including the construction.
+Import \code{Budget.Equal}. The following names belong to
+\code{HHW.Budget.Equal}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean theorem \\
+\midrule
+Theorem~\ref{thm:main}, Boolean OR trees & \code{critical\_tree\_iff} \\
+Fourteen-item exception & \code{fourteen\_iff}, \code{fourteen\_gap} \\
+Theorem~\ref{thm:marked}, disjoint marks & \code{marked\_iff} \\
+Proposition~\ref{prop:lower}, disjoint marks & \code{projected\_marked\_lower} \\
+Proposition~\ref{prop:lower}, no marks & \code{projected\_lower} \\
+Offsets through eight & \code{zero\_through\_eight} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The earlier formula \eqref{eq:previous} is covered by
+\code{HHW.Budget.exact\_formula}. The table identifies statements
+proved in Lean. The mathematical proofs in the text use their
+own presentation, including the tightness argument of
+Section~\ref{sec:exception}.
+
+\paragraph{Preparation.}
+AI assistants contributed to the mathematical arguments, formal
+verification and writing. This is a research draft.
+
+\begin{thebibliography}{9}
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{budget}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{\emph{Adaptive group testing with a budget of large pools}}.
+Companion paper.
+\bibitem{terminal}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/terminal/terminal.pdf}{\emph{Exact adaptive pair testing with one defective per group}}.
+Companion paper.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper.
+\end{thebibliography}
+\end{document}

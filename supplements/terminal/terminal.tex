@@ -1,0 +1,508 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Exact adaptive pair testing with one defective per group},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Zero-error identification of independent choices by singleton and pair tests},
+  colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Exact adaptive pair testing with one defective per group}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Exact adaptive pair testing with one defective per group}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+Suppose each of several disjoint groups contains exactly one defective.
+A noiseless adaptive test of one or two items reports whether at least
+one of them is defective. We determine the minimum worst-case number of
+tests for every list of group sizes. Two lower bounds suffice. One
+counts unresolved items. The other uses a weighted adversary that
+retains certain small families of correlated assignments after positive
+tests across groups. In particular, $r$ independent triples require
+exactly $\lceil5r/3\rceil$ tests, even when a query may ask whether
+two designated ternary symbols belong to an arbitrary rectangle.
+\end{abstract}
+
+\section{Problem and exact cost}
+
+There is one defective item in each of several nonempty, disjoint
+groups. All combinations of these choices are possible. At each
+internal node of a decision tree we test one item or two distinct
+items. The answer is positive if the tested set contains a defective.
+A test may mix groups or revisit an earlier item. We require zero error
+on every input and minimize the maximum number of tests on any path.
+
+Chang and Hwang~\cite{chang} studied the corresponding problem on two
+disjoint groups with unrestricted tests. They proved that the information
+bound is attainable for all pairs of group sizes. Weng and
+Hwang~\cite{weng} gave families of instances attaining it for any number
+of groups. Here every test has size at most two. Such a restriction
+also arises after larger tests have exhausted a pathwise allowance and
+have left exactly one defective in each of several known positive pools.
+
+\begin{theorem}\label{thm:main}
+Let $p$ be the number of groups of size two. Let $r$ be the number
+of groups of size at least three and $w$ their total size. The minimum
+worst-case number of tests is
+\begin{equation}\label{eq:main}
+ p+F(w,r),\qquad
+ F(w,r)=\max\left\{\ceil{\frac{w}{2}},\ \ceil{\frac{w+2r}{3}}\right\}.
+\end{equation}
+Groups of size one contribute nothing.
+\end{theorem}
+
+Five triples illustrate the two bounds. Their
+$3^5=243$ inputs fit into the leaves of a binary tree of height eight.
+Theorem~\ref{thm:main} requires nine tests, and treating the five
+triples separately can require ten. For groups of sizes at least
+four the first term in $F$ suffices. For triples alone, the second term
+gives $\lceil5r/3\rceil$.
+
+\section{A strategy attaining the bound}\label{sec:upper}
+
+Each pair of items known to contain exactly one defective takes one
+singleton test. Resolve the $p$ such groups and discard all groups of
+size one. We prove the upper bound $F(w,r)$ by induction on $w$,
+starting with the empty family.
+
+\paragraph{A triple and a larger group.}
+Let $a$ belong to a group of size $k\ge4$ and $b$ to a triple.
+Test $\{a,b\}$. A negative answer leaves a pair in the triple. Resolve
+this pair with one test. On a positive answer test $a$ alone. If $a$
+is good, then $b$ is defective. If $a$ is defective the larger group
+is resolved. In all cases two tests leave $r-1$ groups, each of size
+at least three, with total size at most $w-4$. The identity
+\[
+              2+F(w-4,r-1)=F(w,r)
+\]
+pays for the two tests.
+
+\paragraph{All sizes at least four.}
+Here $F(w,r)=\lceil w/2\rceil$. Four items with one defective take
+two tests, so we may assume that some group has size $k\ge5$.
+Test two of its items. A positive answer and one singleton resolve
+that group, leaving a cost at most $\lceil(w-k)/2\rceil$.
+A negative answer leaves $w-2\ge4r-1$ items. For $x\ge4r-1$,
+$F(x,r)=\lceil x/2\rceil$, including equality at $x=4r-1$.
+The induction therefore fits in both branches.
+
+\paragraph{All groups are triples.}
+Three triples can be resolved with five tests. Write them as
+$\{a,a',a''\}$, $\{b,b',b''\}$ and $\{c,c',c''\}$. Test $\{a,b\}$
+first. A negative leaves two pairs and a triple, costing at most four
+more tests. After a positive, test $\{a',c\}$.
+
+When $a'$ is good and the first test is positive, the defective choices
+in the first two triples are among the four pairs
+\[
+                (a,b),\quad(a,b'),\quad(a,b''),\quad(a'',b).
+\]
+Testing $b$ divides these into two pairs of alternatives, each
+distinguishable by a singleton. We use this observation in both branches.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item If the second answer is negative, resolve these four alternatives
+in two tests and the last pair $\{c',c''\}$ in one.
+\item If the second answer is positive, test $a'$ alone.
+If it is defective, $b$ must be defective too, and two tests solve the
+third triple. If it is good, $c$ is defective, and the same four
+alternatives take two tests.
+\end{itemize}
+Handling triples in batches of three and spending two tests for each
+leftover triple gives $5\lfloor r/3\rfloor+2(r\bmod3)=\lceil5r/3\rceil$.
+
+\section{Two adversaries}
+
+\subsection{Counting unresolved items}
+
+Keep one unknown defective in each unresolved group and sum their
+sizes, starting at $2p+w$. Ignore known good items, and give forced
+answers without changing the state. When a query touches a size-two
+group, make a tested item in that group defective. This resolves the
+group and the positive answer places no condition on any other group.
+If the query tests two items of a triple, require their pair to be
+positive, reducing the triple to a pair. In every other case answer
+negatively and remove the queried items. No group shrinks below two
+without being resolved. Each test reduces the sum by at most two.
+The sum must reach zero at a leaf, giving the lower bound
+$p+\lceil w/2\rceil$.
+
+\subsection{A weighted family of possible inputs}\label{sec:weight}
+
+The second adversary starts with weight $3p+w+2r$ and loses at most
+three units per test. The reason to keep more than just the group
+sizes is that testing two items in different triples can leave five
+possibilities on the positive branch. These possibilities are correlated.
+Their subsequent tests need a representation that retains enough
+information about the two coordinates.
+
+The adversary maintains a nonempty subset of the inputs compatible with
+the answers so far. This subset is represented by a Cartesian product
+of finite \emph{components}. Different product choices describe different
+physical inputs. The status of each item is fixed or is a Boolean
+predicate of the choice in a single component. The weight of the product
+is the sum of the component weights. We allow the following components.
+
+\paragraph{Ordinary groups.}
+An original group with $k\ge6$ remaining choices has weight $k+2$.
+An individual item tests equality with one of the choices.
+
+\paragraph{Arbitrary predicates.}
+A component $A_j$ has $j$ alternatives and allows any predicate on them.
+Use the weights
+\begin{equation}\label{eq:table}
+\begin{array}{c|rrrrrrr}
+ j&1&2&3&4&5&7&10\\ \hline
+ W(A_j)&0&3&5&6&7&8&9 .
+\end{array}
+\end{equation}
+From any set of at least $j$ alternatives we may retain just $j$ and
+regard them as $A_j$. This may lose useful structure. For example, an
+ordinary group of size seven starts at weight nine, whereas $A_7$ has
+weight eight. At the root, groups of sizes two through five use the
+corresponding $A_j$.
+
+\paragraph{Two special components.}
+Write $[k]=\{1,\ldots,k\}$. The remaining components are
+\begin{align*}
+ P_9&=\{(x,y)\in[5]\times[3]:x\le2\ \text{or}\ y=1\},
+       &W(P_9)&=9,\\
+ P_{16}&=\{(x,y)\in[5]\times[5]:x\le2\ \text{or}\ y\le2\},
+       &W(P_{16})&=11 .
+\end{align*}
+Here each individual predicate depends on only one coordinate. The
+coordinates of $P_{16}$ can be interchanged. Both components have two
+full rows, and restricting to those rows gives an independent product
+of a binary choice and a second factor. This restriction will be
+useful when both items of a query are hard to handle separately.
+
+\section{The weight lost in one test}\label{sec:loss}
+
+We show that every query has an answer after which the new product
+satisfies the same conditions and loses at most three units of weight.
+All operations below retain subsets of the current assignments. Thus
+injectivity of the representation persists.
+
+\subsection{Individual predicates}
+
+For each single item we first look for either of two restrictions.
+We can make the item defective at a loss of at most three, in which
+case the whole test is positive. Alternatively, we can make the item
+good at a loss of at most one. If neither rule applies, we will have
+a way to make the item good at a loss of at most two.
+
+For an ordinary group of size $k\ge6$, making one item good costs
+one unit, using $A_5$ when $k=6$. For an $A_j$ component let $a$
+denote the number of choices on which the item is defective.
+Table~\ref{tab:responses} follows by retaining a subset of the $a$
+or $j-a$ choices and applying \eqref{eq:table}. When both main rules
+apply, either may be used.
+\begin{center}
+\begin{minipage}{0.91\linewidth}
+\refstepcounter{table}\label{tab:responses}
+\centering\small
+\textbf{Table \thetable.} Available restrictions for one predicate on $A_j$.\par
+\smallskip
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Component & Defective, loss $\le3$ & Good, loss $\le1$ & Remaining case\\
+\midrule
+$A_2$ & $a\ge1$ & $a=0$ & ---\\
+$A_3$ & $a\ge2$ & $a=0$ & $a=1$\\
+$A_4$ & $a\ge2$ & $a\le1$ & ---\\
+$A_5$ & $a\ge3$ & $a\le1$ & $a=2$\\
+$A_7$ & $a\ge3$ & $a\le2$ & ---\\
+$A_{10}$ & $a\ge4$ & $a\le3$ & ---\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+The remaining cases in the table allow negative restrictions to $A_2$
+and $A_3$, respectively, each losing two units.
+
+In $P_9$ a predicate selecting at least four choices admits a positive
+restriction to $A_4$. If it selects at most two, a negative restriction
+keeps $A_7$. A predicate selecting exactly three choices must act on the
+row coordinate, since the column sizes are $5,2,2$. The row sizes are
+$3,3,1,1,1$. If the predicate selects the three short rows, its negative
+answer retains the full product $A_2\times A_3$, of weight eight.
+The remaining case selects a single full row. After a negative answer
+six choices remain, from which we may retain $A_5$, losing two units.
+
+In $P_{16}$ we may take the predicate to act on the row coordinate.
+The row sizes are $5,5,2,2,2$. If the predicate selects at least seven
+choices, keep $A_7$ on the positive branch. If it selects only short
+rows, the negative branch contains $A_2\times A_5$, of weight ten.
+The only remaining case selects one full row. On a negative answer
+eleven choices remain, enough to keep $A_{10}$ at a loss of two.
+
+\subsection{Two items}
+
+If both items depend on the same $A_j$ component, apply
+Table~\ref{tab:responses} to their OR, which is itself a predicate.
+For two items from a common $P_9$ or $P_{16}$ component their OR may
+depend on both coordinates. Keep the larger branch, of size at least
+five or eight, respectively. It contains $A_5$ or $A_7$, losing at
+most three units. In a single ordinary group a negative branch
+removes at most two choices, and the weight decreases by at most two.
+
+Now suppose the items depend on different components. A known
+defective or a positive restriction at cost at most three settles the
+test. Ignore any known good item. If a negative restriction costs at
+most one on either item, take both negative restrictions at combined
+cost at most three. Only three types of predicates still require
+attention.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item A predicate selecting one of three choices in $A_3$.
+\item A predicate selecting two of five choices in $A_5$.
+\item A predicate selecting one of the two full rows in $P_9$ or
+$P_{16}$, after exchanging coordinates if necessary.
+\end{enumerate}
+
+\paragraph{Two $A$ components.}
+Answer positively. For two $A_3$ components this leaves
+$3\cdot3-2\cdot2=5$ possibilities. For an $A_3$ and an $A_5$, or
+two $A_5$ components, the joint possibilities are precisely $P_9$
+and $P_{16}$ up to relabeling. All old predicates still depend on one
+coordinate. The three changes of weight are
+\[
+            10\longrightarrow7,\qquad
+            12\longrightarrow9,\qquad
+            14\longrightarrow11 .
+\]
+
+\paragraph{One $P$ and one $A$ component.}
+Restrict the $P$ component to its two full rows. This produces a
+binary choice and an independent remainder $R$, which is $A_3$ for
+$P_9$ and $A_5$ for $P_{16}$. In both cases
+\[
+                      W(R)=W(P)-4.
+\]
+Our predicate now selects one binary value. Answer positively on the
+binary choice and the $A$ component. For $A_3$ this leaves $3+1=4$
+choices, and for $A_5$ it leaves $5+2=7$ choices. Keep them as $A_4$
+or $A_7$, respectively, independently of $R$. The losses are
+$4+5-6=3$ and $4+7-8=3$.
+
+\paragraph{Two $P$ components.}
+Apply the same two-row restriction to both. Answer positively and
+retain the three joint binary alternatives as an $A_3$, independently
+of the two remainders. The loss is $4+4-5=3$.
+
+The two-row restrictions split only components whose original predicates
+each depended on a single coordinate. Merging the binary factors cannot
+introduce a predicate that also depends on a remainder. This verifies
+the representation invariant after every transformation.
+
+At a leaf the retained product must have just one choice, hence weight
+zero. Starting at $3p+w+2r$ and losing at most three units per test
+requires at least $p+\lceil(w+2r)/3\rceil$ tests. Together with the first
+adversary and Section~\ref{sec:upper}, this proves
+Theorem~\ref{thm:main}.
+
+\section{Rectangle queries on small alphabets}
+
+Consider an unknown word with all combinations of its symbol values
+allowed. A query can ask any predicate of a single symbol. For two
+distinct coordinates it can ask whether the two entries belong to a
+specified rectangle $S\times T$ in the product of their alphabets.
+The coordinate pair and the rectangle may vary adaptively.
+Such a query is the complement of the OR of the two predicates for
+lying outside $S$ and outside $T$.
+
+\begin{corollary}\label{cor:rectangle}
+Suppose the word contains $p$ binary, $r$ ternary, $s$ four-valued
+and $t$ five-valued symbols. The minimum worst-case number of
+rectangle queries is at least
+\begin{equation}\label{eq:rect}
+              p+2s+\ceil{\frac{5r+7t}{3}}.
+\end{equation}
+Equality holds whenever $t\le r+2$. In particular, for $r$ ternary
+symbols alone the exact optimum is $\lceil5r/3\rceil$.
+\end{corollary}
+\begin{proof}
+Initialize the weighted adversary with $A_2,A_3,A_4,A_5$ components.
+Each symbol is a function of one component, or of one coordinate in a
+special component. This invariant holds through every restriction,
+merge and split above. Thus every future unary predicate is covered
+by the proof. The initial weight is $3p+5r+6s+7t$, yielding
+\eqref{eq:rect}.
+
+For the upper bound represent the value of each symbol by the position
+of the unique defective in its group. Every test of the strategy is
+a unary predicate or the complement of a rectangle query. The two
+terms in Theorem~\ref{thm:main}, after subtracting $p+2s$, are
+\[
+               \ceil{\frac{3r+5t}{2}},
+               \qquad \ceil{\frac{5r+7t}{3}} .
+\]
+The second dominates for $t\le r$. When $t=r+1$ or $t=r+2$ the two
+rounded expressions coincide.
+\end{proof}
+
+The qualification on the alphabet sizes matters. Three five-valued
+symbols have $125$ possible words. A tree of height seven would
+have to put between $61$ and $64$ words in each child of its root.
+Either answer to a first query has cardinality divisible by five.
+Thus seven queries cannot suffice, despite the lower bound
+\eqref{eq:rect}. Theorem~\ref{thm:main} gives a strategy using eight.
+
+\section{Occasional larger tests}\label{sec:large}
+
+Keep the same initial groups, but allow tests of any size. Call a
+test of at least three items large. Let $K$ be the maximum of two and
+all the group sizes. Set $x_+=\max\{0,x\}$. For a test $Q$ of
+arbitrary size define
+\[
+              e(Q)=\min\{(|Q|-2)_+,\,\max\{6,K-1\}\}.
+\]
+
+\begin{proposition}\label{prop:budget}
+Every correct adaptive OR tree has a feasible path $\pi$ satisfying
+\[
+                3|\pi|+\sum_{Q\in\pi}e(Q)\ \ge\ 3p+w+2r .
+\]
+In particular, for $r$ triples an allowance of $b$ large tests per
+path lowers the optimum by at most $2b$ tests. If every large test
+has size three, the lower bound is $\lceil(5r-b)/3\rceil$.
+\end{proposition}
+\begin{proof}
+We bound the loss of the second adversary on a test of $q\ge3$
+items. If a single predicate admits a positive restriction at cost
+at most three, use it. If two predicates in distinct components
+are both among the three types listed in Section~\ref{sec:loss},
+their combined positive restriction also suffices. For the remaining
+tests, at most one component touched just once requires a negative
+restriction costing two. Every other such component can be restricted
+negatively at cost at most one.
+
+For a component touched at least twice, consider the OR of all its
+queried items. In an $A_j$ the table still applies. In $P_9$, a hit
+on at least four choices gives a positive restriction at cost at most
+three. Otherwise the negative answer retains at least six choices,
+enough for $A_5$ at cost two. In $P_{16}$ the corresponding cutoff
+is seven, and the negative answer below it retains $A_{10}$ at cost
+two. Finally, if $a$ items are queried in an ordinary group of current
+size $k\ge6$, either a negative answer leaves $k-a\ge3$ choices at
+cost $a$, or a positive answer retains $a\ge k-2$ choices at cost
+at most two. Thus we may either force a positive at cost at most
+three or answer negatively everywhere at total cost at most $q+1$.
+
+There is also a bound independent of $q$. Force any one nonconstant
+predicate positive. This loses at most nine units for an $A_j$ or
+$P_9$. In $P_{16}$ a nonempty predicate retains at least two
+alternatives, losing at most eight. An ordinary group loses at most
+$K+2$ if we fix its defective. If all answers are predetermined we
+lose nothing. Choosing the better bound gives a loss at most
+$\min\{q+1,\max\{9,K+2\}\}=3+e(Q)$. Summing along the adversary's
+path proves the claim.
+\end{proof}
+
+\paragraph{The item count.}
+The first adversary also extends to arbitrary tests. There is a path
+$\sigma$, possibly different from $\pi$, for which
+\[
+       2|\sigma|+\sum_{Q\in\sigma}
+       \min\{(|Q|-2)_+,K-2\}\ \ge\ 2p+w.
+\]
+Indeed, if a test touches all but at most one member of some active
+group, make its tested part positive. This removes at most one position
+unless it resolves a pair, in which case it removes two. Otherwise
+a negative answer removes at most $|Q|$ positions and leaves every
+active group of size at least two. Independently, one can always
+fix a tested item defective and resolve just its group at cost at
+most $K$ positions. Forced answers need no loss.
+
+\paragraph{Five triples revisited.}
+In this instance even unrestricted tests cannot improve on nine.
+A tree of height eight would need both branches of its first test
+to contain between $115$ and $128$ of the $243$ inputs. If its negative
+branch is nonempty, the fraction of inputs reaching that branch is
+$(2/3)^a(1/3)^b$, where the test takes one item from each of $a$
+triples and two from each of $b$ others. This fraction is at most
+$4/9$ or at least $2/3$, which excludes the required split.
+
+\clearpage
+\section{Checking the finite cases}
+
+The proof is self-contained. The accompanying script gives a second
+way to check the finite decisions in Sections~\ref{sec:upper}, \ref{sec:loss} and~\ref{sec:large}. Run it with
+Python 3.10 or later, using only the standard library.
+\begin{center}
+\texttt{python3 check\_terminal.py}
+\end{center}
+
+For each $A_j$ the script enumerates every subset of its alternatives.
+For $P_9$ and $P_{16}$ it enumerates every subset of either coordinate
+alphabet and evaluates the corresponding predicate on the allowed
+cells. It checks every possible OR within each component. For each
+answer it computes the weight that can be retained by keeping arbitrary
+alternatives or an entire Cartesian subrectangle. Every row and column
+predicate on that rectangle is a predicate of one independent choice.
+
+To check mixed tests it records three pieces of information about each
+predicate.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item The initial weight of its component.
+\item The weights available under the positive and negative restrictions.
+\item Every way to retain a full Cartesian subrectangle on which the
+predicate tests one coordinate. For each such option it records the
+coordinate size, the number of values selected by the predicate and
+the weight of the independent remainder. The unreduced predicate
+with no independent remainder is also recorded.
+\end{enumerate}
+These data suffice for the check. If the tested coordinates have sizes
+$m,n$ and the predicates select $a,b$ values respectively, a positive
+answer leaves $mn-(m-a)(n-b)$ joint alternatives. The script checks the
+weight of this set, including whether its shape qualifies as one of
+the two special components. It adds back any independent remainders.
+It also checks the simpler options of forcing one positive predicate
+or two negative ones.
+
+There are $67$ distinct records, giving $2\,278$ unordered pairs
+with repetition. Every pair admits a restriction losing at most
+three units. The unbounded ordinary groups use the direct deletion
+argument, for which the script checks compatibility with each
+finite predicate. For Section~\ref{sec:large} it checks the additional bounds on the
+weight lost by restricting one component. An OR of any number of
+predicates within a special component is a union of whole rows and
+whole columns, so the same enumeration covers these ORs.
+Finally the script evaluates the five-test procedure on
+all $27$ assignments of three triples and verifies that their
+answer strings are distinct.
+
+\paragraph{Scope and preparation.}
+This research draft is part of the \repo. The proofs here are
+mathematical arguments independent of the computational certificates
+for the unrestricted boundary problem. AI assistants contributed to
+the derivation, verification and writing.
+
+\begin{thebibliography}{9}
+\bibitem{chang}
+G.~J. Chang and F.~K. Hwang.
+\href{https://doi.org/10.1137/0602005}{A group testing problem on
+two disjoint sets}. \emph{SIAM J. Algebraic Discrete Methods}
+\textbf{2} (1981), 35--38.
+\bibitem{weng}
+J.~F. Weng and F.~K. Hwang.
+\href{https://doi.org/10.1016/0167-6377(93)90083-S}{An optimal group
+testing algorithm on $k$ disjoint sets}. \emph{Oper. Res. Lett.}
+\textbf{13} (1993), 43--44.
+\end{thebibliography}
+\end{document}

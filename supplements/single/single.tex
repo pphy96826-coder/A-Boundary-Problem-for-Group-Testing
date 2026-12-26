@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={One known positive pool and the strict boundary in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Individual testing, first query sizes and threshold recurrences},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}One known positive pool and the strict boundary}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Loc}{\mathcal L}
+\newcommand{\setm}{\mathbin{\setminus}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries One known positive pool and the strict boundary\\[2pt]
+in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Let $B(d)$ be the last population size at which identifying exactly
+$d$ defectives requires $n-1$ adaptive OR tests. Its successive
+increments are two or three. We show that after an increment of
+three, the next increment is two exactly when one of three specified
+two-pool problems meets its test budget, with a side condition in
+one case. The proof tracks how the boundary changes when one
+specified pool is known to be positive. Two interlacing indices
+determine all these boundaries and describe the largest optimal
+first queries. A change of increment from three to two forces
+several consecutive costs to coincide. The results reduce the strict
+boundary question to excluding the three local possibilities.
+\end{abstract}
+
+\section{The question and the three local conditions}
+
+A test of a nonempty pool $Q$ returns one if $Q$ contains a defective
+item, and zero otherwise. Tests are noiseless and adaptive. Write
+$T_{n,d}(\PP)$ for the minimum worst-case number of further tests
+needed to identify the defective set among $n$ items when its size is
+$d$ and each pool in $\PP$ is known to be positive. Put the cost of
+an empty family of inputs equal to zero. Write
+\[
+ M(n,d)=T_{n,d}(\varnothing),\qquad
+ H_s(n,d)=T_{n,d}(\{A\})\quad\text{for }|A|=\min(s,n).
+\]
+The items are interchangeable before any promises are made. In
+particular $H_s$ depends only on the indicated sizes. We take $s\ge2$
+and $1\le d<n$ unless otherwise specified.
+
+Testing $n-1$ items individually suffices. For each $d\ge1$ define
+\[
+ B(d)=\max\{n>d:M(n,d)=n-1\}.
+\]
+The equality holds exactly up to that boundary. We use the
+unconstrained results of~\cite[Sections 3, 5 and 7]{main}, in particular
+\[
+ B(d+1)-B(d)\in\{2,3\},\qquad
+ B(d)=3d\ (1\le d\le8),\qquad B(d)=3d-1\ (9\le d\le13).
+\]
+Our \emph{strict boundary question} asks whether
+$M(n,d)=n-1$ exactly when $n<3d$ for every $n\ge27$ and $1\le d<n$.
+
+Fix $d\ge1$, put $b=B(d)$ and let $p_d$ be the largest first
+pool size among optimal strategies for $(b+1,d)$. For brevity write
+$T(A,B)$ for the remaining cost with the indicated two pools
+positive at $(n,\text{defectives})=(b+5,d+1)$. A string of digits
+denotes the set of the corresponding distinct labels, starting at zero.
+
+\begin{theorem}\label{thm:main}
+Suppose $B(d+1)=b+3$. Then $B(d+2)=b+5$ if and only if at least
+one of the following three conditions holds.
+\begin{align}
+       T(012,034)&\le b, \tag{A}\label{eq:A}\\
+       T(012,3456)&\le b, \tag{B}\label{eq:B}\\
+       T(012,345)&\le b\quad\text{and}\quad p_d\ge3.
+                                           \tag{C}\label{eq:C}
+\end{align}
+\end{theorem}
+
+Let $\Loc_d$ denote the disjunction of \eqref{eq:A}--\eqref{eq:C},
+defined for every $d\ge1$ using its actual $B(d)$. The hypothesis
+of Theorem~\ref{thm:main} concerns just one increment. It places no
+condition on earlier increments. In Section~\ref{sec:tail} we show
+that the strict boundary holds if and only if $\Loc_d$ fails for
+every $d\ge12$.
+
+\section{Removing an item from positive pools}\label{sec:delete}
+
+For a positive pair with no other constraints the residual cost is
+$1+M(n-1,d-1)$~\cite[Lemma 2.8]{leu}. The same compression applies
+with outside positive pools~\cite[Lemma 3]{yolanda}.
+We will also need a lower bound when an item belongs to more than
+one positive pool. In the next statement all remaining labels are
+kept when an item is deleted.
+
+\begin{lemma}\label{lem:delete}
+On a set $V\cup\{x\}$ of $n$ items, where $x\notin V$ and $1\le d<n$,
+suppose the given positive pools are a family $\F$ on $V$ together
+with $\{x\}\cup A_i$ for $1\le i\le k$. The $A_i$ are distinct
+nonempty subsets of $V$. Put
+$\mathcal U=\{A_i\cup A_j:1\le i<j\le k\}$.
+If the problem on the right is feasible, then
+\begin{equation}\label{eq:delete}
+ T_{n,d}\bigl(\F\cup\{\{x\}\cup A_i:1\le i\le k\}\bigr)
+             \ \ge\ 1+T_{n-1,d-1}(\F\cup\mathcal U).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A smaller input $X\subseteq V$ hits every pool of $\F$ and misses
+at most one $A_i$. It extends to $X\cup\{x\}$ and also to
+$X\cup\{y\}$ for some $y\in V\setm X$. Choose $y$ in the missed
+pool if there is one. Thus a tree for the larger family has height
+$h\ge1$. We simulate it with at most $h-1$ tests on $X$.
+
+Initially let $S_i=A_i$. On tests avoiding $x$ that contain no
+entire $S_i$, perform the test on $X$ and remove all negatively
+tested items from every $S_i$. Each $S_i$ stays nonempty.
+At the first test containing $x$ we can fix $x$ defective, follow
+the positive branch for free and finish on $X\cup\{x\}$. There is
+another way to skip a test if, before touching $x$, a query contains
+some entire $S_i$.
+
+In this case put $A=A_i$ and $S=S_i$. Take the positive branch for
+free. If $X$ hits $A$, represent it by $X\cup\{x\}$.
+Otherwise represent it by $X\cup\{y\}$ for any $y\in S$.
+Both rules respect all past answers and the skipped positive
+answer, since $X\cap A\subseteq S$ and $X$ cannot miss any other
+$A_j$ when it misses $A$. We do not test which rule applies.
+
+For each later query $L$ containing $S$, answer positively for free.
+Otherwise replace $x$, if present in $L$, by the entire set $A$
+and test the resulting pool on $X$. On a negative answer delete
+from $S$ just the items of the \emph{original} $L$. This leaves
+$S$ nonempty. If $X$ hits $A$, the replacement gives exactly the
+answer on $X\cup\{x\}$ and preserves $X\cap A\subseteq S$. If $X$
+misses $A$, every remaining choice of $y\in S$ is consistent
+with the answers. At a leaf remove $x$ if it is defective, and
+otherwise remove the unique defective in $A$. This recovers $X$.
+
+It remains to stop after $h-1$ actual tests if no skip has occurred.
+Suppose two smaller candidates $X,Y$ are still possible. The two
+larger inputs $X\cup\{x\}$ and $Y\cup\{x\}$ are consistent. If $X$
+misses $A_i$, choose $y\in S_i$. Otherwise choose $y\in Y\setm X$,
+which exists by equal cardinalities. Then $X\cup\{y\}$ is also
+feasible and consistent, since $y$ was never tested negatively.
+Three alternatives cannot be distinguished in the one remaining
+test. An earlier leaf likewise determines $X$.
+\end{proof}
+
+\begin{corollary}\label{cor:pair}
+For a positive pair $\{x,y\}$ with $x$ in no other pool, one may
+delete $x$, reduce $d$ by one and retain all other pools to obtain
+a lower bound of one plus the reduced cost, provided the reduced
+problem is feasible. If $y$ is also in no other pool, equality holds.
+In particular
+\begin{equation}\label{eq:pair}
+                  H_2(n,d)=1+M(n-1,d-1).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:delete} with $A_1=\{y\}$. When the pair is
+isolated, test $x$. If it is defective, delete it. Otherwise $y$
+is defective, so delete $y$ and use the known good $x$ in its place.
+\end{proof}
+
+\section{The boundary with one known positive pool}\label{sec:boundary}
+
+Enlarging a known positive pool weakens the information. Adding
+a known good item embeds the smaller problem into the larger one.
+Thus $H_s(n,d)$ is nondecreasing separately in $s$ and in $n$.
+It is at most $M(n,d)$, with equality when $s>n-d$.
+We use the unconstrained inequalities~\cite[Sections 3 and 5]{main}
+\begin{equation}\label{eq:ordinary}
+ M(n+1,d)\le 1+M(n,d),\qquad
+ M(n,d)\ge\min\{n-1,2+M(n-1,d-1)\}.
+\end{equation}
+For the second inequality we take $2\le d<n$. The first holds also
+for $d=0$. Testing a new member of the known pool gives
+\begin{equation}\label{eq:expand}
+ H_s(n+1,d)\le H_{s+1}(n+1,d)\le 1+H_s(n,d).
+\end{equation}
+Indeed, a negative result leaves $H_s(n,d)$. A positive result
+leaves $M(n,d-1)\le 1+M(n-1,d-1)=H_2(n,d)\le H_s(n,d)$.
+
+\begin{lemma}\label{lem:lift}
+For $2\le d<n$,
+\begin{equation}\label{eq:lift}
+ H_s(n,d)\ge\min\{n-1,2+H_s(n-1,d-1)\}.
+\end{equation}
+If also $n-d\ge2$, then
+\begin{align}
+ H_s(n,d)&\le\max\{1+H_s(n-2,d),2+H_s(n-1,d-1)\},
+                                                   \label{eq:upper}\\
+ H_s(n,d)=n-1&\quad\Longleftrightarrow\quad H_s(n-1,d-1)\ge n-3.
+                                                   \label{eq:next}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Prove~\eqref{eq:lift} by induction on $n$ for all $s,d$ at once.
+For $s=2$ combine~\eqref{eq:pair} and~\eqref{eq:ordinary}, using
+$H_2(n-1,1)=1$ and $M(n-1,1)=\lceil\log_2(n-1)\rceil$ when $d=2$.
+For $s>n-d$ the promise is automatic on both sides.
+We may therefore assume $3\le s\le n-d$. Consider a strategy of
+height $h\le n-2$ and write $A$ for the known positive pool.
+
+If the first query contains at least two items and one is outside
+$A$, insist that this item and one other queried item form a positive
+pair. Take the positive branch and delete the outside item by
+Corollary~\ref{cor:pair}. This gives $H_s(n-1,d-1)\le h-2$.
+If the query contains two members of $A$, insist that those two
+form a positive pair. Then $A$ is redundant and the same argument
+gives $M(n-1,d-1)\le h-2$.
+
+For a singleton query take the negative branch. It gives
+$H_r(n-1,d)\le h-1\le n-3$, where $r=s-1$ inside $A$ and $r=s$
+otherwise. In both cases $r\ge2$. Induction gives
+$H_r(n-2,d-1)\le h-3$, and~\eqref{eq:expand} gives
+$H_s(n-1,d-1)\le h-2$.
+
+For~\eqref{eq:upper} test two items outside $A$ and use
+Corollary~\ref{cor:pair} on the positive branch. If the promise is
+automatic, it is automatic in both smaller problems, so any pair
+will do. The first term on the right is at most $n-2$ by individual
+testing. Combining the bounds proves~\eqref{eq:next}.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+If $1\le d<n$ and $h=H_s(n,d)\le n-2$, then $H_s(n+2,d)\le h+1$.
+\end{lemma}
+\begin{proof}
+For one defective, bisection and leaf counting give
+$H_s(n,1)=\lceil\log_2\min(s,n)\rceil$. The number of possibilities
+at most doubles on adding two items. For $d\ge2$,
+\eqref{eq:lift} gives $H_s(n-1,d-1)\le h-2\le n-4$.
+Induction on $d$ gives $H_s(n+1,d-1)\le h-1$. Apply
+\eqref{eq:upper} at $(n+2,d)$.
+\end{proof}
+
+Define the boundary for a known positive pool by
+\[
+ C_s(d)=\max\{n>d:H_s(n,d)=n-1\}.
+\]
+At $n=d+1$ the promise is automatic and finding one good item
+requires $n-1$ tests. Also $C_s(d)\le B(d)$. By~\eqref{eq:expand}
+the equality defining $C_s(d)$ holds throughout $d<n\le C_s(d)$.
+
+\begin{theorem}\label{thm:C}
+For $d\ge1$ and $s\ge2$, writing $c=C_s(d)$, we have
+\begin{align}
+ C_s(1)&=\min(s,3),\qquad C_2(d+1)=B(d)+1,                    \label{eq:C2}\\
+ C_s(d+1)&=H_s(c+2,d)+3\in\{c+2,c+3\},                         \label{eq:Cjump}\\
+ C_s(d)&\le C_{s+1}(d)\le C_s(d)+1.                            \label{eq:interlace}
+\end{align}
+\end{theorem}
+\begin{proof}
+Bisection and~\eqref{eq:pair} give~\eqref{eq:C2}. Monotonicity,
+the definition of $c$ and Lemma~\ref{lem:two} give
+\[
+ H_s(c+1,d)=c-1,\qquad H_s(c+2,d)\in\{c-1,c\},\qquad
+ H_s(c+3,d)\le c.
+\]
+Apply~\eqref{eq:next} with $d+1$ defectives at $c+2,c+3,c+4$.
+The first size requires individual testing and the last admits a
+saving. The middle size requires individual testing exactly when
+$H_s(c+2,d)=c$. Finally, monotonicity in $s$ gives the first
+inequality in~\eqref{eq:interlace}, and~\eqref{eq:expand} gives
+$H_{s+1}(c+2,d)\le c$.
+\end{proof}
+
+\section{Two indices determine all the boundaries}\label{sec:indices}
+
+Return to $b=B(d)$. Taking $s$ sufficiently large in
+Theorem~\ref{thm:C} recovers
+\begin{equation}\label{eq:M}
+ M(b+1,d)=b-1,\qquad M(b+2,d)=B(d+1)-3\in\{b-1,b\}.
+\end{equation}
+For the two sizes define
+\[
+ P_d(s)\ \Longleftrightarrow\ H_s(b+1,d)\le b-2,\qquad
+ Q_d(s)\ \Longleftrightarrow\ H_s(b+2,d)\le b-1.
+\]
+We allow $s$ to range over all integers at least two and write
+$q_d=\sup\{s\ge2:Q_d(s)\}$, allowing the value $\infty$.
+Recall that $p_d$ is the largest optimal first query size at $(b+1,d)$.
+
+\begin{theorem}\label{thm:indices}
+For $d\ge1$ we have $2\le p_d<q_d$ and
+\begin{align}
+ P_d(s)&\ \Longleftrightarrow\ s\le p_d,\qquad
+ Q_d(s)\ \Longleftrightarrow\ s\le q_d,                       \label{eq:PQ}\\
+ C_s(d+1)&=b+1+\ind_{\{s>p_d\}}+\ind_{\{s>q_d\}}.            \label{eq:formula}
+\end{align}
+When $q_d$ is finite it is the largest optimal first query size at
+$(b+2,d)$. For either finite index, every size from two up to
+that index can occur. Furthermore,
+\begin{equation}\label{eq:inf}
+ q_d=\infty\quad\Longleftrightarrow\quad B(d+1)=b+2
+ \quad\Longleftrightarrow\quad H_3(b+2,d)\le b-2 .
+\end{equation}
+In this case $p_d\ge3$.
+\end{theorem}
+
+\begin{proof}
+Apply~\eqref{eq:next} at $b+2,b+3$ with $d+1$ defectives to get
+\[
+ P_d(s)\ \Longleftrightarrow\ C_s(d+1)\le b+1,\qquad
+ Q_d(s)\ \Longleftrightarrow\ C_s(d+1)\le b+2.
+\]
+Both sets of sizes are initial intervals containing two
+by~\eqref{eq:C2}. By~\eqref{eq:M}, $P_d(s)$ fails for large $s$,
+and $Q_d(s)$ holds for all $s$ exactly when $B(d+1)=b+2$.
+
+At $(b+1,d)$ any first query of size at least two leaves at most
+$b-1$ items on a negative answer, so this branch costs at most
+$b-2$. Such a query is therefore optimal precisely when its positive
+branch meets the same budget. This identifies the last size in
+$P_d$ as $p_d$. When $q_d$ is finite the same argument at $(b+2,d)$
+uses budget $b-1$ for both branches. This proves~\eqref{eq:PQ}.
+Now~\eqref{eq:expand} gives $Q_d(p_d+1)$, and the bounds
+$b+1\le C_s(d+1)\le B(d+1)\le b+3$ give~\eqref{eq:formula}.
+
+When $q_d=\infty$, the optimum at $(b+2,d)$ is $b-1$.
+A first query of size at most two would leave at least $b$ items
+on a negative answer, costing at least $M(b,d)=b-1$ further tests.
+Restrict the positive branch of an optimal strategy to a positive
+triple inside its first query. This gives $H_3(b+2,d)\le b-2$ and
+hence $P_d(3)$. Conversely, this bound on $H_3$ permits a triple
+as first query, as its negative branch leaves just $b-1$ items.
+Thus $M(b+2,d)\le b-1$, completing~\eqref{eq:inf}.
+\end{proof}
+
+\begin{corollary}\label{cor:inter}
+The indices interlace as follows.
+\begin{align*}
+ q_d<\infty &\quad\Longrightarrow\quad p_d\le p_{d+1}\le q_d\le q_{d+1},\\
+ q_d=\infty &\quad\Longrightarrow\quad p_{d+1}\le p_d\le q_{d+1}.
+\end{align*}
+\end{corollary}
+\begin{proof}
+Write $J_d(s)=\ind_{\{s>p_d\}}+\ind_{\{s>q_d\}}$.
+Subtract~\eqref{eq:formula} at consecutive defective counts and
+apply~\eqref{eq:Cjump}. For finite $q_d$ this gives
+$J_d(s)-1\le J_{d+1}(s)\le J_d(s)$. Use $s=p_d,q_d+1,q_d$
+in that order. For $q_d=\infty$ the bounds become
+$J_d(s)\le J_{d+1}(s)\le J_d(s)+1$. Use $s=p_d+1,p_d$.
+\end{proof}
+
+\section{What a positive triple saves}\label{sec:triple}
+
+\begin{proposition}\label{prop:costs}
+If $d\ge2$ then $C_3(d)<b$ and
+\begin{equation}\label{eq:at}
+ H_s(b,d)=b-2+\ind_{\{C_s(d)=b\}}.
+\end{equation}
+For $d\ge1$ we have
+\begin{equation}\label{eq:costs}
+ H_s(b+1,d)=b-2+\ind_{\{s>p_d\}},\qquad
+ H_3(b+2,d)=M(b+2,d)-1.
+\end{equation}
+Thus for $d\ge2$ at the three sizes $b,b+1,b+2$ a known positive
+triple saves exactly one test, except at $b+1$ when $p_d=2$,
+where it saves none.
+\end{proposition}
+\begin{proof}
+For $d\ge2$ put $a=B(d-1)$. If $b=a+3$ then
+$C_3(d)\le C_2(d)+1=a+2$. If $b=a+2$, then $p_{d-1}\ge3$
+by~\eqref{eq:inf} and $C_3(d)=a+1$ by~\eqref{eq:formula}.
+In either case~\eqref{eq:M} gives $M(b-1,d-1)=b-3$, whence
+$H_2(b,d)=b-2$. Monotonicity in $s$ proves~\eqref{eq:at}.
+
+Now $H_s(b+1,d)\ge b-2$ by monotonicity in $n$ for $d\ge2$,
+and directly for $d=1$ since $b=3$. The upper bound $b-1$
+and~\eqref{eq:PQ} give the first formula in~\eqref{eq:costs}.
+If $q_d=\infty$, use this lower bound and~\eqref{eq:inf} to obtain
+$H_3(b+2,d)=b-2$. Otherwise $q_d\ge3$, so $Q_d(3)$ holds
+while~\eqref{eq:inf} rules out $H_3(b+2,d)\le b-2$.
+\end{proof}
+
+\begin{proposition}\label{prop:neighbor}
+For $n\ge5$ and $1\le d<n$, if $h=M(n,d)\le n-2$ then
+$H_3(n-1,d)\le h-1$.
+\end{proposition}
+\begin{proof}
+For $d=1$ use bisection. Take $d\ge2$. Since $B(1)=3$ and the
+increments are at least two, $n>B(d)\ge2d+1$. If $h=n-2$ then
+$n-1\ge B(d)>C_3(d)$, as required. Otherwise $h\le n-3$.
+A first query of size at least three in an optimal strategy gives
+$H_3(n,d)\le h-1$ by restriction. For a smaller first query
+the negative branch gives $M(n-2,d)\le h-1\le n-4$.
+Apply~\eqref{eq:ordinary} and then~\eqref{eq:expand} to get
+\[
+ H_3(n-1,d)\le 1+H_2(n-2,d)=2+M(n-3,d-1)\le h-1.\qedhere
+\]
+\end{proof}
+
+\section{The second query and the resulting plateaus}\label{sec:local}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By hypothesis $B(d+1)=b+3$, so $M(b+2,d)=b$ by~\eqref{eq:M}.
+Applying~\eqref{eq:inf} at $d+1$ gives
+\begin{equation}\label{eq:bridge}
+ B(d+2)=b+5\quad\Longleftrightarrow\quad H_3(b+5,d+1)\le b+1.
+\end{equation}
+This is the positive branch after an initial test of $012$.
+Let $L$ be the next query on this branch. We have $b$ tests left
+after asking it, and there are multiple candidates before asking it.
+
+If $L$ contains two items of $012$, restrict its positive branch
+to inputs on which this pair is positive. Both pool constraints
+then follow from the pair, so the residual cost is at least
+$1+M(b+4,d)\ge b+1$. If instead $|L|\le2$ and it meets $012$
+in at most one item, its negative branch leaves at least $b+3$
+items, including at least two members of $012$. Requiring this
+remaining pair to be positive gives a lower bound of
+$1+M(b+2,d)=b+1$. Hence $|L|\ge3$ and $|L\cap012|\le1$.
+
+Shrink $L$ to one of the following pools, up to relabeling.
+Shrinking restricts the positive branch, so that branch still
+fits the budget. We must check the new negative branch separately.
+\begin{center}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Original query & New query & Cost after a negative answer \\
+\midrule
+One item of $012$ & $034$ & $H_2(b+2,d+1)=1+M(b+1,d)=b$ \\
+Disjoint, at least four items & $3456$ & $H_3(b+1,d+1)\le b$ \\
+Disjoint, three items & $345$ & $H_3(b+2,d+1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last cost is at most $b$ exactly when $C_3(d+1)<b+2$,
+equivalently $p_d\ge3$ by~\eqref{eq:formula}. Thus each
+strategy gives one of~\eqref{eq:A}--\eqref{eq:C}. Conversely
+each condition supplies a positive branch and the table supplies
+a negative branch. Joining them gives~\eqref{eq:bridge}.
+\end{proof}
+
+When $p_d\ge3$, condition~\eqref{eq:B} implies~\eqref{eq:C}
+by restricting the second positive pool to $345$.
+
+\begin{theorem}\label{thm:plateau}
+Suppose $B(d+1)=b+3$ and $B(d+2)=b+5$. Then $4\le q_d<\infty$ and
+\begin{equation}\label{eq:plateau}
+ H_3(b+2,d)=H_3(b+3,d)=H_3(b+4,d)=H_4(b+2,d)=b-1.
+\end{equation}
+If also $p_d=2$, then
+\begin{equation}\label{eq:four}
+ H_3(n,d)=H_4(n,d)=b-1\qquad (b+1\le n\le b+4).
+\end{equation}
+\end{theorem}
+\begin{proof}
+In~\eqref{eq:A}, delete the shared item $0$ by Lemma~\ref{lem:delete}.
+The remaining constraint is positivity of $1234$, so
+$H_4(b+4,d)\le b-1$. In~\eqref{eq:B}, require $01$ to be positive
+and compress this pair while retaining $3456$. This gives the
+same bound. In~\eqref{eq:C} the same compression retains $345$,
+giving $H_3(b+4,d)\le b-1$. Thus in every case
+\[
+ b-1=M(b+2,d)-1=H_3(b+2,d)\le H_3(b+4,d)\le b-1.
+\]
+When $p_d=2$, condition~\eqref{eq:C} is unavailable, and
+\eqref{eq:costs} gives $H_3(b+1,d)=b-1$. Monotonicity in both
+arguments now gives~\eqref{eq:four}. In particular $Q_d(4)$ holds.
+When $p_d\ge3$, $q_d>p_d$ gives $Q_d(4)$ directly.
+Consequently $b-1=H_3(b+2,d)\le H_4(b+2,d)\le b-1$.
+Finiteness of $q_d$ follows from~\eqref{eq:inf}.
+\end{proof}
+
+For example, $B(7)=21$, $B(8)=24$ and $B(9)=26$ yield
+\[
+ H_3(23,7)=H_3(24,7)=H_3(25,7)=H_4(23,7)=20.
+\]
+These equalities require no information about the value of $p_7$.
+
+\section{The strict boundary as a sequence of exclusions}\label{sec:tail}
+
+\begin{corollary}\label{cor:tail}
+Let $t\ge1$ satisfy $B(t+1)=B(t)+3$. Then
+\[
+ \bigl(\forall d\ge t,\ B(d+1)=B(d)+3\bigr)
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall d\ge t,\ \neg\Loc_d\bigr).
+\]
+If $t\ge9$ and $B(t)=3t-1$, these conditions are equivalent to
+\[
+ \forall d\ge t,\ \forall n>d,\qquad M(n,d)=n-1\quad
+                     \Longleftrightarrow\quad n<3d .
+\]
+\end{corollary}
+\begin{proof}
+If all increments are three, Theorem~\ref{thm:main} excludes
+$\Loc_d$ at each step. Conversely, whenever the current increment
+is three, the absence of $\Loc_d$ forces the next increment to be
+three. Induction from $t$ proves the first assertion. Under the
+additional hypothesis this is equivalent to $B(d)=3d-1$ for all
+$d\ge t$, which is exactly the stated rule.
+\end{proof}
+
+Take $t=12$ using $B(12)=35$ and $B(13)=38$.
+For $d<12$ the known values of $B(d)$ already give the strict rule
+at every $n\ge27$. For $d\ge12$ and $d<n<27$, both sides of
+the rule hold since $B(d)\ge35$. Hence the original question for
+$n\ge27$ is equivalent to the exclusion of $\Loc_d$ for all $d\ge12$.
+
+There is also a sufficient test for a single step. Given
+$B(d+1)=b+3$, either of the lower bounds
+\begin{equation}\label{eq:continue}
+               H_3(b+4,d)\ge b\qquad\text{or}\qquad H_4(b+2,d)\ge b
+\end{equation}
+implies $B(d+2)=b+6$ by Theorem~\ref{thm:plateau}. For example,
+either $H_3(39,12)\ge35$ or $H_4(37,12)\ge35$ implies
+$B(14)=41$. In the other direction, the exact test for $B(14)=40$
+is~\eqref{eq:A}--\eqref{eq:C} on $40$ items with $13$ defectives
+and budget $35$. The argument does not establish the required
+infinite sequence of exclusions.
+
+\section{Formal verification}\label{sec:lean}
+
+In the \repo, run \code{lake build +Single.Plateau} from the
+\code{lean/} directory. This builds the thirteen modules below.
+The statements are in the namespace \code{HHW.Single}.
+The initial boundary values used in the examples and in
+Section~\ref{sec:tail} come from the companion paper and can be
+checked separately with \code{lake build +Beyond.Thirteen}.
+
+\begin{description}
+\item[\normalfont\ttfamily Core, Pair, Delete.]
+The declaration \code{H\_labels} identifies the canonical pool
+with a specified set of labels. The pair formula is \code{H\_two}.
+The deletion argument is in \code{Delete.delete},
+\code{Delete.positive\_budget} and \code{Delete.two\_pools}.
+\item[\normalfont\ttfamily Growth, Lift, Boundary.]
+See the bounds \code{expand}, \code{H\_pair\_bound},
+\code{lift}, \code{individual\_succ} and \code{add\_two\_items}.
+Theorem~\ref{thm:C} is covered by \code{C\_one}, \code{C\_two},
+\code{C\_step}, \code{C\_jump} and \code{interlace}.
+\item[\normalfont\ttfamily Indices, First.]
+The value \code{none} represents $q_d=\infty$.
+See \code{p\_spec}, \code{q\_spec}, \code{C\_formula},
+\code{interleave\_finite} and \code{interleave\_infinite}.
+The first query results are \code{p\_max}, \code{q\_max} and
+\code{q\_infinite\_iff\_three}.
+\item[\normalfont\ttfamily Triple, Local, Witness.]
+See \code{cost\_at}, \code{cost\_after}, \code{triple\_neighbor},
+\code{local\_iff} and \code{four\_plateau} for the costs, the
+three local conditions and~\eqref{eq:four}.
+\item[\normalfont\ttfamily Reduction, Plateau.]
+The declarations \code{three\_second}, \code{three\_band},
+\code{no\_more\_drops} and \code{strict\_tail\_iff} give the remaining
+triple costs and Corollary~\ref{cor:tail}. See \code{three\_plateau},
+\code{q\_four}, \code{four\_second} and \code{continue\_large}
+for~\eqref{eq:plateau} and the implication from~\eqref{eq:continue}.
+\end{description}
+
+\paragraph{Scope and preparation.}
+AI assistants contributed to the proofs, formalization and writing.
+This is a research draft. No priority claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper, Sections 3, 5 and 7.
+\bibitem{yolanda}
+Yolanda101.
+\href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md}{\emph{A weighted Kraft inequality for adaptive group testing}}.
+Working paper, revision \code{0529b29}, 10 December 2026.
+\end{thebibliography}
+\end{document}

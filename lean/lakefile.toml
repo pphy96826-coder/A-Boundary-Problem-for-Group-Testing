@@ -12,13 +12,22 @@ name = "Audit"
 name = "Basic"
 
 [[lean_lib]]
+name = "Beyond"
+
+[[lean_lib]]
 name = "Boundary"
 
 [[lean_lib]]
 name = "BoundaryRule"
 
 [[lean_lib]]
+name = "Budget"
+
+[[lean_lib]]
 name = "Choice"
+
+[[lean_lib]]
+name = "Clique"
 
 [[lean_lib]]
 name = "Complete"
@@ -42,10 +51,19 @@ name = "Extent"
 name = "Fan"
 
 [[lean_lib]]
+name = "FourGood"
+
+[[lean_lib]]
 name = "Further"
 
 [[lean_lib]]
+name = "GraphExact"
+
+[[lean_lib]]
 name = "HHW"
+
+[[lean_lib]]
+name = "Hypergraph"
 
 [[lean_lib]]
 name = "Leu"
@@ -63,7 +81,13 @@ name = "Model"
 name = "Monotone"
 
 [[lean_lib]]
+name = "Multi"
+
+[[lean_lib]]
 name = "Next"
+
+[[lean_lib]]
+name = "PairGraph"
 
 [[lean_lib]]
 name = "ParityChoice"
@@ -87,10 +111,22 @@ name = "Research"
 name = "Scale"
 
 [[lean_lib]]
+name = "Scale37"
+
+[[lean_lib]]
+name = "Single"
+
+[[lean_lib]]
 name = "Synchronization"
 
 [[lean_lib]]
 name = "Theory"
+
+[[lean_lib]]
+name = "ThreeExact"
+
+[[lean_lib]]
+name = "ThreeGood"
 
 [[lean_lib]]
 name = "Triple"

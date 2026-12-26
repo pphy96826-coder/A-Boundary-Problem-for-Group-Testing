@@ -1,0 +1,540 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Clique compression and the boundary for individual testing with known positive pairs},
+ pdfauthor={pphy96826-coder},pdfsubject={Adaptive group testing, positive pairs and exact decision-tree heights},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Known positive pairs in adaptive group testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Exp}{\mathop{\rm Exp}\nolimits}
+\newcommand{\setm}{\mathbin{\setminus}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Clique compression and the boundary for\\[2pt]
+ individual testing with known positive pairs}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Suppose a graph records pairs of items known to contain a defective.
+With $g\ge2$ good items, the number $c$ of connected components
+determines whether one can save a test from the usual $n-1$.
+A saving is possible if $c\le g$. Otherwise it is possible exactly
+when the unconstrained problem with $c$ items and $g$ good items
+admits a saving. The upper bound uses a spanning forest. For the
+lower bound we complete each component to a clique and show that
+replacing a clique of size $m$ by one item saves exactly $m-1$ tests.
+We characterize the families for which this identity persists after
+outside tests leaving at least two candidates. We also obtain restrictions on how
+the first pools of a short decision tree can intersect.
+\end{abstract}
+
+\section{The component criterion}
+
+A defective set $D\subseteq[n]$ is unknown. A test of a nonempty $Q\subseteq[n]$
+returns one if $Q\cap D\ne\varnothing$ and zero otherwise. Tests are
+noiseless and adaptive, with no limit on pool size. For a family
+$\F$ of possible defective sets let $T(\F)$ be the minimum worst-case
+number of tests needed to recover $D$ exactly. Put $T(\varnothing)=0$
+and write $M(n,d)=T(\binom{[n]}d)$.
+
+Let $G$ be a simple graph on the $n$ items. Each edge is a known
+positive pair, so the good items form an independent set. The graph
+and the number $g$ of good items are given at no cost. Write
+\[
+  T(G,g)=T\bigl(\{D\subseteq[n]: |D|=n-g,\ D\cap e\ne\varnothing
+                                      \text{ for all } e\in E(G)\}\bigr).
+\]
+Individual tests on any $n-1$ items suffice. We ask when this full
+cost is necessary. Even a strategy using only singletons can sometimes
+do better by exploiting the prior information.
+
+\begin{theorem}\label{thm:main}
+Let $2\le g\le n$ and let $c$ count the connected components of $G$,
+including isolated vertices. Then
+\[
+ T(G,g)=n-1
+ \quad\Longleftrightarrow\quad
+ c>g\ \text{and}\ M(c,c-g)=c-1 .
+\]
+The unconstrained instance on the right is needed only when $c>g$.
+\end{theorem}
+
+The criterion reduces the graph problem to the ordinary boundary
+problem in~\cite{main}. For $c=27$, the case $g=18$ saves exactly one
+test by Proposition~\ref{prop:bounds}, whereas $g=17$ forces $n-1$ tests. These conclusions use
+$M(27,9)=25$ and $M(27,10)=26$ and hold for every choice of component
+sizes and internal edges.
+
+\section{Replacing a clique by one item}\label{sec:clique}
+
+Leu~\cite[Lemma 2.8]{leu} gives the isolated positive-pair identity.
+Yolanda101~\cite[Lemma 3]{yolanda} allows additional positive pools
+disjoint from the pair. To treat a whole clique, we first describe
+exactly which families allow replacement under every outside history.
+
+\subsection{Expansion and exchange}
+Let $U$ be finite, $x\in U$ and $\F\subseteq 2^U$. Let $C$ consist of $m\ge2$
+labels disjoint from $U\setm\{x\}$. Define the expansion
+$\Exp_C^x(\F)$ on $(U\setm\{x\})\cup C$ as follows. For each $X\in\F$
+keep its statuses outside $x$. If $x\in X$, make every member of $C$
+defective. If $x\notin X$, allow any one member of $C$ to be good
+and make all the others defective. Thus every pair in $C$ is positive.
+An \emph{outside history} is any sequence of tests on $U\setm\{x\}$
+with specified outcomes, including the empty sequence. It leaves a
+subfamily $\A\subseteq\F$ of inputs consistent with those outcomes.
+
+We say that $\F$ satisfies \emph{exchange at $x$} if for all distinct
+$X,Y\in\F$ with $x\in X\cap Y$ there exists $Z\in\F$ such that
+\begin{equation}\label{eq:ex}
+  x\notin Z,\qquad Z\subseteq X\cup Y,\qquad
+  \bigl(X\setm\{x\}\subseteq Z\ \ \text{or}\ \ Y\setm\{x\}\subseteq Z\bigr).
+\end{equation}
+For sets of equal size this replaces $x$ in one set by a member of
+the other set. The definition itself allows different sizes.
+
+\begin{theorem}\label{thm:exchange}
+For any fixed $m\ge2$ the following are equivalent.
+\begin{enumerate}
+\item The family $\F$ satisfies exchange at $x$.
+\item For every outside history leaving $|\A|\ge2$,
+\begin{equation}\label{eq:exact}
+             T(\Exp_C^x(\A))=m-1+T(\A).
+\end{equation}
+\item The same identity holds for all such histories using only
+singletons and pairs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The upper bound in~\eqref{eq:exact} always holds. Test $m-1$ clique
+members individually. If one is good, let it represent $x$. Otherwise
+let the untested member represent $x$. Every other member is known
+defective, so a tree for $\A$ now suffices.
+
+Suppose exchange holds. It persists under any outside history.
+Indeed, a negative test common to $X,Y$ misses $X\cup Y$, and every
+common positive test outside $x$ meets both sets with $x$ deleted.
+Thus $Z$ in~\eqref{eq:ex} survives. Consequently, whenever at least two
+inputs remain, one of them omits $x$.
+
+Given a tree of height $h$ for the expansion, simulate it on $\A$.
+Keep a set $K$ of possible representatives, initially $C$. Treat
+$C\setm K$ as fixed defectives. While $|K|\ge2$, answer any query
+touching a fixed defective positively for free. If it avoids them
+but touches $K$, declare one tested member of $K$ defective, remove
+it from $K$, and again take the positive branch for free. Perform
+all other queries as actual outside tests. Every surviving input
+retains all its realizations with representative in $K$. Stop when
+the input is determined. Once $|K|=1$, the last member represents
+$x$ and the original output determines the compressed input.
+
+We check the budget even on paths stopping with $k=|K|\ge2$.
+Whenever an outside query is about to be performed, some surviving
+input omits $x$. Its $k$ realizations give the same answer to that
+query. Distinguishing them then needs at least $k-1$ more tests,
+since each informative test can single out only one possible good
+member of $K$. At least $m-k$ earlier queries have already been
+skipped. Thus if $p$ tests have been paid for before this query,
+\[
+               h\ge p+(m-k)+1+(k-1)=p+m .
+\]
+This keeps the number paid at most $h-(m-1)$. The same bound holds
+after $k$ reaches one because $m-1$ queries have then been skipped.
+Initially $h\ge m-1$ by the same argument on all $m$ realizations of
+an input omitting $x$. This proves the second assertion.
+
+The second assertion implies the third. Conversely, fix distinct
+$X,Y$ containing $x$. Test each item outside $X\cup Y$ negatively
+and require a positive answer for every pool
+\[
+            \{i,j\},\qquad i\in X\setm\{x\},\quad j\in Y\setm\{x\}.
+\]
+A repeated label gives a singleton. Both $X,Y$ survive. A surviving
+$Z$ lies in $X\cup Y$ and contains all of $X\setm\{x\}$ or all of
+$Y\setm\{x\}$, since a missed item on each side would give a missed
+pool. If every survivor contained $x$, expansion would replace a
+known defective by $m$ known defectives and leave the cost unchanged.
+This contradicts~\eqref{eq:exact}. A survivor omitting $x$ supplies
+the required exchange.
+\end{proof}
+
+\paragraph{Why singletons alone do not suffice.}
+On $\{0,\ldots,6\}$ take $x=0$, $C=\{0,7\}$ and
+$\F=\{0123,0456,1245,1346\}$, writing strings for sets. Testing
+$2$ and $0$ distinguishes all four inputs. The six expanded inputs
+cost exactly three tests by counting and the general upper bound.
+Every outside singleton separates the first two sets, making exchange
+vacuous thereafter. Yet positive answers on $36$ and $25$ leave just
+those two sets. Both contain $0$, so expansion then costs nothing extra.
+
+\begin{corollary}\label{cor:clique}
+Let $V$ be disjoint from $C$ and let $\mathcal P\subseteq2^V$ be
+upward closed. Require $D\cap V\in\mathcal P$, at most one good item
+in $C$ and exactly $b+m-1$ defectives on $V\cup C$. If the problem
+is feasible and $0\le b\le |V|$, its exact cost is
+\[
+  m-1+T\bigl(\{X\subseteq V\cup\{x\}: |X|=b,\ X\cap V\in\mathcal P\}\bigr)
+\]
+for a representative $x\notin V$. This includes $m=1$.
+\end{corollary}
+\begin{proof}
+The original family is precisely the expansion of the one displayed.
+For distinct $X,Y$ containing $x$, replace $x$ in $X$ by any
+$y\in Y\setm X$. This preserves the outside condition. Thus
+Theorem~\ref{thm:exchange} applies if two inputs remain.
+A feasible compressed input omitting $x$ always exists, since there
+is room to move a defective at $x$ to an outside good item. If the
+input is unique, its $m$ realizations cost exactly $m-1$. For $m=1$
+the identity just renames one item.
+\end{proof}
+
+The all-defective case is excluded because replacement then saves
+no tests. Prior positive pools on $V$ give upward-closed conditions.
+
+\subsection{Uniform families and all labels}
+
+\begin{proposition}\label{prop:uniform}
+Let $d\ge1$ and $\F\subseteq\binom Ud$. Exchange holds at every
+label if and only if $\F$ is a union of complete $d$-uniform families
+$\binom{S_i}d$ on pairwise disjoint sets $S_i$.
+\end{proposition}
+\begin{proof}
+Join two members of $\F$ when they differ by replacing one item.
+If $X,Y$ are adjacent, every $d$-subset of $X\cup Y$ belongs to $\F$.
+Indeed the sets other than $X,Y$ omit a common item $x$ from the
+union, and each is the only possible exchange at that $x$.
+
+Each connected component contains all $d$-subsets of its support,
+the union of its members. To see this, start from one member and
+add members in connected order. Suppose we have all $d$-subsets of
+$S$ and add a set $A\cup\{z\}$ with $|A|=d-1$, $A\subseteq S$
+and $z\notin S$. If $A'$ is obtained by one replacement in $A$
+within $S$, apply the preceding observation to $A\cup\{z\}$ and
+$A\cup A'$. This gives $A'\cup\{z\}$ in the same component.
+Successive replacements reach every $(d-1)$-subset of $S$, proving
+the claim.
+
+If two components have intersecting supports, choose members
+$X,Y$, one from each, maximizing $|X\cap Y|>0$. Exchange at a shared
+label gives, after interchanging the components if necessary, a
+neighbor of $X$ containing some $y\in Y\setm X$. The first support
+therefore contains $y$. Replacing an item of $X\setm Y$ by $y$ now
+gives a member of the first component meeting $Y$ in one more item,
+a contradiction. Conversely, any two distinct members sharing a
+label in the displayed type of union lie in the same complete family,
+where the required exchange is available.
+\end{proof}
+
+\clearpage
+\section{From cliques to arbitrary graphs}\label{sec:graphs}
+
+\begin{proposition}\label{prop:bounds}
+For $1\le g\le c$ we have
+\begin{equation}\label{eq:floor}
+             T(G,g)\ \ge\ n-c+M(c,c-g).
+\end{equation}
+Equality holds if every component is complete. For $2\le g\le n$,
+if $G$ has an edge and the family is nonempty, put $d=n-g$. Then
+\begin{equation}\label{eq:upper}
+ T(G,g)\ \le\
+ \begin{cases}
+  \max\{n-c+M(c,c-g),\ 1+M(n-2,d-1)\}, & c\ge g,\\
+  1+M(n-2,d-1),& c<g .
+ \end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Complete each component to a clique by adding all missing edges.
+This restricts the inputs to those with at most one good item per
+component. It is feasible for $g\le c$. Apply
+Corollary~\ref{cor:clique} to each component, since the remaining
+constraints are positive pairs outside it. These replacements
+preserve $g$ and cost $\sum_i(|C_i|-1)=n-c$ for the components $C_i$.
+The $c$ representatives carry no constraints. This gives the exact
+cost on the restricted family and proves~\eqref{eq:floor}.
+
+For the upper bound choose a spanning tree in each component and
+root it. Test the nonroots individually, with children before parents.
+If all $n-c$ tests are positive, then $c\ge g$ and the remaining
+problem on the roots costs $M(c,c-g)$. Otherwise let the first
+good item occur at test $r$. Its untested parent is defective.
+There remain $n-r-1$ unknown items with $d-r$ defectives and
+$g-1\ge1$ good items. Ignoring further constraints gives total cost
+at most
+\[
+                  r+M(n-r-1,d-r).
+\]
+This expression is nonincreasing for $1\le r\le d$. Indeed, for
+$1\le b<a$ restricting to a specified positive pair gives
+\begin{equation}\label{eq:pair}
+                  M(a,b)\ge1+M(a-1,b-1)
+\end{equation}
+by Corollary~\ref{cor:clique}. Apply this with $a=n-r-1$, $b=d-r$
+whenever $r<d$. The value at $r=1$ gives~\eqref{eq:upper}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The empty family and the graph with no edges satisfy the criterion
+directly. In the former case $c<g$, since otherwise one could choose
+$g$ good items in different components. In the latter case $c=n$
+and there are no prior constraints.
+
+For the remaining graphs $d\ge1$. Since $g\ge2$, we have
+$1+M(n-2,d-1)\le n-2$. If $c\le g$, the all-positive nonroot branch
+is either impossible or ends after $n-c\le n-2$ tests. If $c>g$,
+the first term of the maximum in~\eqref{eq:upper} is the lower bound
+in~\eqref{eq:floor}. The cost is $n-1$ exactly when that term is
+$n-1$, as claimed.
+\end{proof}
+
+\paragraph{Two good items.}
+For $g=2$ the criterion reduces to $c\ge3$.
+Indeed $M(3,1)=2$, and~\eqref{eq:pair} gives $M(c,c-2)=c-1$
+inductively for $c\ge3$. In the description by a graph of
+\emph{permitted} good pairs, $G$ is its complement. See
+\cite[Section 2]{layers} for a direct proof in that notation.
+When $g=1$ every pair is automatically positive, so $n-1$ tests
+are necessary regardless of $G$.
+
+\paragraph{The exact cost can depend on the edges.}
+Take $n=6$, $g=3$ and two isolated vertices. On the other four
+vertices put either $K_4$ or $K_{1,3}$. Both graphs have $c=3$.
+The first costs exactly three tests by~\eqref{eq:floor}.
+For the star there are $\binom53=10$ good triples avoiding the
+center and one containing it. Eleven inputs require at least four
+tests, and Theorem~\ref{thm:main} gives the matching upper bound.
+
+\newpage
+\begin{corollary}\label{cor:hyper}
+Suppose further positive pools of size at least three are given,
+in addition to the positive pairs of $G$. The criterion of
+Theorem~\ref{thm:main} remains valid if $c\le g$, or if every
+additional pool has more than $g$ items or contains two items in
+the same component of $G$.
+\end{corollary}
+\begin{proof}
+A saving using just the pairs persists under any additional promises.
+For $c>g$ the completed-component restriction still satisfies every
+additional promise, so its lower bound also persists. Indeed for
+$c\ge g$ the condition on a pool is exact for automatic positivity
+on this restriction. A pool of at most $g$ items in distinct
+components can be extended to a set of $g$ good items by using fresh
+components. This makes the entire pool negative.
+\end{proof}
+
+\section{Restrictions on decision-tree paths}\label{sec:paths}
+
+We return to an unconstrained instance with $n=g+d$, $1\le d<n$,
+and a correct tree of height at most $h$. The following application
+uses the lower bound for completed components. The pools along
+a path may be arbitrarily large. In an incidence graph each test
+occurrence has its own vertex, joined to every item it tests.
+
+\begin{lemma}\label{lem:rank}
+Fix a path prefix of length $p$. Delete the union of the negative
+pools, of size $u$, and designate $z$ of the remaining items as
+defective. Discard the positive pools hit by those items. From each
+remaining positive pool choose two distinct surviving items, assuming
+this is possible. On the $n-u-z$ remaining vertices form the graph
+of these pairs, keeping isolated vertices and allowing repeated
+edges. Write $a$ for its rank,
+the number of vertices minus the number of components.
+If $u<g$ and $z+a\le d$, then
+\begin{equation}\label{eq:rank}
+            p+a+M(n-u-z-a,d-z-a)\ \le\ h .
+\end{equation}
+The same conditions ensure that the prescribed answers are feasible.
+\end{lemma}
+\begin{proof}
+The graph has $c=n-u-z-a\ge g-u\ge1$ components.
+Restrict the remaining $g-u$ good items to different components.
+Such inputs exist and meet every prescribed positive pool. The
+negative pools and the designated defectives have fixed statuses,
+so tests involving them reduce to tests on the remaining items or
+to constant answers. By~\eqref{eq:floor} the restricted family costs
+$a+M(c,c-(g-u))$ further tests.
+\end{proof}
+
+For instance, the parity bound of~\cite[Section 1]{layers} gives
+a numerical consequence valid for every choice in the lemma,
+\[
+  2^{h-p-a}\ \ge\
+  \sum_{j=0}^{\lfloor(d-z-a)/2\rfloor}
+      \binom{n-u-z-a}{d-z-a-2j}.
+\]
+The condition $u<g$ ensures that at least one good item remains,
+as required by that bound.
+
+\begin{theorem}\label{thm:forest}
+Assume $g\ge3$, $h\le n-3$ and that some integer $0\le R<d$
+satisfies
+\begin{equation}\label{eq:plateau}
+                 M(n-2-R,d-R)\ge h-2R .
+\end{equation}
+For every choice in Lemma~\ref{lem:rank} with $u\le2$ and $z+a\le R$,
+\begin{equation}\label{eq:weight}
+                       p\le 2z+a .
+\end{equation}
+Moreover, the path following positive answers has at least $R+1$
+tests. Among its first $R+1$ pools every size lies between $3$ and
+$g$, no item occurs more than twice, and the bipartite incidence
+graph of pools and items is a forest.
+\end{theorem}
+
+\begin{proof}
+We use the unconstrained recurrence from~\cite[Section 3]{main},
+\begin{equation}\label{eq:rec}
+ M(s,b)\ge\min\{s-1,\ 2+M(s-1,b-1)\}\qquad(1\le b<s).
+\end{equation}
+To see this, if the first pool has at least two items, restrict
+its positive branch to a fixed positive pair and use
+Corollary~\ref{cor:clique}. For a singleton take the negative branch
+and use induction on $s$, starting with the one-good-item case.
+The induction gives
+$1+M(s-1,b)\ge\min\{s-1,3+M(s-2,b-1)\}$.
+Here $M(s-1,b-1)\le1+M(s-2,b-1)$ by the ordinary one-item upper
+bound~\cite[Section 3]{main}. This proves~\eqref{eq:rec}.
+
+Starting at $i=R$ in~\eqref{eq:plateau} and working backwards with
+\eqref{eq:rec} gives
+\begin{equation}\label{eq:mono}
+ M(n-v-i,d-i)\ge h-2i\qquad(0\le i\le R,\quad 0\le v\le2).
+\end{equation}
+Indeed for $v=2$ the first term of the minimum is
+$n-3-i\ge h-2i$, and reducing $v$ only increases the population.
+Apply~\eqref{eq:mono} with $i=z+a$, $v=u$ in~\eqref{eq:rank}
+to obtain~\eqref{eq:weight}.
+
+Induct on the position $j=1,\ldots,R+1$ along the positive path.
+The first $j-1<d$ pools can be hit by choosing one defective per
+pool, using at most $j-1$ distinct items. At least two completions
+exist, since at least one defective and one good item remain to be
+placed. Thus a next test exists, and its positive answer is feasible
+by choosing one more representative if needed.
+
+\begin{enumerate}
+\item If an item has now appeared three times, designate it defective.
+This removes at least three pools including the new one. Each remaining
+pool has size at least three by induction. Choosing pairs gives
+$a\le j-3$, so~\eqref{eq:weight} yields $j\le2+a\le j-1$.
+\item If the incidence graph contains a cycle, choose in each pool
+on the cycle its two incident cycle items. The new pool belongs to the
+cycle by induction. Choose arbitrary pairs in the other pools. The
+resulting $j$ edges have rank at most $j-1$, since even two parallel
+edges give a dependence. Now $z=0$ contradicts~\eqref{eq:weight}.
+\item If the new pool has at most two items, consider its negative
+answer. It meets each earlier pool at most once, since otherwise
+there would be a cycle. Each earlier pool therefore retains two
+items. Lemma~\ref{lem:rank} guarantees feasibility, and with
+$u\le2$, $z=0$, $a\le j-1$, equation~\eqref{eq:weight} again fails.
+\end{enumerate}
+
+Finally, if the new pool had more than $g$ items, its answer would
+be forced positive. Delete that test and use its positive subtree
+after the preceding $j-1$ pools. Choosing one pair in each of those
+pools gives rank $a\le j-1$. The subtree needs at least
+$a+M(n-a,d-a)\ge h-a$ tests by~\eqref{eq:floor} and~\eqref{eq:mono},
+but has height at most $h-j$. This proves the upper limit on pool
+size and completes the induction.
+\end{proof}
+
+In particular, for $0\le i\le R$ the first $i$ positive pools give
+rank $i$ for \emph{every} choice of one pair per pool, by acyclicity.
+Applying Lemma~\ref{lem:rank} and then~\eqref{eq:mono} shows that
+\[
+       M(n-i,d-i)=M(n-1-i,d-i)=M(n-2-i,d-i)=h-2i.
+\]
+Thus a single lower bound at the end of the range forces all three
+costs at each preceding step.
+
+\paragraph{Application to an optimal tree on 26 items.}
+Take $d=8$, $g=18$, $h=23$ and $R=1$. The hypotheses hold by
+$M(26,8)=23$ and $M(23,7)=21$ from~\cite[Section 5]{main}.
+Thus every optimal tree starts with a pool of size at least three
+and, on a positive answer, uses a second pool of size at least three
+meeting the first in at most one item. The two disjoint opening
+triples in~\cite[Section 2]{main} are one instance.
+
+\clearpage
+\section{Verification}\label{sec:verified}
+
+The \repo{} contains Lean proofs of the component criterion and the
+clique identities. From \code{lean/} use Lean 4.33.1 and run
+\begin{verbatim}
+lake build +Clique.Classification +Clique.Singleton
+lake build +PairGraph +GraphExact +Hypergraph
+\end{verbatim}
+The declarations below are in the namespace \code{HHW}.
+
+\begin{description}
+\item[\normalfont\ttfamily Clique.] The statements
+\code{universal\_iff} and \code{universal\_pairs\_iff} give
+Theorem~\ref{thm:exchange}. The simulation is proved in
+\code{compress\_exchange}. The statements \code{exact\_height}
+and \code{pools\_exact} give Corollary~\ref{cor:clique} and its
+specialization to outside positive pools. The statements
+\code{all\_exchange\_iff} and \code{all\_labels\_iff} give
+Proposition~\ref{prop:uniform} in terms of exchange and of exact
+replacement after outside histories. For the seven-item example,
+\code{Singleton.all\_singletons} and \code{Singleton.pair\_failure}
+certify the success of all singleton histories and the failure
+after the two positive pairs.
+\item[\normalfont\ttfamily PairGraph.] The statements \code{cliques}
+and \code{lower} give~\eqref{eq:floor}. The lemma
+\code{upper\_from\_roots} lifts a saving from a set of roots
+to the full graph. The statements \code{boundary\_iff},
+\code{individual\_iff} and \code{pools\_boundary} give the
+$n-2$ budget equivalence, Theorem~\ref{thm:main} and the corresponding
+form for lists of known positive pairs. The separate declaration
+\code{TwoGood.individual\_iff} uses the graph of permitted good pairs.
+\item[\normalfont\ttfamily Hypergraph.] The declarations
+\code{covered\_iff} and \code{individual\_iff} give the automatic
+positivity test and the boundary in Corollary~\ref{cor:hyper}.
+\end{description}
+
+The refined bound~\eqref{eq:upper}, the six-item example and
+the path arguments in Section~\ref{sec:paths} are proved here on paper.
+
+\paragraph{Scope and preparation.}
+The graph criterion reduces the constrained problem at cost $n-1$
+to the corresponding unconstrained question. AI assistants contributed to the proofs, code and writing.
+This is a research draft. No priority claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper, Sections 1--3 and 5.
+\bibitem{layers}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{\emph{One adaptive group-testing tree for several
+defective counts}}. Companion paper, Sections 1 and 2.
+\bibitem{yolanda}
+Yolanda101.
+\href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md}{\emph{A weighted Kraft inequality for adaptive group testing}}.
+Working paper, revision \code{0529b29}, 10 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,6 +1,6 @@
 # A boundary problem for group testing
 
-**pphy96826-coder** · [Research paper](paper/main.pdf) · [中文论文](paper/zh.pdf) · [中文说明](README.zh-CN.md) · [Lean proofs](lean) · [Certificates](certificates)
+**pphy96826-coder** · [Research paper](paper/main.pdf) · [All papers](paper/README.md) · [中文论文](paper/zh.pdf) · [中文说明](README.zh-CN.md) · [Lean proofs](lean) · [Certificates](certificates)
 
 **Exactly 9 defectives among 27 items require 25 tests in the worst case.** Individual testing can require 26. This is the smallest failure of the Hu–Hwang–Wang conjecture. On the entire line of density one third, the exact classification for positive integers $d$ is
 
@@ -19,25 +19,35 @@ The total number $d$ of defectives among $n$ items is known, with $1\le d<n$. Ea
 | First failure at $(27,9)$ and the full diagonal classification | [Classification](lean/Complete.lean) |
 | Concrete counterexamples to Leu’s three equivalent formulations | [Split and shifted cases](lean/Complete.lean) · [Triple families](lean/Triple.lean) |
 | Exact recurrence for the last optimal population $B(d)$ | [Arithmetic](lean/Arithmetic.lean) · [Optimal affine bounds](lean/Profile.lean) |
-| Individual-testing threshold for every $2\le n\le37$ | [Extended table](lean/Further.lean) |
+| Individual-testing threshold for every $2\le n\le40$ | [Extended table](lean/Beyond/Thirteen.lean) |
 
-Let $d_\ast(n)$ be the smallest positive number of defectives for which individual testing is optimal. The Lean proof gives $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le37$. In particular $d_\ast(27)=10$. The latest Lean certificate proves $M(34,11)=32$ and gives $B(12)=35$.
+Let $d_\ast(n)$ be the smallest positive number of defectives for which individual testing is optimal. The Lean proof gives $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le40$. In particular $d_\ast(27)=10$. The [37-item Lean certificate](lean/Scale37.lean) proves $M(37,12)=35$ and gives $B(13)=38$.
 
-For every $n\ge27$ the latter expression is a **lower bound**. Whether equality holds throughout this range is a separate question. The theorem `HHW.strict_classification_iff` reduces it to proving $M(3t-2,t-1)>3t-5$ for infinitely many integers $t$. A saving of one test at the boundary also leaves the asymptotic threshold ratio undecided.
+A separate [two-stage computation](supplements/finite) proves $M(40,13)=38$ and $M(43,14)=41$, hence $B(14)=41$ and $B(15)=44$. It extends the exact criterion to **all $n\le46$ or $d\le15$**. Within that range, for $1\le d<n$,
+
+$$
+M(n,d)=n-1\quad\Longleftrightarrow\quad
+\begin{cases}
+n\le3d & n\le26,\\
+n<3d & n\ge27.
+\end{cases}
+$$
+
+For every $n\ge27$ the latter expression is a **lower bound**. Whether equality holds throughout this range is a separate question. The theorem `HHW.strict_classification_iff` reduces it to proving $M(3t-2,t-1)>3t-5$ for infinitely many integers $t$. The [one-pool paper](supplements/single) gives equivalent conditions involving three families of positive pools. A saving of one test at the boundary also leaves the asymptotic threshold ratio undecided.
 
 The [shifted-diagonal theorem](lean/Leu.lean) further gives $M(3d+2,d)=3d$ exactly for $1\le d\le7$. It characterizes a two-item increase in $B(d)$ by the costs of two families with information on a specified triple.
 
+## How many large tests are necessary?
+
+Call a test large if the pool has at least three items. For every $d\ge9$ the **least** allowance of large tests per path that permits a saving at $n=3d$ is **nine**. This remains true if only positive large tests count. For the optimal height of 25 at $(27,9)$ the least allowance is ten if every pool is capped at four items. See [the theorem and proof](supplements/budget/budget.pdf), [Lean upper bounds](lean/Budget/CapGrowth.lean) and [independently replayable finite lower checks](supplements/budget/nine).
+
+The [general formula](lean/Budget/Formula.lean) determines the exact height at all $n>d>b$ from one boundary at $d=b+1$, when at most $b$ large tests are allowed. A separate [critical-budget formula](supplements/critical) applies for $b=d$. For the unrestricted problem, any saving with $n<3d$ would force at least $2d$ positives, $d$ positive nonsingletons and thirteen positive large tests [on a single input](lean/Beyond/Thirteen.lean).
+
 ## Further results
 
-A separate [C++ and Python certificate](supplements/finite) gives $M(37,12)=35$, hence $B(13)=38$ and the threshold formula through **40 items**. This computation is separate from the Lean proof through 37 items. The guide documents a correction to an earlier, unpublished checker and regression tests for the corrected rule.
+The [paper index](paper/README.md) links the proofs and source files. Topics include a [common decision tree for multiple counts](supplements/layers), [positive-pair graphs](supplements/pairgraph), [three good items](supplements/threegood), [clique expansion](supplements/blocks), [disjoint groups](supplements/terminal) and [the smallest usable pool-size cap](supplements/width).
 
-[One adaptive group-testing tree for several defective counts](supplements/layers/layers.pdf) proves that at $d<n$ the exact-count height also suffices when the count is in $\{d,d-2,d-4,\dots\}$. It permits arbitrary upward-closed prior information. The [sources](supplements/layers) include a graph example, a two-good-item criterion and links to the Lean theorems.
-
-## Minimum pool size
-
-This supplement uses separate C++ checkers. The Lean results above stand on their own.
-
-[Pool size and optimality](supplements/width/width.pdf) · [Programs and tree](supplements/width). For both (26,8) and (27,9), a cap of three items per test costs one additional test. An optimal strategy can have just one four-item node in the entire tree and no larger tests.
+A different model requires every test to contain exactly two distinct original items. The [fixed-pair paper](supplements/exactpairs) determines the answer on the entire domain of [Conjecture 4.4 of Cariolaro, Shen and Zhang](https://arxiv.org/pdf/1407.3631#page=6). Its smallest counterexample is $(11,4)$, where the optimum is ten and the proposed value is eleven.
 
 ## Reproduce the result
 
@@ -59,7 +69,19 @@ lake build +Research +Audit
 
 This checks the table above from Lean source. All numerical proof steps use kernel reduction. The reported dependencies of the main theorems are just `propext`, `Classical.choice` and `Quot.sound`. The [Lean guide](lean/README.md) gives shorter entry points, the model equivalence, and instructions for replaying the compiled proof terms.
 
-From the root, `bash verify.sh check` adds a second lower-bound audit and regenerates 16 of the proof files in a temporary directory. Run `bash verify.sh finite` for the separate 37-item lower bound. Use `bash verify.sh trees` for all ten raw trees with Python and C++17. Run `bash verify.sh replay` for a Lean build followed by fresh kernel replay.
+### Additional checks from the repository root
+
+| Command | What is checked |
+|---|---|
+| `bash verify.sh check` | Python audits, regeneration of 16 proof files and the small checks in the supplements |
+| `bash verify.sh finite` | The C++17 and Python lower certificates for 37, 40 and 43 items |
+| `bash verify.sh budget` | The two upper trees and finite lower checks for the large-test allowance |
+| `bash verify.sh independent` | The independent budget replay and the single-path extension |
+| `bash verify.sh trees` | Ten raw trees, with Python and C++17 |
+| `bash verify.sh replay` | The full Lean build and fresh replay of the compiled research proofs |
+| `bash verify.sh papers` | Rebuild all PDFs with TeX Live and compare the pages if Poppler is available |
+
+See the [finite proof guide](supplements/finite#correction-to-an-earlier-draft) for the correction of an earlier, unpublished checker. The Lean source build uses neither that checker nor the corrected C++ and Python computations.
 
 ## Earlier work and scope
 

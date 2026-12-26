@@ -1,0 +1,726 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Adaptive group testing with a budget of large pools},
+ pdfauthor={pphy96826-coder},pdfsubject={A finite boundary determines an infinite family of minimax costs},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Adaptive group testing with a budget of large pools}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\dist}{\mathop{\rm dist}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\D}{\Delta}
+\newcommand{\calP}{\mathcal P}
+\title{\Large\bfseries Adaptive group testing with a budget of large pools}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+Consider identifying exactly $d$ defectives in a population of $n$
+by adaptive OR tests. Allow at most $b$ tests of size three or more
+on each feasible path. We prove that one finite boundary at $b+1$
+defectives determines the exact worst-case cost for every $n>d>b$.
+A deficit from the individual-testing boundary $3d$ becomes constant
+as soon as $d>b$. Each extra unit of allowance can change the
+boundary at any fixed count by at most one item. The result gives restrictions on every possible
+counterexample to the strict version of the Hu--Hwang--Wang problem.
+For example, if $n<3d$ and a tree saves even one test, then some input
+causes at least thirteen positive tests of size three or more.
+For every $d\ge9$, a saving at $n=3d$ needs nine large tests on
+some path, even counting positive answers alone. Nine large tests
+also suffice. At $(27,9)$ the least allowance increases to ten
+when pools have size at most four. The structural results
+are formalized in Lean. The finite allowance calculation has separate
+executable checks.
+\end{abstract}
+
+\section{One finite boundary}
+
+There are $n$ items and a known number $d$ of defectives. Testing a
+nonempty subset returns a positive answer exactly when it meets the
+defective set. A strategy may choose its next test from previous
+answers and must recover the defective set without error.
+
+Call a test \emph{large} if it contains at least three items. We allow at
+most $b$ large tests on every feasible root-to-leaf path. A large test
+may involve any number of items up to $n$ and consumes one unit of
+the allowance for either answer. Every test counts towards the total
+height. Write $M_b(n,d)$ for the least worst-case height and $M(n,d)$
+for the unrestricted value. In particular $M_b(n,0)=M_b(n,n)=0$.
+Except in such base cases assume $1\le d<n$.
+
+Testing individuals costs at most $n-1$. For each integer $j\ge1$ set
+\[
+  B_b(j)=\max\{n>j:M_b(n,j)=n-1\},\qquad
+  \delta_b(j)=3j-B_b(j),\qquad \D_b=\delta_b(b+1).
+\]
+The existence of this boundary and the inequalities
+$2j+1\le B_b(j)\le3j$ are proved below.
+
+\begin{theorem}\label{thm:exact}
+For every nonnegative integer $b$ and every $n>d>b$,
+\begin{equation}\label{eq:exact}
+ \boxed{M_b(n,d)=
+  \min\left\{n-1,\left\lfloor\frac{n+3d-\D_b}{2}\right\rfloor-1\right\}.}
+\end{equation}
+In particular, $B_b(d)=3d-\D_b$ for all $d\ge b+1$.
+\end{theorem}
+
+Only populations up to $3(b+1)$ at the single count $b+1$ are
+needed to determine the integer in \eqref{eq:exact}. When $b=0$
+the value is $\D_0=0$. Thus the familiar upper bound obtained using
+singletons and pairs is exact under that restriction. In Section~\ref{sec:con}
+we give further budgets for which it remains exact. Section~\ref{sec:nine} locates the first change.
+
+\paragraph{Related problems.}
+Hu, Hwang and Wang~\cite{hhw} asked about the boundary in the
+unrestricted model. Their proposed equality $B(d)=3d$ fails for
+$d\ge9$~\cite{nick,spergel,main}, where $B$ denotes the unrestricted
+boundary. Leu~\cite[Lemma 2.8 and Proposition 3.8]{leu} gives the
+positive-pair reduction and the affine upper bound underlying our
+argument. We check that the budget is preserved by the reductions
+we need. A uniform limit on the size of every pool is treated, for
+example, by Gebhard et al.~\cite{gebhard}. Damaschke~\cite{dam}
+limits the number of positive answers. Requiring every pool to have
+exactly two members~\cite{csz} also prevents the use of a singleton
+until there is a good item available for padding.
+
+\section{Three operations on decision trees}
+
+A restriction of the possible inputs can only reduce the required
+height. On a restricted family, discard queries whose answer is
+known. Relabeling items and deleting known good members of a pool
+cannot increase its size. All the arguments below apply to a
+worst-case height bound. They never increase the number of large
+tests on a simulated path.
+
+\begin{lemma}[Positive-pair compression]\label{lem:positive}
+If a specified pair $\{x,y\}$ is known to be positive, the remaining
+cost on $n$ items with $d$ defectives and allowance $b$ is
+\[
+                       1+M_b(n-1,d-1).
+\]
+\end{lemma}
+\begin{proof}
+Test $x$. A positive answer permits deletion of the defective $x$.
+On a negative answer delete the defective $y$ and retain $x$ as a
+known good item. The remaining tree can be used in either case.
+
+For the converse replace the pair by a single label $v$. In the
+original population expand $v$ into two defectives when $v$ is
+defective and into one defective and one good item otherwise. Both
+orientations are possible in the latter case. Given an original tree
+of height $h$, simulate it on the compressed input. Until a query
+touches the pair, test the same outside items. At the first query
+touching the pair, fix one tested endpoint defective and assign the
+other endpoint the status of $v$. Follow the positive answer without
+a test. All later queries can be simulated using this assignment.
+
+It remains to justify stopping after $h-1$ outside tests if the pair
+has still not been touched. The original problem has at least two
+inputs, so $h\ge1$. With at most one test left, the current original
+family has at most two inputs. If two different compressed candidates
+remain and one omits $v$, its two expansions and an expansion of the
+other give three inputs. If both contain $v$, choose an outside item
+defective in the second and good in the first. Exchange it with $v$
+in the first candidate. This preserves all outside answers, since
+positive pools only gain a defective and the second candidate avoids
+all negative pools. We have obtained a candidate omitting $v$, again
+a contradiction. An earlier original leaf also determines the
+compressed input. This proves the saving of one test. All simulated
+queries have size at most their original size.
+\end{proof}
+
+\begin{lemma}\label{lem:steps}
+For $1\le d<n$,
+\begin{align}
+ M_b(n,d-1)&\le M_b(n,d),\label{eq:monod}\\
+ M_b(n,d)&\le M_b(n+1,d)\le1+M_b(n,d),\label{eq:monon}\\
+ M_b(n,d)&\ge\min\{n-1,\,2+M_b(n-1,d-1)\}.\label{eq:lowerstep}
+\end{align}
+If $n\ge d+2$ then
+\begin{equation}\label{eq:upperstep}
+ M_b(n,d)\le
+ \max\{1+M_b(n-2,d),\,2+M_b(n-1,d-1)\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Restricting to a positive pair in Lemma~\ref{lem:positive} gives
+$M_b(n,d)\ge1+M_b(n-1,d-1)$. To prove \eqref{eq:monod}, induct on
+$n$. For $d=1$ it is immediate. Otherwise start the problem at
+$d-1$ defectives by testing one item. Induction bounds both remaining
+costs by $M_b(n-1,d-1)$, which gives the claim.
+Padding with a known good item proves the left side of
+\eqref{eq:monon}. Testing the additional item and applying
+\eqref{eq:monod} proves the right side. The same two inequalities
+in \eqref{eq:monon} are immediate at $d=0$.
+
+For \eqref{eq:lowerstep}, induct on $n$ at fixed $d$. With one good
+item only singleton tests can help, and $n-1$ are necessary in the
+worst case. Otherwise, if the first query has at least two members,
+restrict the positive child to inputs hitting a specified pair in
+the query and use Lemma~\ref{lem:positive}. The remaining large-test
+allowance is at most $b$. For a singleton, the negative branch and
+induction give the lower bound
+\[
+  1+\min\{n-2,\,2+M_b(n-2,d-1)\},
+\]
+which suffices by \eqref{eq:monon}. Finally, starting with a pair
+and using Lemma~\ref{lem:positive} on a positive answer gives
+\eqref{eq:upperstep}.
+\end{proof}
+
+\section{Propagation and the matching lower bound}
+
+\begin{lemma}\label{lem:lift}
+If $M_b(n,d)\le h\le n-2$, $0\le d<n$, then
+\[
+                     M_b(n+2,d)\le h+1.
+\]
+A saving of one test at $(n,d)$ therefore implies a saving of one
+test at $(n+3,d+1)$.
+\end{lemma}
+\begin{proof}
+Induct on $d$, with the claim immediate at zero.
+Inequality~\eqref{eq:lowerstep} gives $M_b(n-1,d-1)\le h-2$.
+Induction yields $M_b(n+1,d-1)\le h-1$. Apply
+\eqref{eq:upperstep} at $(n+2,d)$. For the second conclusion apply
+\eqref{eq:upperstep} at $(n+3,d+1)$ and use
+$M_b(n+1,d+1)\le n$ together with $M_b(n+2,d)\le n-1$.
+\end{proof}
+
+\begin{proposition}\label{prop:growth}
+For every fixed budget $b$, the individual-testing region at count
+$d\ge1$ is exactly $d<n\le B_b(d)$. We have $B_b(1)=3$ and
+\[
+              2\le B_b(d+1)-B_b(d)\le3.
+\]
+For $1\le j\le d<n$ the following upper bound holds.
+\begin{equation}\label{eq:upper}
+ M_b(n,d)\le\min\left\{n-1,
+    \left\lfloor\frac{n+3d-\delta_b(j)}{2}\right\rfloor-1\right\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The first count has boundary three. Three possible defectives need
+two tests and four can be handled by testing a pair followed by a
+singleton. A one-test saving persists as the population grows by
+\eqref{eq:monon}. Lemma~\ref{lem:lift} propagates the saving at
+$(4,1)$ to $(3d+1,d)$. The region is nonempty since one good item
+requires $n-1$ tests. This proves existence and the initial interval
+assertion.
+
+Write $k=B_b(d)$. A saving at $(k+1,d)$ propagates to $(k+4,d+1)$.
+For the other direction, \eqref{eq:lowerstep} gives
+\[
+ M_b(k+2,d+1)\ \ge\
+ \min\{k+1,\,2+M_b(k+1,d)\}=k+1,
+\]
+using $M_b(k+1,d)\ge M_b(k,d)=k-1$. This proves both growth
+bounds and hence $2d+1\le B_b(d)\le3d$. In particular
+$\delta_b(d)$ is nondecreasing in $d$.
+
+For \eqref{eq:upper} set $N=3d-\delta_b(j)+1$. Propagating the
+first saving at $(B_b(j)+1,j)$ gives $M_b(N,d)\le N-2$.
+At $N+2u$ items Lemma~\ref{lem:lift} gives $N-2+u$ tests for every
+integer $u\ge0$. The next item costs at most one extra test by
+\eqref{eq:monon}. These are the values of the affine term in
+\eqref{eq:upper}. For $n<N$ the minimum is $n-1$.
+\end{proof}
+
+The next lemma converts a finite set of individual-testing lower
+bounds into a result valid at arbitrarily large populations.
+
+\begin{lemma}\label{lem:zone}
+Suppose $r\ge1$, $c\ge0$ and $\delta_b(r)\le c$. If
+$0\le a\le b$, $a<r$, and $a<d<n$, then
+\begin{equation}\label{eq:lower}
+       M_a(n,d)\ \ge\
+       \min\left\{n-1,\left\lfloor\frac{n+3d-c}{2}\right\rfloor-1\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a counterexample of least height $h$, allowing $a,n,d$ to
+vary with $b,r,c$ fixed. Put
+\[
+          s=n-h,\qquad J=n+3d-2h.
+\]
+By integrality, $s\ge2$ and $J\ge c+4$. Repeated use of
+\eqref{eq:lowerstep} gives $h\ge2d$, since a saving persists on
+descent until reaching zero defectives. Thus $n-d\ge3$. Moreover
+\begin{equation}\label{eq:edge}
+                        s=2\quad\Longrightarrow\quad d>r .
+\end{equation}
+Indeed $s=2$ implies $n\le3d-c$. If $d\le r$, monotonicity of
+$\delta_b$ forces $n\le B_b(d)$. This precludes a saving even with
+allowance $b$.
+
+Consider the first query. With a singleton, take the negative child.
+Its parameters $(n-1,d,h-1)$ preserve $s$ and increase $J$ by one.
+With a pair and $s\ge3$, take the negative child at $(n-2,d,h-1)$.
+It reduces $s$ by one and preserves $J$. Both cases contradict
+minimality.
+
+For every remaining query, restrict its positive branch to inputs
+hitting a fixed pair in the query and compress that pair. The new
+parameters $(n-1,d-1,h-2)$ increase $s$ by one and preserve $J$.
+For a pair we have $s=2$, so \eqref{eq:edge} gives $d-1\ge r>a$.
+For a large query the remaining allowance is $a-1<d-1$ and is
+nonnegative since a large query was possible. In either case the new
+parameters give a smaller counterexample. This completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Take $j=b+1$ in Proposition~\ref{prop:growth} and take $r=b+1$,
+$c=\D_b$ and $a=b$ in Lemma~\ref{lem:zone}. The affine expression in
+the resulting equality is at least $n-1$ precisely for
+$n\le3d-\D_b$.
+\end{proof}
+
+\section{Consequences for the unrestricted problem}\label{sec:con}
+
+Increasing $b$ cannot increase $B_b(d)$. Consequently $\D_b$ is
+nondecreasing in $b$, by comparing any two budgets at a common
+defective count larger than both. Also $B_b(d)\ge B(d)$, where
+$B(d)$ is the unrestricted boundary. For any $r>b$,
+\begin{equation}\label{eq:compare}
+      0\le \D_b=\delta_b(r)\le 3r-B(r).
+\end{equation}
+
+\begin{proposition}\label{prop:unit}
+For all $b\ge0$ and $d\ge1$,
+\[
+  0\le B_b(d)-B_{b+1}(d)\le1,\qquad
+  0\le\D_{b+1}-\D_b\le1.
+\]
+\end{proposition}
+\begin{proof}
+Let $c=\delta_b(r)$ for a fixed $r\ge1$. With allowance $b$ there is
+no saving for $1\le d\le r$ and $d<n\le3d-c$. We prove that with
+allowance $b+1$ there is no saving for $d<n\le3d-c-1$ at these
+counts. Otherwise a tree exists with allowance $b+1$ and height
+at most $h$ such that
+\[
+ h+2\le n,\qquad h+2+c\le3d,\qquad
+ h+2=n\ \Longrightarrow\ h+3+c\le3d .
+\]
+Take such a tree minimizing $h$ over $1\le d\le r$ and $n>d$.
+As above $h\ge2d$. Ignore constant queries. Follow the negative
+child of a singleton, and also of a pair when $h+3\le n$.
+These preserve the three inequalities and contradict minimality.
+For a pair in the remaining case $h+2=n$, compression of the
+positive child gives $(n-1,d-1,h-2)$. Here $d\ge2$ by the last
+inequality and $h\ge2d$. The new population exceeds the new height
+by three, and $h+c\le3(d-1)$, again contradicting minimality.
+
+The first query must therefore be large. Restrict its positive
+answer to a positive pair and compress. The resulting problem has
+$n-1$ items, $d-1$ defectives, height at most $h-2$ and allowance
+at most $b$. Fix enough good items to leave $h+1$ items. A pair
+first on $(h+2,d)$ now suffices in $h$ tests with allowance $b$.
+The negative branch uses individual testing and the positive branch
+uses the compressed solution after one singleton. Since
+$h+2+c\le3d$, this is impossible. Taking $d=r$ gives the first
+bound. Take $d=b+2$ and use Theorem~\ref{thm:exact} for the second.
+\end{proof}
+
+\begin{corollary}\label{cor:finite}
+The following consequences hold for $1\le d<n$.
+\begin{enumerate}
+\item If $b\le7$ and $b<d$, then
+$M_b(n,d)=\min\{n-1,\lfloor(n+3d)/2\rfloor-1\}$.
+\item The same conclusion holds if $b\le12$, $b<d$ and $n-d$ is odd.
+\item For every $b\le12$ and $n<3d$, $M_b(n,d)=n-1$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+The companion paper~\cite{main} establishes $B(8)=24$ and
+$B(13)=38$. Thus $\D_b=0$ through budget seven and
+$\D_b\le1$ through budget twelve. When $n-d$ is odd, subtracting
+one from $n+3d$ leaves its integer quotient by two unchanged.
+For the last assertion, Theorem~\ref{thm:exact} applies if $d>b$.
+If $d\le b$, use $\delta_b(d)\le\D_b$.
+\end{proof}
+
+For example, $M(27,9)=25$, while $M_7(27,9)=26$. Every optimal
+tree for the unrestricted instance must therefore have at least
+eight large tests on some path. The next section gives a stronger
+statement about the answers along such a path.
+
+\begin{proposition}\label{prop:offset}
+For every integer $c\ge0$ the following conditions are equivalent.
+\begin{enumerate}
+\item Individual testing is optimal without a budget whenever
+$1\le d<n$ and $n+c\le3d$.
+\item $\D_b\le c$ for every $b\ge0$.
+\item For each $b\ge0$, put $m=3(b+1)-c$. Whenever $m>b+1$,
+there is no tree of height $m-2$ or less at $(m,b+1)$ with budget $b$.
+\end{enumerate}
+In particular the strict version $n<3d$ amounts to excluding height
+$3b$ at $(3b+2,b+1)$ with allowance $b$ for every $b\ge0$.
+\end{proposition}
+\begin{proof}
+For a fixed $b$, the largest deficit over all defective counts is
+$\D_b$ by Proposition~\ref{prop:growth} and
+Theorem~\ref{thm:exact}. Thus $\D_b\le c$ is equivalent both to
+the test at $b+1$ in the statement and to individual optimality in
+the entire offset region for that budget. Every finite tree has a
+finite large-test budget, proving the equivalence.
+\end{proof}
+
+One can make the reduction quantitative. Suppose a saving occurs at
+$(n,d)$ with $n+c\le3d$. In the last two levels of a tree of height
+$n-2$, no large tests are needed. Indeed the positive child of any
+such node has height at most one, hence at most two possible inputs.
+Retain in the query a single defective witness from each such input.
+This preserves the answers of all inputs and uses at most two items.
+A constant test can be dropped. Thus $b=n-4$ suffices, and the
+saving gives $\delta_b(d)>c$. Since $n-2\ge2d$, we have
+\[
+                   d-1\le b\le3d-c-4.
+\]
+By monotonicity, $\D_b>c$, so the corresponding instance in
+part 3 of Proposition~\ref{prop:offset} fails. The same reasoning at
+the first unrestricted saving gives $B_b(d)=B(d)$ as soon as
+$b\ge B(d)-3$.
+
+\section{One path with three simultaneous guarantees}\label{sec:positive}
+
+A bound on the number of large tests need not by itself control how
+many of their answers are positive. The following strengthening refers
+to a single path of the original tree, even if its queries use known
+items as padding.
+
+\begin{theorem}\label{thm:marked}
+Let $r\ge1$ and $c\ge0$ satisfy $3r-B(r)\le c$. Consider any correct
+unrestricted tree of height at most $h$ for $1\le d<n$. If
+\begin{equation}\label{eq:hyp}
+              h+2\le n,\qquad 2h+c+4\le n+3d,
+\end{equation}
+then some feasible input produces at least $2d$ positive answers.
+On that same input at least $d$ positive answers are to pools of
+size at least two, and at least $\min(r,d)$ are to large pools.
+\end{theorem}
+\begin{proof}
+We keep a nonempty subfamily at each node of the given tree.
+There are $v$ active items with $f$ defectives, subject only to
+$m$ disjoint marked pairs required to be positive. Inactive items
+have fixed statuses. For the numerical argument alone, compress all
+the marks by Lemma~\ref{lem:positive}. The proof of that lemma is
+unchanged in the presence of other disjoint positive pairs. The
+exchange in its last paragraph adds an outside defective, preserving
+all these positive requirements.
+
+If $t$ further tests are available, set
+\[
+ N=v-m,\quad D=f-m,\quad H=t-m,\quad s=N-H,\quad J=N+3D-2H.
+\]
+As long as there is a good item, compression gives $H\ge M(N,D)$.
+Initially $m=0$ and $(v,f,t)=(n,d,h)$. While $D>0$ maintain
+$s\ge2$ and $J\ge c+4$. As in Lemma~\ref{lem:zone} these imply
+$H\ge2D$, $N-D\ge3$, and $s=2$ forces $D>r$. Here we use
+$3D-B(D)\le c$ for $D\le r$. The unrestricted monotonicity
+of this deficit follows either from the same growth proof or by
+using a single sufficiently large budget at all counts through $r$.
+
+A query containing an already fixed defective is answered positively
+without changing the family. Otherwise remove known good items from
+the query for purposes of the following rules. Its effective size is
+no larger than its true size.
+
+\begin{enumerate}
+\item If the query meets a marked pair, fix a tested endpoint of
+one such pair defective, answer positively and discard that mark.
+The other endpoint becomes free. Each of $v,f,t,m$ decreases by one.
+The compressed parameters are unchanged.
+\item If the query avoids the marks and has size zero or one, or
+has size two and $s\ge3$, answer negatively. Delete its active
+items. The decrease of $t$ by one and the removal of at most two
+items preserve the inequalities on $s,J$.
+\item Otherwise the effective query avoids the marks and contains
+at least two items. Answer positively and mark a pair within it.
+This changes $(N,D,H)$ by $(-1,-1,-2)$, increasing $s$ by one
+and preserving $J$. When $D\le r$ before this step, its query
+must have size at least three.
+\end{enumerate}
+
+Every step is feasible. Declare one endpoint of each of the $m$
+marked pairs defective and distribute the remaining $D$ defectives
+among the other $N$ items. The bounds above guarantee
+room after the indicated deletions. When $D>0$ we have at least two
+possibilities, so the tree cannot stop there.
+
+After $D$ reaches zero, each marked pair contains exactly one defective
+and every unmarked active item is good. Continue along the actual tree.
+When a query touches a mark, fix a tested endpoint defective and
+remove that mark as in the first rule. A query avoiding all marks has
+its answer prescribed. No leaf can be reached while two orientations
+of a marked pair are still possible. Thus exactly $d$ marks were
+made and $d$ were resolved, at distinct positive answers. All
+creations used at least two items and the last $\min(r,d)$ used
+at least three. The nested restrictions give an actual input with
+the three claimed counts.
+\end{proof}
+
+For $n<3d$ and $h\le n-2$ we can take $r=13,c=1$ by
+$B(13)=38$. We must have $d>13$ since every count through thirteen
+satisfies the strict criterion. Thus every such improvement forces
+at least \emph{thirteen positive large tests} on the path in
+Theorem~\ref{thm:marked}. For $(27,9)$ at height $25$, taking
+$r=8,c=0$ gives at least $18$ positive answers, at least nine
+on nonsingletons and at least eight on large pools, simultaneously.
+
+\section{The least allowance at the first counterexample}\label{sec:nine}
+
+In addition to $M_b$ consider a version in which only \emph{positive}
+large tests use the allowance. A third parameter $w$ may cap the size
+of every query. Assume $w\ge2$. The reductions in Sections~2 and~3
+remain valid in either version, with the same cap throughout.
+Restriction, compression and simulation never enlarge a query
+or turn a recorded negative into a positive. The upper bounds insert
+only singletons and pairs. The only use of a budget decrement in
+Lemma~\ref{lem:zone} is after taking a positive large test. Thus
+Theorem~\ref{thm:exact} holds with the appropriate boundary in each
+version.
+
+\begin{theorem}\label{thm:nine}
+Consider either $(26,8)$ at height $23$ or $(27,9)$ at height $25$.
+The same table gives the least allowance for both instances.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Largest pool allowed & All large tests & Only positive large tests\\
+\midrule
+$w\le3$ & Impossible & Impossible\\
+$w=4$ & 10 & 9\\
+$w\ge5$ & 9 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minima in each row can be attained together.
+\end{theorem}
+\begin{proof}
+The two height questions are equivalent at every allowance and cap.
+For the forward direction test a pair at $(27,9)$. Its negative child
+needs at most $24$ tests, and a positive child reduces to $(26,8)$ at
+the cost of one further singleton. For the reverse direction use
+\eqref{eq:lowerstep}. The companion pool-size note~\cite{width}
+excludes $w\le3$.
+
+\emph{Upper certificates.} Files \code{strategy.tree.gz} and
+\code{combined.tree.gz} in the directory \code{nine/} store trees on
+26 items. A zero word is a leaf and a nonzero 32-bit word is a test
+mask, followed recursively by the negative and positive subtrees.
+At a node split the entire current input family by the prescribed
+test. Check that both children are nonempty and that each leaf has
+exactly one compatible input. The verifier \code{nine/audit.cpp}
+also checks the lifts to 27 items. There are $1\,562\,275$ and
+$4\,686\,825$ inputs, respectively. The numbers of inputs attaining
+each maximum are shown in parentheses.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Instance & Height & Largest pool & All large & Positive large\\
+\midrule
+$(26,8)$ & 23 & 5 & $9\ (27\,391)$ & $9\ (4\,527)$\\
+$(27,9)$ & 25 & 5 & $9\ (39\,233)$ & $9\ (7\,716)$\\
+$(26,8)$ & 23 & 4 & $10\ (3\,818)$ & $9\ (6\,402)$\\
+$(27,9)$ & 25 & 4 & $10\ (5\,634)$ & $9\ (10\,568)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Lower calculations.} At $(26,8)$ the program
+\code{nine/check\_budget.cpp} excludes height 23 in two cases.
+First it allows eight positive large tests without a size cap.
+Then it allows nine large tests of either outcome, with pools of
+size at most four. The search begins with a fresh table in each case.
+Its states record the remaining population, defective count, height,
+allowance and positive pools. Negative answers delete the tested
+items. Positive answers add the tested pool as a constraint.
+
+The program enumerates test sizes within each incidence class of the
+current pools. If the remaining height is $h<n-1$, any query of size
+greater than $n-h$ can be shrunk to $n-h$ items. The positive branch
+only loses possibilities and the negative branch then has at most
+$h$ items. Queries that exceed the capacity of a child are excluded.
+A failed positive branch excludes larger tests containing that query.
+A failed negative branch excludes its subsets with the same allowance
+cost. These rules apply to the original family or to any restriction
+on which the stated branch is impossible.
+
+Additional lower bounds use isolated positive pairs. Fixing one or two
+items as defective can leave a disjoint family of positive pools.
+Restrict each of these pools to a pair and compress it. For one pool
+there is a second option. Prepend its test in the absence of the
+constraint, allowing one more large test. If its negative branch is
+cheap enough, an ordinary lower bound forces a lower bound on its
+positive branch. The accompanying verification guide gives the full
+inequalities, including the restrictions that exclude all queries
+containing a particular item. All inconclusive exits fail to certify
+the corresponding state. For the four-item cap, the negative branch of a large test leaves at
+least $n-4$ items. The program uses this fact in a recursion for
+lower bounds. An additional direct check on families of at most
+64 inputs enumerates unions of at most four item columns, with
+the same allowance rule. The two searches use $1\,889\,588$ and
+$314\,886$ table entries, respectively.
+\end{proof}
+
+\begin{corollary}\label{cor:transition}
+With no size cap, under either counting convention,
+\[
+     \D_b=\begin{cases}
+           0 & 0\le b\le8,\\
+           1 & 9\le b\le12 .
+          \end{cases}
+\]
+For every $d\ge9$ and $n\ge3d$ with $n-d$ even, the least allowance
+that beats the singleton-and-pair cost is nine. This includes all
+$(3d,d)$ with $d\ge9$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:nine} gives $B_8(9)=27$ and $B_9(9)\le26$.
+Thus $\D_8=0$ and $\D_9\ge1$. Apply~\eqref{eq:compare} with $r=13$
+and $B(13)=38$ for the remaining upper bound, and monotonicity
+in $b$ for smaller budgets. For the second assertion use
+Theorem~\ref{thm:exact} at $b=8$ for the lower bound. At $b=9$ use
+\eqref{eq:upper} with $j=9$. This includes $d=9$, even though the
+hypothesis $d>b$ then fails. Subtracting one inside the numerator
+reduces the floor by one since $n+3d$ is even.
+\end{proof}
+
+The upper construction in this corollary keeps the five-item cap.
+The four-item tree likewise gives a saving throughout the same
+region with at most ten large tests, at most nine of them positive.
+
+In fact, for either of these two cap combinations one has
+\[
+ M_b(n,d)\le
+ \min\left\{n-1,\left\lfloor\frac{n+3d-1}{2}\right\rfloor-1\right\}
+ \qquad\text{if }d\ge9\text{ or }n-d\ge18,
+\]
+even with the corresponding size cap. For $d\ge9$ use
+\eqref{eq:upper}. For $1\le d<9$, apply \eqref{eq:lowerstep}
+to the 27-item solution $9-d$ times to obtain height at most
+$2d+7$ on $(d+18,d)$. Each two additional items cost at most one
+test by Lemma~\ref{lem:lift}. For an odd number of additional items,
+use the next even number and fix one item good.
+
+\clearpage\section{Verification and scope}
+
+The Lean development is included in the \repo. With Lean 4.33.1 and
+the standard library, run the following in the directory \code{lean/}.
+\begin{center}
+\code{lake build +Beyond.Unit +Beyond.Even +Budget.CapGrowth}
+\end{center}
+The aggregate build \code{lake build +Research +Audit} includes these
+modules. The main declarations lie in the namespace \code{HHW.Budget}.
+
+\begin{description}
+\item[\normalfont\ttfamily exact\_formula] asserts the existence of the
+determining boundary, the exact height criterion and the stability of
+the deficit. The relational definition \code{Last} records that a
+saving is impossible at the boundary and possible one item later.
+\item[\normalfont\ttfamily Last.concrete\_iff] states the formula for
+concrete Boolean trees, measuring both tests and large pools only
+on inputs of the prescribed weight.
+\item[\normalfont\ttfamily Last.one\_change, Last.deficit\_step]
+give Proposition~\ref{prop:unit}.
+\item[\normalfont\ttfamily through\_seven, pair\_of\_odd, HHW.budget\_through\_twelve]
+give the finite consequences in Corollary~\ref{cor:finite}.
+\item[\normalfont\ttfamily strict\_iff, shifted\_counterexample]
+give the strict test in Proposition~\ref{prop:offset} and its finite
+version for a specified counterexample.
+\item[\normalfont\ttfamily joint\_path, HHW.thirteen\_positive] formalize
+Theorem~\ref{thm:marked} and the necessary condition below the
+one-third boundary.
+\end{description}
+
+Run \code{bash nine/run.sh} from the directory containing this paper
+for the two finite computations in Theorem~\ref{thm:nine}. They use
+C++17 and gzip. Lean verifies the two upper bounds on total large tests with
+the stated size caps via \code{five27} and \code{four27},
+their propagation via \code{capped\_region}, and
+the exact formula with allowances 9 through 12 via
+\code{nine\_to\_twelve}. The statement
+\code{least\_budget\_even\_of\_check} makes its finite lower
+hypothesis explicit. The finite exclusions and the positive-only
+counts are checked by the separate programs. The Lean upper bounds
+certify the existence of strategies. Their simplified subtrees can
+differ from those in the serialized files.
+
+The introduction of a budget makes the single-boundary determination
+possible. Theorem~\ref{thm:exact} requires $d>b$. For instance, a single
+defective and one large pool allow testing half the population and then
+searching a half using pairs, with cost at most
+$1+\lceil\lceil n/2\rceil/2\rceil$. This grows more slowly than the
+affine term of \eqref{eq:exact} at $d=1,b=1$. For the unrestricted
+strict boundary, Proposition~\ref{prop:offset} still requires an
+unbounded sequence of finite checks.
+
+This is a research draft. AI assistants contributed to the mathematical
+arguments, formalization and writing.
+
+\clearpage\begin{thebibliography}{9}\raggedright
+\bibitem{width}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/width/width.pdf}{One four-item test is necessary and sufficient at the first Hu--Hwang--Wang counterexample}.
+Companion note in this repository.
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group
+testing}. \emph{SIAM J. Algebraic Discrete Methods} \textbf{2}
+(1981), 81--87.
+\bibitem{nick}
+NickPlaysCrypto.
+\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933}{Nine defectives among 27 items can be identified in 25 tests}.
+Research note, GitHub pull request 933, 15 December 2026.
+\bibitem{spergel}
+C.~D. Spergel.
+\href{https://doi.org/10.5281/zenodo.25612611}{Counterexamples to the
+Hu--Hwang--Wang conjecture for adaptive group testing at every $d\ge9$}.
+Zenodo preprint, version 1.4.0, 2026.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper, Sections 3 and 7.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{gebhard}
+O.~Gebhard, M.~Hahn-Klimroth, O.~Parczyk, M.~Penschuck, M.~Rolvien,
+J.~Scarlett and N.~Tan.
+\href{https://doi.org/10.1109/TIT.2022.3141244}{Near-optimal
+sparsity-constrained group testing. Improved bounds and algorithms}.
+\emph{IEEE Trans. Inform. Theory} \textbf{68} (2022), 3253--3280.
+\bibitem{dam}
+P.~Damaschke.
+\href{https://doi.org/10.1016/j.dam.2016.01.010}{Adaptive group testing
+with a constrained number of positive responses improved}.
+\emph{Discrete Appl. Math.} \textbf{205} (2016), 208--212.
+\bibitem{csz}
+D.~Cariolaro, Z.~Shen and Y.~Zhang.
+\href{https://arxiv.org/abs/1407.3631}{Group testing with pools of fixed
+size}. Preprint, arXiv:1407.3631v1, 2014.
+\end{thebibliography}
+\end{document}

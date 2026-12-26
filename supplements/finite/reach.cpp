@@ -11,7 +11,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <fstream>
 #include <map>
+#include <set>
+#include <sstream>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -23,11 +27,35 @@ using I = int64_t;
 using Long = __int128;
 inline int pc(Bits x) { return __builtin_popcountll(x); }
 inline Bits low(Bits x) { return x & -x; }
-const int MAXN = 58, MAXD = 22;
+const int MAXN = 49, MAXD = 16;
 using Poly = array<I, MAXD + 1>;
 I C[MAXN + 1][MAXN + 1];
 int dmax = 0, rootN, rootD, rootT;
-constexpr uint64_t upper = 3000000;
+// Keep the original 37-item traversal and its own exact-layer certificate.
+bool single_layer = false;
+I parity[MAXN + 1][MAXN + 1];
+constexpr I scale = 1LL << 18;
+Long weight[MAXN / 3 + 1][MAXD + 1];
+
+// Round each coefficient of the isolated-triple lower bound down.
+// The ordinary counts stay integral and are used for all routing decisions.
+void prepare_weights() {
+    for (int f = 0; f <= MAXN; ++f)
+        for (int j = 0; j <= MAXN; ++j)
+            parity[f][j] = C[f][j] + (j < 2 ? 0 : parity[f][j - 2]);
+    weight[0][0] = scale;
+    for (int k = 1; k <= MAXN / 3; ++k) {
+        const auto &a = weight[k - 1];
+        for (int j = k; j <= min(MAXD, 3 * k); ++j) {
+            Long x = a[j - 1], y = (j >= 2 ? a[j - 2] : 0), z = (j >= 3 ? a[j - 3] : 0);
+            weight[k][j] = min(1075 * (3 * x + 3 * y + z), 2925 * x + 4000 * y + 1075 * z) / 1000;
+            if (j == 3 * k)
+                weight[k][j] = scale;
+        }
+    }
+}
+
+constexpr uint64_t upper = 4000000;
 uint64_t calls = 0, checked = 0, hits = 0, passes = 0;
 struct Hash {
     template <class T> size_t operator()(vector<T> const &a) const {
@@ -247,10 +275,10 @@ vector<Move> const &local(int id) {
             int k = u.length == 2 ? 0 : 1;
             v.push_back(made(r, 0, 0, 1, 1, k, k));
         }
-        if (a.n + 2 <= rootN) {
+        if ((single_layer || u.length == 3) && a.n + 2 <= rootN) {
             r = e;
             r.push_back(x | (3ULL << a.n));
-            v.push_back(made(r, 0, 0, 1, 2, 0, u.length == 2 ? 0 : 1));
+            v.push_back(made(r, 0, 0, 1, 2, 0, single_layer && u.length == 3 ? 1 : 0));
         }
         for (auto w : a.prv)
             if (w.bit < x) {
@@ -290,9 +318,54 @@ void show(FILE *out, int n, int d, int t, Vec const &E) {
     }
     fprintf(out, "\n");
 }
+// Hints only move an obligation to the second stage. Match all masks exactly.
+using Parameters = array<int, 3>;
+map<Parameters, set<Masks>> early;
+size_t unused = 0;
+void read_hints(const char *name) {
+    ifstream stream(name);
+    assert(stream);
+    string line;
+    while (getline(stream, line)) {
+        istringstream row(line);
+        int n, d, t;
+        assert(row >> n >> d >> t);
+        assert(0 <= d && d < n && n <= rootN && d <= rootD && 0 <= t && t < n - 1);
+        Masks marks;
+        row >> ws;
+        while (!row.eof()) {
+            Bits x;
+            assert(row >> x);
+            assert(x && x < (1ULL << n));
+            marks.push_back(x);
+            row >> ws;
+        }
+        Parameters key{n, d, t};
+        assert(early[key].insert(marks).second);
+        ++unused;
+    }
+    assert(stream.eof() && !stream.bad());
+}
+bool forward_early(int n, int d, int t, Vec const &E) {
+    auto entry = early.find({n, d, t});
+    if (entry == early.end())
+        return false;
+    int shift = 0;
+    Masks marks;
+    for (int i : E) {
+        for (Bits x : comps[i].rows)
+            marks.push_back(x << shift);
+        shift += comps[i].n;
+    }
+    if (!entry->second.erase(marks))
+        return false;
+    --unused;
+    return true;
+}
+
 bool hard(int n, int d, int t, Vec E) {
     ++calls;
-    assert(n >= 0 && n <= MAXN && d >= 0 && d <= n && d <= dmax);
+    assert(n >= 0 && n <= MAXN && d >= 0 && d < n && d <= dmax);
     sort(E.begin(), E.end());
     E.push_back(n);
     E.push_back(d);
@@ -308,25 +381,43 @@ bool hard(int n, int d, int t, Vec E) {
     E.pop_back();
     if (++checked > upper)
         throw 0;
-    int f = n, m = 0, w = 0;
+    int f = n, m = 0, w = 0, triples = 0;
     Poly u{}, z{};
     u[0] = 1;
-    for (int i : E) {
-        auto &a = comps[i];
-        f -= a.n;
-        m += a.rows.size();
-        w += a.w;
+    auto multiply = [&](Component const &a) {
         z.fill(0);
         for (int j = 0; j <= d; j++)
             if (u[j])
                 for (int k = 0; k + j <= d; k++)
                     z[k + j] += u[j] * a.y[k];
         u = z;
+    };
+    for (int i : E) {
+        const auto &a = comps[i];
+        f -= a.n;
+        m += a.rows.size();
+        w += a.w;
+        if (i == triple)
+            ++triples;
+        else
+            multiply(a);
     }
-    assert(f >= 0);
-    I cnt = 0, prev = 0;
+    assert(f >= 0 && triples <= MAXN / 3);
+    if (!single_layer && triples && t >= 0) {
+        Long score = 0;
+        for (int j = 0; j <= d; ++j)
+            if (u[j])
+                for (int l = triples; l + j <= d; ++l)
+                    score += weight[triples][l] * u[j] * parity[f][d - l - j];
+        if (score > (Long(scale) << t))
+            return true;
+    }
+    for (int i = 0; i < triples; ++i)
+        multiply(comps[triple]);
+    I cnt = 0, prev = 0, total = 0;
     for (int j = 0; j <= d; j++) {
         cnt += u[j] * C[f][d - j];
+        total += u[j] * parity[f][d - j];
         if (j < d)
             prev += u[j] * C[f][d - j - 1];
     }
@@ -335,21 +426,24 @@ bool hard(int n, int d, int t, Vec E) {
         show(stderr, n, d, t, E);
         return false;
     }
-    if (t < 0 || cnt > (1LL << t))
+    if (t < 0 || (single_layer ? cnt : total) > (1LL << t))
         return true;
     if (n - d == 1 || (n - d == 2 && n >= 5 && t < n - 2))
         return true;
-    if (E.empty())
+    if (E.empty()) {
+        const auto &layers = single_layer ? C : parity;
         for (int j = 0; j < d && 2 * j <= t; j++)
-            if (C[n - j][d - j] > (1LL << (t - 2 * j)))
+            if (layers[n - j][d - j] > (1LL << (t - 2 * j)))
                 return true;
+    }
     // The numerical cutoffs select the proof method and the response policy.
-    if (Long(399) * prev <= Long(101) * cnt) {
+    if (Long(399) * prev <= Long(101) * cnt || forward_early(n, d, t, E)) {
         ++passes;
         show(stdout, n, d, t, E);
         return true;
     }
-    const int hi = 25 * (n - m - t) + w <= 53; // Region A = 1, region B = 0.
+    const int threshold = single_layer ? 53 : 50;
+    const int hi = 25 * (n - m - t) + w <= threshold; // Region A = 1, region B = 0.
     auto child = [&](const Move &q, int i = -1, int j = -1) {
         if (f < q.f || hi < q.lo || hi > q.hi)
             return true;
@@ -371,7 +465,7 @@ bool hard(int n, int d, int t, Vec E) {
         return false;
     if (f >= 2 && !child(hi ? Move{1, 1, 2, 0, 1, 2, {}} : Move{0, 0, 2, 2, 0, 1, {}}))
         return false;
-    if (f >= 3 && n - d >= 3) {
+    if ((single_layer || !hi) && f >= 3 && n - d >= 3) {
         int x = triple;
         if (!child({0, 1, 3, 0, 0, 1, {x}}))
             return false;
@@ -393,7 +487,7 @@ bool hard(int n, int d, int t, Vec E) {
     return true;
 }
 int main(int argc, char **argv) {
-    assert(argc == 4);
+    assert(argc == 4 || argc == 5);
     rootN = atoi(argv[1]);
     rootD = atoi(argv[2]);
     rootT = atoi(argv[3]);
@@ -405,6 +499,11 @@ int main(int argc, char **argv) {
         for (int j = 1; j < i; j++)
             C[i][j] = C[i - 1][j] + C[i - 1][j - 1];
     }
+    prepare_weights();
+    single_layer = (rootN == 37);
+    assert(argc == (single_layer ? 4 : 5));
+    if (!single_layer)
+        read_hints(argv[4]);
     triple = make_component({7});
     auto start = chrono::steady_clock::now();
     bool ok = false;
@@ -413,7 +512,7 @@ int main(int argc, char **argv) {
     } catch (int) {
         fprintf(stderr, "limit\n");
     }
-    if (fflush(stdout) != 0 || ferror(stdout))
+    if (fflush(stdout) != 0 || ferror(stdout) || unused != 0)
         ok = false;
     fprintf(stderr,
             "success=%d calls=%llu checked=%llu hits=%llu points=%llu components=%zu elapsed "

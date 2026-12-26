@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={A deletion criterion for adaptive group testing with three good items},
+ pdfauthor={pphy96826-coder},pdfsubject={Adaptive group testing, triple families and link graphs},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Adaptive group testing with three good items}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\setm}{\mathbin{\setminus}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries A deletion criterion for adaptive group testing\\[2pt]
+ with three good items}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+An arbitrary family of triples specifies which three items can be good.
+We characterize when adaptive group testing saves a test from the
+usual $n-1$. A successful strategy exists exactly when one can delete
+vertices down to four, each time choosing a vertex whose current link
+graph has at most two connected components in its complement.
+In particular, if a saving is possible, it can be achieved using at
+most one pooled test per path. A six-item example with four good items
+shows why the same reduction to singleton openings fails there.
+\end{abstract}
+
+\section{The criterion}
+
+Let $V$ be a set of $n$ items and let $H\subseteq\binom V3$ be the
+family of possible good triples. All other items are defective.
+A test of $Q\subseteq V$ is negative exactly when every item in $Q$ is
+good. Tests are noiseless and adaptive, with no limit on pool size.
+Write $T(H)$ for the least worst-case number needed to identify the
+unknown triple, and put $T(\varnothing)=0$. Individual tests of
+$n-1$ items always suffice.
+
+For $x\in V$, the \emph{link} $L_x(H)$ has vertex set $V\setm\{x\}$
+and edges $yz$ for which $xyz\in H$. Strings of distinct labels
+denote sets. Let $c_x(H)$ count the connected components of the
+\emph{complement} of $L_x(H)$, including isolated vertices.
+Write $H-x$ for the family on $V\setm\{x\}$ obtained by dropping
+all triples containing $x$. Always recompute the links on the current
+vertex set.
+
+\begin{theorem}\label{thm:main}
+For $n\ge4$, one has $T(H)\le n-2$ if and only if there is a sequence
+of $n-4$ deletions, each replacing the current family $F$ by $F-x$
+for some $x$ with $c_x(F)\le2$. If there is no such sequence,
+$T(H)=n-1$.
+\end{theorem}
+
+\paragraph{Why the order matters.}
+On six labels $0$ through $5$, omit exactly the triples
+\[
+                012,\quad 013,\quad 014,\quad 023,\quad 024 .
+\] Initially $c_0=c_1=2$. Deleting $0$ leaves all
+ten triples on five vertices, where every link complement has four
+components. Deleting $1$ first leaves $c_0=2$, so deleting $0$ next
+succeeds. The fifteen original candidates need at least four tests,
+and the theorem gives four. Trying only one deletion order can miss
+the saving.
+
+\paragraph{Computing a deletion order.}
+One can mark all four-element subsets, then process larger subsets
+$U$ in increasing order of size. Mark $U$ when some $x\in U$ has
+$c_x(H[U])\le2$ and $U\setm\{x\}$ is marked, where $H[U]$ denotes
+the triples of $H$ contained in $U$. Recording one such $x$ at each
+marked set recovers the strategy. With constant-time membership
+queries for triples, the direct implementation takes $O(n^3 2^n)$
+time by scanning each link graph in quadratic time.
+
+\clearpage
+\section{Two good items and a joint lower bound}
+
+We give the graph facts used below for completeness. The two-good-item
+boundary is also a special case of the component criterion for known
+positive pairs~\cite{pairgraph}.
+
+\begin{lemma}\label{lem:two}
+For a graph of possible good pairs on $m\ge2$ items, the cost is
+$m-1$ exactly when the complement has at least three components.
+With at most two components, singleton tests suffice in at most $m-2$
+steps. With at least two components, the cost is at least $m-2$.
+\end{lemma}
+
+\begin{proof}
+When the complement has at most two components, root a spanning tree
+of each. Test the nonroots in an order placing children before their
+parents. When a good label is found, its untested parent must be
+defective. Among the remaining unknown labels exactly one is good.
+If no tested label is good, both good labels must be roots.
+Either way the cost is at most $m-2$.
+
+Pairs joining distinct complement components are all possible.
+Merging components into two nonempty parts therefore gives a complete
+bipartite subfamily. For such a family the cost is at least $m-2$.
+Indeed a test with both outcomes possible must touch some item in a
+part of size at least two. Fix that item defective and follow the
+positive branch. This reduces the number of items by one and preserves
+two nonempty parts, giving the bound by induction from $m=2$.
+
+Now suppose there are at least three parts and keep all cross-part
+pairs. A singleton in a nonsingleton part can be fixed defective,
+so induction on $m$ gives the stronger bound $m-1$. For a singleton
+part, fix its item good. Finding the other good item among $m-1$
+possibilities costs $m-2$ more tests, since any informative query
+singles out at most one possibility. For a pool of size at least two,
+merge the parts of two tested items if they differ. At least two parts
+remain, and every cross-part pair now gives a positive answer. This
+again costs $m-2$ further tests. These last cases cover $m=3$.
+\end{proof}
+
+\begin{lemma}\label{lem:joint}
+Suppose two disjoint families each have $m\ge2$ active labels, with
+one good label in each part of a complete bipartite graph and all
+other statuses fixed outside the active set. The active sets, the
+parts and the fixed statuses may differ. Their union needs at least
+$m-1$ tests.
+\end{lemma}
+
+\begin{proof}
+For $m=2$ there are two distinct candidates. Otherwise a first test
+constant on either family leaves that whole family, of cost at least
+$m-2$, on one branch. If informative on both, in each family choose
+a tested label in a nonsingleton part and fix it defective. The two
+choices can differ. Both restricted families take the positive branch,
+remain disjoint and have $m-1$ active labels. Induction gives $m-2$
+further tests there.
+\end{proof}
+
+\paragraph{A counting extension.}
+The same argument applies with any number of good items. Suppose there
+are $K$ pairwise disjoint candidate families. Within each family the
+only variation is an independent choice of one good item in each of
+several disjoint groups $B$, all other labels having fixed status.
+If $\sum_B(|B|-1)\ge s$ in every family, any tree of height $h$ satisfies
+\[
+                    K\ \le\ \sum_{j=s}^{h}\binom hj .
+\]
+Trace a path separately for each family. Follow a forced answer when
+there is one. At each informative query, choose a tested item
+in a group of size at least two. Fix it defective and follow the
+positive branch.
+The sum decreases by just one. Thus each path has at least $s$
+positive answers before reaching a unique candidate. The chosen
+leaves are distinct. Their answer strings are prefix-free and remain
+distinct after padding to length $h$, proving the inequality.
+Lemma~\ref{lem:joint} corresponds to $K=2$ and $s=m-2$.
+
+\clearpage
+\section{Proof of the deletion criterion}
+
+For $t\in\{2,3\}$ define $S_t(H)$ recursively by
+\[
+ n\ge t+2
+ \quad\text{and}\quad
+ \forall x\in V,\qquad c_x(H)\ge t\quad\text{or}\quad S_t(H-x).
+\]
+Negating the recursion shows that $S_3(H)$ fails exactly when the
+deletions in Theorem~\ref{thm:main} are possible.
+
+\begin{lemma}\label{lem:mid}
+If $S_2(H)$ holds, then $T(H)\ge n-2$.
+\end{lemma}
+\begin{proof}
+Induct on $n$. There are at least two candidates. Indeed if a vertex
+has $c_x<2$, apply induction to $H-x$. Otherwise any link contains
+a spanning complete bipartite graph on at least three labels.
+Ignore first tests with predetermined outcomes.
+
+If the first pool contains $x$ with $c_x<2$, fix $x$ defective and
+apply induction to $H-x$. Otherwise all tested vertices have
+disconnected link complements. A singleton can be fixed good, leaving
+a link of cost at least $n-3$ by Lemma~\ref{lem:two}.
+
+Suppose the pool contains a pair $ab$ with a missing completion,
+so $abz\notin H$ for some $z\notin\{a,b\}$. In the complement
+of $L_a(H)$, vertex $b$ is adjacent to $z$. Deleting $b$ therefore
+leaves at least two components. With $a$ good and $b$ defective
+we retain a complete bipartite subfamily on $n-2$ active labels.
+Interchanging $a$ and $b$ gives another, disjoint subfamily.
+Both answer positively. Lemma~\ref{lem:joint} gives at least $n-3$
+further tests.
+
+It remains to consider pools in which every pair admits every
+completion. For a pair query, its negative branch searches for the
+third good item among $n-2$ possibilities and costs $n-3$ more tests.
+For a larger pool choose three tested items $a,b,c$. The triples
+$abx$ and $acx$ with $x\notin\{a,b,c\}$ form two disjoint positive
+subfamilies, each with a complete bipartite graph on $n-2$ active
+labels and a singleton part. Apply Lemma~\ref{lem:joint} again.
+\end{proof}
+
+\begin{lemma}\label{lem:stable}
+If $S_3(H)$ holds, then $S_2(H-x)$ holds for each vertex $x$.
+Also, for each pair $ab$, the family $H^+$ of triples in $H$ not
+containing both $a$ and $b$ satisfies $S_2(H^+)$.
+\end{lemma}
+\begin{proof}
+Induct on $n$. For $y\ne x$, deleting $x$ reduces the number of
+components in the complement of $L_y$ by at most one. When
+$c_y(H)<3$, use $S_3(H-y)$ and apply induction to delete $x$ there.
+This proves the first claim. For the second, deleting either endpoint
+from $H^+$ gives the first claim. For any other vertex $y$ at most
+one edge is added to its link complement. Thus $c_y(H)\ge3$ suffices,
+and otherwise we apply induction to $H-y$ with the same pair.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First suppose $S_3(H)$ holds. We prove $T(H)\ge n-1$ by induction
+on $n$. Lemmas~\ref{lem:mid} and~\ref{lem:stable} ensure there are
+at least two candidates. At a singleton $x$, either its negative
+branch costs $n-2$ by Lemma~\ref{lem:two}, or $S_3(H-x)$ holds
+and the positive branch costs $n-2$ by induction. Every larger pool
+contains a pair $ab$. Its positive branch contains the family $H^+$
+of Lemma~\ref{lem:stable}, so Lemma~\ref{lem:mid} gives at least $n-2$
+additional tests.
+
+Conversely, follow a successful deletion sequence by testing the
+chosen vertices individually. If $x$ is good with $m$ labels remaining
+just before the test, use Lemma~\ref{lem:two} on the link to finish
+in at most $m-3$ additional singleton tests. If all tested vertices
+are defective, exactly one of the four remaining items is defective.
+Test a pair and then a singleton to find it. The total cost in either
+case is at most $n-2$, using at most one pair test per path.
+\end{proof}
+
+\clearpage
+\section{How the first test changes with four good items}
+
+For any known number of good items, a tree of height at most $n-2$
+can always start with a singleton or a pair when $n\ge3$. Indeed,
+if its first pool is larger, replace it by any pair from that pool.
+On a positive answer the original positive branch still works.
+On a negative answer the two labels are good and $n-3$ individual
+tests suffice for the other labels. If identification needs no tests
+one can insert a redundant singleton.
+
+With three good items, Theorem~\ref{thm:main} gives a singleton
+opening whenever $n>4$ and a saving is possible. The next example
+shows that four good items can require a pair.
+
+\begin{proposition}\label{prop:four}
+On six labels with two defectives, suppose $1345$ is known positive.
+The optimal height is four and no optimal tree starts with a singleton.
+\end{proposition}
+
+\begin{proof}
+Consider six labels $0,1,2,3,4,5$ and two defectives. Knowing that
+$1345$ is positive excludes just the defective pair $02$. Of the
+fourteen remaining candidates, at least nine survive a negative
+answer to any singleton. Such a first test therefore requires at
+least five tests in the worst case. A pool of size at least three
+leaves at most three possible defective pairs on its negative branch,
+so its positive branch has at least eleven candidates. In fact every
+optimal tree must open with a pair.
+
+A first test of $02$ attains the counting bound of four. If negative,
+test $1,3,4$ individually. If positive, there is one defective in
+each of $02$ and $1345$. Test $0$ to locate the first, then $35$
+and $45$ to locate the second.
+\end{proof}
+
+\section{Verification}
+
+The \repo{} contains the Lean 4.33.1 proofs. From \code{lean/} run
+\begin{verbatim}
+lake build +ThreeExact +FourGood
+\end{verbatim}
+The module \code{TwoGood} proves Lemma~\ref{lem:two}. The following
+declarations are in the namespace \code{HHW.ThreeExact}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Result \\
+\midrule
+\code{joint} & Lemma~\ref{lem:joint} for the two families used here \\
+\code{Strong2.lower} & Lemma~\ref{lem:mid} \\
+\code{stable} & Both statements of Lemma~\ref{lem:stable} \\
+\code{boundary\_iff}, \code{individual\_iff} & Theorem~\ref{thm:main} for arbitrary triple families \\
+\code{pools\_boundary}, \code{pools\_individual} & The specialization to known positive pools \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The declarations \code{HHW.FourGood.optimal} and
+\code{HHW.FourGood.no\_singleton} verify Proposition~\ref{prop:four}.
+The deletion example, the counting extension and the observations
+about first pools of size at least three are proved here on paper. The bound
+on the number of pooled tests follows from the explicit strategy.
+
+\smallskip
+\noindent\small AI assistants contributed to the proofs, code and writing.
+This research draft makes no priority claim.
+
+\begin{thebibliography}{9}
+\bibitem{pairgraph}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for individual testing
+with known positive pairs}}. Companion paper, Section 3.
+\end{thebibliography}
+\end{document}

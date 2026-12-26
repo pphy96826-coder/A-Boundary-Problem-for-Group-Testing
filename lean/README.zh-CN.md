@@ -38,10 +38,21 @@ lake env leanchecker --fresh -v Research
 | `HHW.threshold_lower` | n ≥ 27 时，逐测最优的最小正坏数至少为 ⌊n/3⌋+1 |
 | `HHW.general_upper` | n−d ≥ 17 时，M(n,d) ≤ min(n−1, ⌈(n−d)/2⌉+2d−2) |
 | `HHW.next_last` | 若 B(d) 为最后一个逐测最优的规模，则 B(d+1)=B(d)+2+[M(B(d)+2,d)=B(d)] |
-| `HHW.dStar_through_37` | 27 ≤ n ≤ 37 时，d*(n) = ⌊n/3⌋+1 |
-| `HHW.first_strict_failure` | 若 n < 3d 时也有反例，最早一个必为 (3t+2,t+1)，且 t ≥ 12 |
+| `HHW.dStar_through_40` | 27 ≤ n ≤ 40 时，d*(n) = ⌊n/3⌋+1 |
+| `HHW.first_strict_failure_after` 与 `HHW.B_thirteen` | 若 n < 3d 时也有反例，最早一个必为 (3t+2,t+1)，且 t ≥ 13 |
 | `HHW.Synchronization.common_iff` | 上闭先验下，d < n 时，恰 d 层的最优高度等于在所有较小层及本层上至多留下一个未定项所需的最优高度 |
 | `HHW.ParityChoice.optimize` | 固定好项数时，选择最佳的奇偶计数起点 |
+| `HHW.thirteen_positive` | 严格反例的每棵改进树都存在一条真实路径，至少有 2d 次阳性、d 次非单项阳性、13 次至少三项的阳性 |
+| `HHW.Single.strict_tail_iff`、`HHW.Single.continue_large` | 由给定阳性池的代价判定后继边界是否继续增加三项 |
+| `HHW.Budget.Last.one_change` | 每条路径多一次大池额度，逐测边界最多缩小一项 |
+| `HHW.Budget.capped_region` | 单池最多五项且每条路径至多九次大池、单池最多四项且每条路径至多十次大池，两组限制都给出无穷范围的改进树 |
+| `HHW.Budget.Equal.critical_tree_iff` | 大池次数额度等于坏项数时，样本总数足够大的精确公式 |
+| `HHW.ThreeExact.individual_iff` | 任意先验信息、恰有三个好项时，逐测高度最优的递归充要条件 |
+| `HHW.Budget.exact_formula` | 每条路径最多 b 次测至少三项时，若 d>b，则由 d=b+1 处的逐测边界确定全部最优值 |
+| `HHW.Budget.strict_iff` | 无条件严格猜想等价于逐个排除在 (3b+2,b+1) 有上述额度时高度为 3b 的策略 |
+| `HHW.ExactPairs.conjecture_iff`、`HHW.ExactPairs.smallest` | 每次必须恰测两个不同原始样本时，判定 Cariolaro、Shen 和 Zhang 的猜想 4.4，最小反例为 (11,4) |
+| `HHW.PairGraph.individual_iff`、`HHW.Hypergraph.individual_iff` | 已知阳性池时逐测高度最优的判据 |
+| `HHW.Clique.Multi.expansion_iff` | 用至多一个好项的互不相交块替换多个标签后，原树的精确路径代价 |
 | `HHW.TwoGood.individual_iff` | 仅两个好项时，逐测高度最优的充要条件为可能好对图的补图至少有三个连通分量 |
 
 `Leu.lean` 还证明了 M(3d+2,d)=3d 恰在 1≤d≤7 时成立，以及阈值增量为 2 时三个等价条件的推广。
@@ -59,6 +70,10 @@ lake env leanchecker --fresh -v Research
 7. `Extension.lean` 用 `Longer.Ten` 排除 28 项恰有 9 坏时 25 次的策略，从而得到 B(10)=29，进而求出 2 到 31 项的全部阈值。`Next.lean` 还证明 B(11)=32 和 32 到 34 项的阈值。另证全体 n≥27 的严格版本等价于无穷多个有限下界成立，尚无这些下界的统一证明。
 8. `Scale.lean` 由 966 条断言和 5,218 条见证排除 34 项中 11 坏时 31 次的策略。`Further.lean` 据此推出 B(12)=35 及 d≤12 或 n≤37 的完整判据。
 9. `Synchronization.lean`、`ParityChoice.lean`、`ParityMax.lean`、`ParityGraph.lean` 和 `TwoGood.lean` 分别给出共同决策树、最优层选择、奇偶计数最大性的条件、严格改进实例与两个好项的图判据。
+10. `Scale37.lean` 在 4,958 条断言中复用 996 条旧结论，排除 37 项中 12 坏时 34 次的策略。分栏计数由 `Scale37/Range.lean` 的 48 位栏实现。`Beyond/Thirteen.lean` 推出 B(13)=38 以及 d≤13 或 n≤40 的判据。
+11. `Budget/Verify.lean` 和 `Budget/Marked.lean` 分别检查大池次数受限的通式及同一路径下界。`Beyond/Charge.lean` 把 (26,8) 的两个有限检查写成显式前提，推导额度分界。其中上界已有 `Budget.nine26` 的形式证明，有限下界另用独立程序核验。上述无条件判据不依赖这两项前提。
+12. `Budget/PairOptimal.lean` 给出恰测两个原始样本时的分组界及精确范围。`ThreeGood.lean` 给出只有三个好项时基于链接图的下界。`ThreeExact.lean` 给出这个问题的递归充要条件。
+13. `Budget/CapGrowth.lean` 验证两组上界并推广。`Beyond/Even.lean` 给出 9 至 12 次大池且坏项数更大时的精确值。原始树的阳性计数和有限下界另见 C++ 复核。英文说明末尾给出 17 个证明文件的复生成命令。
 
 `#print axioms` 对主结论只应列出 Lean 的标准公理 `propext`、`Classical.choice`、`Quot.sound`。所有具体的布尔归约均由内核检查，主证明没有原生计算公理、自定义公理或跳过的证明。
 

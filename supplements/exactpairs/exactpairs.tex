@@ -1,0 +1,629 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Adaptive group testing with exactly two items per test},
+ pdfauthor={pphy96826-coder},pdfsubject={Minimax pair tests and Conjecture 4.4 of Cariolaro, Shen and Zhang},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Adaptive group testing with exactly two items per test}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Adaptive group testing with exactly two items per test}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Among $n$ items, exactly $d$ are defective. Every adaptive test must
+query two distinct items and reports whether either is defective.
+For $1\le d<n/2$, we prove that the minimum worst-case number of
+tests is $\lfloor(n+3d)/2\rfloor-1$. This settles Conjecture~4.4 of
+Cariolaro, Shen and Zhang throughout its proposed range. The first
+disagreement is at $(n,d)=(11,4)$, where ten tests suffice and are
+necessary. We also give two lower bounds from the graph of positive
+answers. They yield exact costs up to defective density $2/3$ and
+when the number of good items is small. We specify which results
+have Lean proofs.
+\end{abstract}
+
+\section{The fixed-pair problem}
+
+The unknown defective set $D\subseteq[n]$ has known size $1\le d<n$.
+A test chooses distinct $x,y\in[n]$ and returns positive if and only
+if $D\cap\{x,y\}\ne\varnothing$. Items may be reused. Each query
+can depend on all previous answers. The goal is to recover $D$
+without error on every allowed input. Let $F(n,d)$ be the minimum
+worst-case number of tests, with value $\infty$ if recovery is
+impossible. Write $g=n-d$ for the number of good items and set
+\[
+ P(n,d)=\left\lfloor\frac{n+3d}{2}\right\rfloor-1
+       =2d+\left\lfloor\frac g2\right\rfloor-1 .
+\]
+For $g=1$ every test is positive and recovery is impossible
+\cite[Proposition~2.6]{csz}.
+For $g\ge2$ the union of all pairs testing negative is the good set,
+so a finite procedure always exists.
+
+Cariolaro, Shen and Zhang~\cite{csz} write $M^{[2]}(d,n)$ for
+$F(n,d)$. Their Corollary~4.1 and Theorem~4.2 determine the answer
+for $d=1,2$. Their Theorem~4.3 gives an upper bound
+$C(n,d)=\lceil n/2\rceil+2d-3$ when $3\le d\le\lfloor n/2\rfloor-1$.
+Conjecture~4.4 proposes equality in this bound.
+
+\begin{theorem}\label{thm:sparse}
+For all $n>d\ge1$, $F(n,d)\ge P(n,d)$. Equality holds for
+$n\ge 2d+1$. For $n=2d\ge4$,
+\[
+ F(2d,d)=
+ \begin{cases}
+ P(2d,d)+1 & d=2,3,\\
+ P(2d,d)   & d\ge4 .
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:csz}
+On the entire domain $3\le d\le\lfloor n/2\rfloor-1$ of
+Conjecture~4.4, the gap is
+\[
+ C(n,d)-F(n,d)=\left\lfloor\frac{d-3+(n\bmod 2)}2\right\rfloor.
+\]
+Equality in the conjecture holds precisely when $d=3$ or when
+$d=4$ and $n$ is even. The smallest counterexample in both
+parameters has $F(11,4)=10$ and $C(11,4)=11$.
+\end{corollary}
+\begin{proof}
+The domain implies $n\ge2d+2$. Subtract $P(n,d)$ from $C(n,d)$
+and distinguish the two parities of $n$. A strict gap requires
+$d\ge4$. For $d=4$ the first allowed odd size is $11$ and for
+$d\ge5$ one has $n\ge12$.
+\end{proof}
+
+\section{Removing one defective costs two levels}
+
+In unrestricted adaptive testing, a known positive pair can be
+compressed to one item at a cost of one test
+\cite[Lemma~2.8]{leu}. For the lower bound here it is essential
+that the smaller tree still use two distinct items at every test.
+We prove precisely this direction.
+
+\begin{lemma}\label{lem:compress}
+If $1\le d<n$ and a fixed-pair tree of height at most $h$ solves
+$(n,d)$, then $h\ge2$ and a fixed-pair tree of height at most
+$h-2$ solves $(n-1,d-1)$.
+\end{lemma}
+\begin{proof}
+Let the first query be $\{a,b\}$. Its positive branch contains
+at least two inputs since one may choose either endpoint as the
+only defective of the pair and $d-1$ defectives outside it.
+Consequently $h\ge2$.
+
+Replace the pair by one item $v$. A compressed input $X$ of size
+$d-1$ expands to an original input by retaining the outside items
+and making both $a,b$ defective if $v\in X$, or exactly one of them
+defective if $v\notin X$. All expansions give a positive first
+answer.
+
+Simulate the positive subtree until a further query touches the
+pair. Until then every expansion of each surviving $X$ follows the
+same path. At the first such query choose a tested endpoint as
+defective and let the other endpoint have the status of $v$.
+Follow the positive branch without testing. From now on, skip
+queries containing the fixed defective and rename the other
+endpoint as $v$. This relabeling is injective on the remaining
+items, so every simulated test is a legal pair. The original
+output determines $X$.
+
+Suppose instead that $h-2$ queries have been simulated without
+touching the pair again. At most one test remains in the original
+tree. Two distinct surviving compressed inputs could have at most
+two expansions altogether. Thus both must contain $v$, since
+omitting $v$ would give two distinct expansions of one input alone.
+For two such inputs $X,Y$ choose $z\in Y\setminus X$. Replacing $v$
+by $z$ in $X$ preserves every earlier outside answer. A positive
+answer stays positive, and $Y$ witnesses that no negative test
+contains $z$. This gives a surviving input omitting $v$, a
+contradiction. The compressed answer is therefore already
+determined. An earlier original leaf also determines it.
+\end{proof}
+
+For one defective among $u\ge2$ possible items, even allowing
+singletons as well as pairs, at least $\lceil u/2\rceil$ tests are
+needed. For $u=2,3$ this follows from the number of answers.
+For $u\ge4$ a negative answer leaves at least $u-2$ choices, so
+induction applies. Using Lemma~\ref{lem:compress} $d-1$ times
+therefore gives
+\[
+             F(n,d)\ge 2(d-1)+\left\lceil\frac{g+1}2\right\rceil
+                    =P(n,d).
+\]
+
+\section{A strategy with no good item supplied}
+
+Once a good item is found, it can be used to pad any single-item
+test on the other items. We begin with the cost of the resulting
+auxiliary problem. For comparison, the affine bound $P$ also
+appears in Leu~\cite[Proposition~3.8]{leu} for unrestricted testing
+in the range $n\ge3d+1$.
+
+\begin{lemma}\label{lem:padded}
+With singletons and pairs available, $P(N,D)$ tests suffice on
+$N\ge2$ items with $0\le D\le N$ defectives.
+\end{lemma}
+\begin{proof}
+Use induction on $N$. For $D=0$ or $D=N$ no test is needed. If
+$N\le3D$, testing all but one individually costs
+$N-1\le P(N,D)$. Otherwise test a pair. A negative leaves
+$(N-2,D)$ at cost one. On a positive test one endpoint. If it is
+defective remove it. If it is good remove the other endpoint, now
+known defective, and retain this good item. Thus the positive
+case leaves $(N-1,D-1)$ at cost two. Both residual populations have
+size at least two and
+\[
+             1+P(N-2,D)=2+P(N-1,D-1)=P(N,D).
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+The lower bound was proved in Section~2. Suppose first $n\ge2d+1$.
+Test disjoint pairs until the first negative answer or $d$ positive
+answers. If all $d$ pairs are positive, each has exactly one
+defective and there is an untested item, necessarily good.
+Use it to test one endpoint of each pair. The total is $2d\le P(n,d)$.
+
+If $a<d$ positive answers precede the first negative, remove the
+two good items of the negative pair and use one of them to pad
+all subsequent singleton tests. Spend one test per positive pair
+to remove one defective as in Lemma~\ref{lem:padded}. When $g\ge3$
+the total is at most
+\begin{equation}\label{eq:early}
+         (a+1)+a+P(n-2-a,d-a)=P(n,d).
+\end{equation}
+For $g=2$ the negative answer identifies both good items directly.
+
+Now take $n=2d$ with $d\ge2$. The same procedure works until
+all $d$ pairs are positive. Then each pair contains one good item.
+Between the first two pairs there are four possible good-good
+cross pairs. Testing at most three identifies the correct one.
+Use a good item to resolve each of the remaining $d-2$ pairs in
+one test. This branch takes $2d+1$ tests, which fits in $P(2d,d)$
+for $d\ge4$.
+
+At $(4,2)$ each test can rule out just one possible good pair
+on the positive branch, so five are necessary. At $(6,3)$
+suppose height six suffices and follow four positive answers.
+Each pair has just four possible good triples containing it, so
+after any three such answers at least $20-12$ triples still
+remain. Among four tested pairs on six vertices two share a
+vertex, and their excluded triples overlap. Thus after all four
+answers at least $20-16+1=5$ triples remain. The last two tests
+can distinguish at most four. This proves that seven tests are
+necessary.
+\end{proof}
+
+\paragraph{The first counterexample.}
+At $(11,4)$ test pairs $\{2i-1,2i\}$ for $i=1,\dots,4$ in order, stopping at the first negative. Four positives permit completion
+in eight tests using item~9. A first negative after $a=0,1,2,3$
+positives gives an auxiliary problem on $9-a$ items with $4-a$
+defectives. The bounds in Lemma~\ref{lem:padded} are respectively
+$9,7,5,3$, and the costs already spent on the first answers and
+reductions are $1,3,5,7$. The worst case is ten.
+
+\section{Two lower bounds from positive answers}\label{sec:graph}
+
+For the rest of the paper let $g=n-d\ge2$ and
+$\ell=\lfloor g/2\rfloor-1$, so $P(n,d)=2d+\ell$.
+For integers $s\ge0$, $m\ge1$ define
+\[
+ S(s,m)=\min\left\{\sum_{i=1}^m\binom{u_i}{2}\ \middle|\
+          u_i\in\mathbb Z_{\ge0},\ \sum_{i=1}^m u_i=s\right\}.
+\]
+Transferring a unit from a largest entry to a smallest entry reduces
+the sum whenever these entries differ by at least two. Thus balanced
+parts attain the minimum and
+\begin{equation}\label{eq:S}
+ S(s,m)=qs-m\binom{q+1}2,\qquad q=\lfloor s/m\rfloor .
+\end{equation}
+
+\begin{theorem}\label{thm:lower}
+Every exact-pair strategy satisfies
+\begin{equation}\label{eq:bound}
+ F(n,d)\ \ge\ 2d+\max\{S(d,g-1),\,\ell+S(d-1,g)\}.
+\end{equation}
+\end{theorem}
+
+We will use the following form of Tur\'an's theorem. A graph on $s$
+vertices with independence number at most $m$ has at least $S(s,m)$
+edges. Indeed, take a vertex of minimum degree and delete its closed
+neighborhood of size $t$. This removes at least $\binom t2$ edges by
+summing degrees in the neighborhood and dividing by two. Repeat on
+the remaining graph. The chosen vertices form an independent set, so
+there are at most $m$ steps. Their sizes sum to $s$, proving the
+claim after padding with zero sizes if necessary.
+
+\paragraph{The final graph.}
+Prune each test with a predetermined answer and follow the positive
+branch at every remaining node. Regard tested pairs as the edges of
+a graph. Its independent $g$-sets are exactly the possible good sets.
+At termination there is a unique such set $A$. Every vertex outside
+$A$ has at least two neighbors in $A$, since otherwise it could
+replace a member of $A$. This accounts for at least $2d$ edges.
+The graph on the remaining $d$ vertices has independence number at
+most $g-1$. We obtain the first term of~\eqref{eq:bound},
+\begin{equation}\label{eq:turan}
+                      F(n,d)\ge2d+S(d,g-1).
+\end{equation}
+
+\paragraph{The graph just before the independence number falls to $g$.}
+At this earlier stage, even after specifying a maximum independent
+set, the strategy must still find which one of its vertices is
+defective. The next lemma charges for both tasks.
+
+\begin{lemma}\label{lem:omit}
+Let $G$ be a graph of independence number $a\ge2$. Let $r(G)$ be the
+fewest vertices that can be deleted so that the induced graph still
+has independence number $a$ and has a unique independent set of that
+size. If every independent $(a-1)$-set in $G$ is a possible good set,
+any tree of singleton and pair tests identifying the good set has
+height at least $r(G)+\lceil a/2\rceil$.
+\end{lemma}
+\begin{proof}
+Keep all maximum independent sets $X$ of a current induced graph
+whose independence number remains $a$. For each $X$ keep possible
+inputs with good set $X\setminus\{u\}$, where $u$ ranges over a
+nonempty set $C_X\subseteq X$. Initially $C_X=X$. All $C_X$ will
+have the same size $k$. Call a vertex mandatory if it belongs to
+every current $X$.
+
+A query containing a previously deleted vertex is positive.
+Otherwise, if it contains a nonmandatory vertex $v$, answer
+positively and delete $v$. Some maximum set avoids $v$, and the
+new family consists exactly of the old maximum sets avoiding $v$.
+Every retained input is consistent with the answer. The surviving
+$C_X$ need no change, and previously mandatory vertices stay mandatory.
+
+It remains to handle tests containing only mandatory vertices.
+Each is positive precisely when it contains the omitted item $u$.
+Until the first positive answer to such a test, $C_X=X\setminus R$
+for a common set $R$ of previously tested mandatory vertices.
+After the first such positive answer, all $C_X$ are identical subsets
+of the mandatory vertices. In either case the test meets every $C_X$
+in the same number of candidates. We can therefore answer for all
+$X$ at once, retaining the candidates consistent with that answer.
+
+When $k\ge4$ answer negatively. When $k=3$ answer positively if
+the test hits two candidates and negatively otherwise. When $k=2$
+and it hits one candidate answer positively. For constant tests
+use the forced answer. Each step reduces the quantity
+\[
+             p(1)=0,\qquad p(k)=\lceil k/2\rceil\quad(k\ge2)
+\]
+by at most one, and the step first giving $k=1$ leaves the same
+mandatory omitted item for every $X$.
+
+At a leaf we must have $k=1$ because two distinct omissions from
+one $X$ give distinct inputs. With the omitted item common, the
+set $X$ must also be unique. Thus the path used at least $r(G)$
+deletion steps and at least $\lceil a/2\rceil$ tests of mandatory
+vertices alone. These are disjoint classes of steps.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:lower}]
+Follow the same positive path. The independence number begins
+at $n$, ends at $g$ and decreases by at most one per added edge.
+Let $G$ be the graph just before adding the first edge $xy$ that
+lowers it to $g$. Thus $\alpha(G)=g+1$ and every maximum
+independent set contains $x,y$.
+
+Delete $r(G)$ vertices to leave a unique independent $(g+1)$-set $X$
+and put $Y=V(G)\setminus X$. All $d-1$ vertices of $Y$ have a
+neighbor in $X$ by maximality. Those outside the deletion set have
+at least two by uniqueness in the remaining graph. Also $G[Y]$
+has independence number at most $g$, since it is unchanged by
+adding $xy$. The prefix length is therefore at least
+\[
+             |E(G)|\ge 2(d-1)-r(G)+S(d-1,g).
+\]
+All independent $g$-sets of $G$ are still possible. Apply
+Lemma~\ref{lem:omit} at this node and use
+$2(d-1)+\lceil(g+1)/2\rceil=2d+\ell$ to obtain the second term.
+\end{proof}
+
+\section{A grouping strategy and exact ranges}\label{sec:groups}
+
+\begin{lemma}\label{lem:groups}
+Let $g\ge3$ and choose nonnegative integers
+$u_1,\ldots,u_g$ with $\sum_i u_i=d$ and $u_g\ge1$. Put
+$W=\sum_i\binom{u_i}2$. Then
+\begin{equation}\label{eq:strategy}
+  F(n,d)\le2d+W+\max\{u_1u_2,\ \ell-u_g+1\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Partition the population into groups of sizes $a_i=u_i+1$.
+Process them in this order, testing every pair within each group
+until the first negative answer. If all answers are positive, each
+group has exactly one good item. Test cross pairs between the first
+two groups to find the unique good-good pair. This takes at most
+$a_1a_2-1$ tests. A known good item can then pad at most $u_i$
+singleton tests in each later group. The total in this case is
+\[
+       \sum_i\binom{a_i}2+a_1a_2-1+\sum_{i=3}^g u_i
+           =2d+W+u_1u_2.
+\]
+
+If a negative answer occurs and $g=3$, only one more good item
+remains to be found, at cost at most $n-3=d$ using a good endpoint
+for padding. The initial tests took at most $d+W$ steps.
+Now let $g\ge4$ and suppose the first negative occurs at the
+$t$-th test in group $i$. Within this group let $s$ count its
+two good endpoints and all other items previously tested against
+either endpoint. Each such other item is defective. For each of
+the $a_i-s$ remaining items, both edges to the endpoints are
+untested. Consequently
+\[
+        \binom{a_i}2-t\ge2(a_i-s),\qquad
+        t+3-2s\le\binom{a_i-2}2 .
+\]
+This argument allows any ordering within a group.
+
+Every earlier group has at most one good item. In each such group
+test all but one item individually, retaining a known good item if
+found and otherwise retaining the last item. These tests use a good
+endpoint of the negative pair for padding. They cost $U=\sum_{j<i}u_j$
+and discard exactly $U$ defectives. After setting aside the $s$
+resolved items as well, there are $n-s-U$ items, $d-s+2-U$
+defectives and $g-2\ge2$ good items. Lemma~\ref{lem:padded} now
+bounds the total cost by
+\begin{align*}
+ &\sum_{j<i}\binom{a_j}2+t+U+P(n-s-U,d-s+2-U)\\
+ &\qquad=P(n,d)+\sum_{j<i}\binom{u_j}2+t+3-2s\\
+ &\qquad\le P(n,d)+W-(u_g-1).
+\end{align*}
+In the last step, replacing $\binom{u_i}2$ by $\binom{u_i-1}2$ saves
+$u_i-1\ge0$ and all later terms are omitted. If $i<g$, the omitted
+last term alone saves $\binom{u_g}2\ge u_g-1$.
+\end{proof}
+
+\begin{theorem}\label{thm:range}
+For $g=n-d\ge2$ the exact value is
+\begin{equation}\label{eq:exact}
+ F(n,d)=2d+\max\{S(d,g-1),\ \ell+S(d-1,g)\}
+\end{equation}
+whenever $d\le 2g$ or $d>(g-1)\ell$. In the second range
+$F(n,d)=2d+S(d,g-1)$.
+\end{theorem}
+\begin{proof}
+For $g=2$, testing all pairs but one~\cite[Proposition~2.7]{csz} gives
+$\binom n2-1=2d+\binom d2$, matching~\eqref{eq:turan}.
+Take $g\ge3$. When $d>(g-1)\ell$, choose $u_1=0$ and balance
+the remaining $g-1$ entries. Then $W=S(d,g-1)$ and
+$u_g=\lceil d/(g-1)\rceil\ge\ell+1$. The extra maximum
+in~\eqref{eq:strategy} vanishes. This also covers every $d$ at $g=3$.
+
+For $d\le2g$, balance all $g$ entries, so $W=S(d,g)$.
+The table gives both terms of~\eqref{eq:bound} after subtracting
+$2d+W$, and the extra cost allowed by~\eqref{eq:strategy}.
+All entries follow by substitution in~\eqref{eq:S}.
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition & $S(d,g-1)-W$ & $\ell+S(d-1,g)-W$ & Extra cost\\
+\midrule
+$1\le d<g$      & $0$ & $\ell$ & $\ell$\\
+$d=g$           & $1$ & $\ell$ & $\max\{1,\ell\}$\\
+$g<d\le2g-2$    & $1$ & $\ell-1$ & $\max\{1,\ell-1\}$\\
+$d=2g-1$        & $2$ & $\ell-1$ & $\max\{2,\ell-1\}$\\
+$d=2g$          & $3$ & $\ell-1$ & $\max\{4,\ell-1\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the last row can leave a gap. If $\ell\ge5$, its two maxima
+agree. For $\ell\le4$, replace two entries of size two by one
+and three, respectively. The sum of binomial coefficients increases
+by one. The extra maximum becomes $\max\{2,\ell-2\}=2$, giving
+the required total $2d+W+3$ with the original $W$.
+\end{proof}
+
+The first range in Theorem~\ref{thm:range} is equivalent to
+$3d\le2n$. The second includes all sufficiently large populations
+at each fixed number $g\ge2$ of good items.
+For example $F(2d-1,d)=\max\{P(2d-1,d),2d+2\}$ when $d\ge4$,
+since then $g=d-1$ and $S(d,g-1)=2$.
+
+\paragraph{Two further sufficient conditions.}
+For $g\ge3$ either of the following tests certifies
+\eqref{eq:exact}. Sorting the entries in increasing order can only
+improve~\eqref{eq:strategy}.
+
+First balance $d$ into $g-1$ entries. Write $x\ge z$ for the two
+largest. Split $x$ as evenly as possible to obtain the $g$
+entries for the grouping strategy. After sorting, the product of the two smallest entries is at most
+$\lfloor x^2/4\rfloor$, the decrease in the binomial sum. The largest
+entry is at least $z$. Hence~\eqref{eq:strategy} gives
+\[
+ \ell\le\lfloor x^2/4\rfloor+\max\{0,z-1\}\quad\Longrightarrow\quad
+ F(n,d)=2d+S(d,g-1).
+\]
+Here the largest entry is always at least one, even if $z=0$.
+
+Alternatively, balance $d-1$ into $g$ entries. For the three
+smallest $a\le b\le c$, increase $c$ by one and sort again.
+This adds $c$ to the binomial sum, leaves two entries with product
+$ab$, and makes the largest at least $c+1$. Thus
+\[
+ ab+c\le\ell\quad\Longrightarrow\quad F(n,d)=P(n,d)+S(d-1,g).
+\]
+It suffices that $(\lfloor(d-1)/g\rfloor+1)^2\le\ell$, since
+$b,c\le a+1$ and $a=\lfloor(d-1)/g\rfloor$.
+
+\begin{corollary}\label{cor:small}
+Equation~\eqref{eq:exact} holds whenever $2\le g\le11$ or
+$14\le g\le17$. It also holds for every $n\le36$ with $g\ge2$.
+\end{corollary}
+\begin{proof}
+If $g=2$ or $d\le2g$ apply Theorem~\ref{thm:range}. Otherwise, when
+$3\le g\le11$, we have $x,z\ge3$ and $\ell\le4$, so the first
+test succeeds. For $14\le g\le17$, we have $6\le\ell\le7$.
+If $2g<d\le3g-2$, then $a=b=c=2$. If $d\ge3g-1$, then
+$x,z\ge4$. These cases follow from the second and first tests,
+respectively. Finally $n\le36$ and $g\ge12$ imply $d\le2g$.
+\end{proof}
+
+\clearpage\subsection{Computing the best grouping bound}\label{sec:min}
+
+In Lemma~\ref{lem:groups} the first two and the last groups may be
+designated in any order, subject only to $u_g\ge1$. Sorting the
+entries afterward can only decrease the bound, since it minimizes
+$u_1u_2$ and maximizes $u_g$ without changing $W$. We optimize over
+ordered lists directly, without imposing any size order.
+
+For $g\ge3$ fix $t=u_1+u_2$. In the positive branch of
+\eqref{eq:strategy}, the first two entries contribute
+$\binom{u_1}2+\binom{u_2}2+u_1u_2=\binom t2$. In the other branch the
+last entry contributes $\binom{u_g}2-u_g+1=\binom{u_g-1}2$.
+Balance the first two entries and separately balance the remaining
+$g-2$ entries, putting a largest of the latter last. Decreasing it by
+one leaves those entries balanced. This choice therefore minimizes
+both branch estimates at once. The minimum in~\eqref{eq:strategy} is
+\begin{equation}\label{eq:computable}
+  2d+\min_{0\le t<d}\max\left\{\binom t2+S(d-t,g-2),\
+                       \ell+S(t,2)+S(d-t-1,g-2)\right\}.
+\end{equation}
+By~\eqref{eq:S}, this requires $O(d)$ arithmetic operations.
+
+\begin{proposition}\label{prop:crit}
+For $g\ge3$ the optimized grouping bound~\eqref{eq:computable}
+equals the lower bound~\eqref{eq:bound} if and only if at least
+one of the two sufficient conditions preceding
+Corollary~\ref{cor:small} holds.
+\end{proposition}
+\begin{proof}
+Only necessity remains. For $g=3$ the first condition always holds.
+Let $g\ge4$ and take entries attaining~\eqref{eq:computable}.
+
+If the grouping bound equals $2d+S(d,g-1)$, merging the first two
+entries must give a balanced partition of $d$ into $g-1$ parts.
+The other branch then requires $\ell\le u_1u_2+u_g-1$.
+If $t=0$, the merged partition has all parts at most one, which
+would give $\ell\le0$. Hence $t\ge1$. Write $x\ge z$ for the two
+largest merged parts. Since $t+u_g\le x+z$ and $\lfloor t^2/4\rfloor$
+increases by at least one per step from $t\ge1$,
+\[
+ \ell\le\lfloor t^2/4\rfloor+u_g-1\le\lfloor x^2/4\rfloor+z-1 .
+\]
+Thus the first condition holds.
+
+If the grouping bound equals $2d+\ell+S(d-1,g)$, decreasing $u_g$ by one
+must give a balanced partition of $d-1$ into $g$ parts. We need
+$u_1u_2+(u_g-1)\le\ell$. For parts at least one, this sum is minimized
+by taking the three smallest and putting the largest of those three
+in the last position, since $ab+c\le ac+b$ for $1\le a\le b\le c$.
+If a part is zero, $ab+c\le1\le\ell$ directly. This gives the
+second condition.
+\end{proof}
+
+\paragraph{The first gap between the two bounds.}
+At $(n,d)=(37,25)$ we have $g=12$ and $\ell=5$. The two terms
+beyond $2d$ in~\eqref{eq:bound} equal $17$. The first condition
+fails because $x=z=3$ gives $\lfloor x^2/4\rfloor+z-1=4$.
+The second fails because $a=b=c=2$ gives $ab+c=6$. By
+Proposition~\ref{prop:crit}, the smallest grouping estimate is at
+least $68$. Taking $t=3$ gives the two branch costs $67$ and $68$,
+so the estimate is exactly $68$. These arguments leave
+\[
+                         67\le F(37,25)\le68.
+\]
+Corollary~\ref{cor:small} rules out such a gap at every smaller $n$.
+The obstruction concerns the bound~\eqref{eq:strategy}. A sharper
+analysis of the same tests or another strategy could still attain $67$.
+
+\clearpage\section{Verification and scope}
+
+The formal proofs use Lean 4.33.1 and its bundled standard library.
+From the \code{lean/} directory of the \repo{}, run
+\code{lake build +Research +Audit}. The following entry points lie
+in namespace \code{HHW.ExactPairs}, with source files under
+\code{Budget/}.
+
+\begin{description}\raggedright
+\item[\normalfont\ttfamily PairBase, PairsLower.]
+\code{Tree} requires distinct labels in the original population at
+every internal node. \code{positive\_step} proves
+Lemma~\ref{lem:compress}, and \code{lower} gives the affine bound.
+
+\item[\normalfont\ttfamily ExactPairs, PairResult.]
+\code{upper} and \code{formula} give the matching upper bound
+and the exact value for $n\ge2d+1$.
+\code{gap}, \code{conjecture\_iff} and \code{smallest} give the
+statements of Corollary~\ref{cor:csz}.
+
+\item[\normalfont\ttfamily PairEven, PairCounting.]
+\code{formula\_even}, \code{four}, \code{six} and \code{half}
+complete Theorem~\ref{thm:sparse}. The proof of \code{six}
+uses the more general counting inequality \code{prefix\_bound}.
+
+\item[\normalfont\ttfamily PairTuran, PairDense, PairShadow.]
+\code{turan\_lower} and \code{shadow\_lower} give the two terms
+of~\eqref{eq:bound} in integer form.
+\code{one\_good\_impossible} and \code{two\_good} handle $g=1,2$.
+\code{odd} gives the exact cost for $n=2d-1$, $d\ge4$.
+
+\item[\normalfont\ttfamily PairGroup, PairProfile, PairRegions.]
+\code{Group.grouped\_sizes} supplies the grouping strategy.
+The theorems \code{joint\_bound}, \code{graph\_exact} and
+\code{shadow\_exact} give the joint lower bound and the two
+sufficient conditions. \code{dense} and \code{sparse} give their
+simplified versions.
+\item[\normalfont\ttfamily PairCoverage.]
+\code{twice} covers $d\le2g$. The theorems \code{few\_good},
+\code{middle\_good} and \code{through\_36} formalize
+Corollary~\ref{cor:small}.
+
+\item[\normalfont\ttfamily PairOptimal.]
+\code{line\_minimum}, \code{line\_attained} and
+\code{line\_upper} give~\eqref{eq:computable}.
+The theorem \code{line\_eq\_iff} proves Proposition~\ref{prop:crit}.
+Finally \code{line\_through\_36} and \code{first\_line\_gap}
+certify the first disagreement and the bounds on $F(37,25)$.
+\end{description}
+
+\paragraph{Independent numerical checks.}
+Run \code{python3 check.py} in the directory containing this paper.
+The script checks all $330$ inputs at $(11,4)$ for legal queries
+and correct recovery. Its maximum path length is ten. It also
+compares the integer expressions~\eqref{eq:bound}
+and~\eqref{eq:computable} at all $2\,926$ parameter pairs
+with $g\ge4$, $d\ge1$ and $n\le80$, checking the latter expression
+independently by enumerating $u_1,u_2,u_g$ in sorted partitions
+and balancing the middle entries.
+
+\paragraph{Preparation.}
+AI assistants contributed to the proofs, implementation and writing.
+This research draft has not undergone journal peer review.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{csz}
+D.~Cariolaro, Z.~Shen and Y.~Zhang.
+\href{https://arxiv.org/abs/1407.3631v1}{Group testing with pools
+of fixed size}. arXiv:1407.3631v1 (2014), Sections~2 and~4.
+\bibitem{leu}
+M.-G.~Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\end{thebibliography}
+\end{document}
