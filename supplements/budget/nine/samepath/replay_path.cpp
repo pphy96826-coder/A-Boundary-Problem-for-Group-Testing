@@ -17,8 +17,8 @@ using namespace std;
 using U = unsigned;
 using V = vector<U>;
 int wt(U x) { return __builtin_popcount(x); }
-U bit(int i) { assert(i>=0 && i<27); return 1u<<i; }
-int C[27][27], stage;
+U bit(int i) { assert(i>=0 && i<30); return 1u<<i; }
+int C[30][30], stage;
 // fresh records whether a negative large query has yet to be charged.
 // It is zero in the unconstrained preliminary calculation.
 struct Fact {
@@ -50,28 +50,34 @@ int A(int n,int d) {
     return min(n-1, (n+3*d-2)/2);
 }
 static_assert(sizeof(unsigned)==4, "requires 32-bit unsigned masks");
-int baseline(int n,int d,int b) {
+int baseline(int n,int d,int b,int fresh) {
     if (n<=d || d==0) return 0;
-    assert(stage && n<=26 && d>0 && d<=8 && b>=0);
-    int v=min(3*d,n)-1;
-    if (b<d) v=A(n,d);
-    if (d<8 && n>=3*d+2) v=max(v,3*d);
+    assert(stage && n<=29 && d>0 && d<=9 && b>=0);
+    int v=0;
+    // At most one negative charge can be added if the flag changes
+    // from zero to one. Use this only after the width proof at (26,8).
+    bool known=(stage==2 && b+1-fresh<=9);
+    if (d<=8 || known) {
+        v=b<d ? A(n,d) : min(3*d,n)-1;
+        if (d<=7 && n>=3*d+2) v=max(v,3*d);
+        if (d==8 && n>=26 && known) v=max(v,24);
+    }
     return max(v, 32-__builtin_clz(C[n][d]-1));
 }
 // At width four the negative answer to any charged test contains an
 // ordinary instance on n-4 items, if feasible. A positive non-singleton
 // answer contains the isolated-pair instance. Optimize over first sizes.
-int width_bound[27][9][11][2];
+int width_bound[30][10][11][2];
 int L(int n,int d,int b,int fresh) {
     if (n<=d || d<=0) return 0;
-    if (stage!=1) return baseline(n,d,b);
-    assert(n<=26 && d<=8 && b>=0 && b<=10);
+    assert(stage>0);
+    assert(n<=29 && d<=9 && b>=0 && b<=10);
     return width_bound[n][d][b][fresh];
 }
 void initialize_width() {
-    for (int n=2;n<=26;++n) for (int d=1;d<n && d<=8;++d)
+    for (int n=2;n<=(stage==2 ? 29:26);++n) for (int d=1;d<n && d<=(stage==2 ? 9:8);++d)
         for (int b=0;b<=10;++b) for (int fresh=0;fresh<=1;++fresh) {
-            int value=baseline(n,d,b);
+            int value=baseline(n,d,b,fresh);
             int split=n-1;
             for (int k=1;k<=4 && k<=n;++k) {
                 int child=b-int(k>=3);
@@ -97,7 +103,7 @@ int markbound(const Fact &s,U bad,int budget) {
     if (f<0) return 0;
     int result=cnt+L(m,f,budget,s.fresh);
     for (U x:s.pools) if (!(bad&x) && wt(x)>2) {
-        assert(stage!=1 || wt(x)<=4);
+        assert(stage==0 || wt(x)<=4);
         int upper=A(m+1-wt(x),f+1);
         int target=L(m+1,f+1,budget+1,s.fresh);
         if (1+upper<target) result=max(result,cnt-1+target-1);
@@ -171,7 +177,7 @@ struct Family {
 // distinct columns and evaluate the OR recurrence, with no effort limit.
 struct Terminal {
     using Word = uint64_t;
-    Word col[26]={};
+    Word col[29]={};
     static int size(Word x) { return __builtin_popcountll(x); }
     explicit Terminal(const V &inputs) {
         assert(!inputs.empty() && inputs.size()<=64);
@@ -185,7 +191,7 @@ struct Terminal {
         if (z>(1<<h)) return false;
         assert(h>=2);
         int half=1<<(h-1);
-        Word a[26];
+        Word a[29];
         int n=0;
         for (Word c:col) {
             c &= rows;
@@ -239,10 +245,10 @@ bool replay(Fact s) {
         s.n--; s.d--; if (wt(x)==2) --s.h;
         return replay(s);
     }
-    if (stage==1) {
+    if (stage) {
         // The width search uses a different but still deterministic
         // order of clauses. Score each item once, then sum over a pool.
-        int scores[26]={};
+        int scores[29]={};
         for (U x:clauses) for(U a=x;a;a&=a-1)
             scores[__builtin_ctz(a)]+=wt(x)==2 ? 1:128;
         auto key=[&](U x) {
@@ -284,14 +290,14 @@ bool replay(Fact s) {
     int z=fam.no(0);
     if (z>(1<<s.h)) { ++capacity; return true; }
     if (z<=1) return false;
-    if (stage==1 && s.h<=6 && where==rows.end()) {
+    if (stage>0 && s.h<=6 && where==rows.end()) {
         ++short_proofs;
         Terminal term(fam.inputs);
         return !term.feasible(~uint64_t(0)>>(64-z),s.h,s.b,s.fresh);
     }
     // An input containing a transversal of d-1 defects leaves a
     // full ordinary one-defect instance. Check all choices explicitly.
-    if (stage==1 && fam.small && s.h<=L(s.n-s.d+1,1,max(s.b-1,0),s.fresh)) {
+    if (stage>0 && fam.small && s.h<=L(s.n-s.d+1,1,max(s.b-1,0),s.fresh)) {
         for (U x:fam.inputs) for (U y=x; y; y&=y-1) {
             U pins=x^(y&-y);
             bool hit=true;
@@ -320,7 +326,7 @@ bool replay(Fact s) {
     ++checked;
     // Every signed reference must be a genuine child proof.
     for (int plus=0;plus<2;plus++) for (U q: plus?r.yes:r.no) {
-        if (!q || q>=bit(s.n) || (stage==1 && wt(q)>4)) return false;
+        if (!q || q>=bit(s.n) || (stage>0 && wt(q)>4)) return false;
         Fact child=s;
         --child.h;
         if (wt(q)>2) {
@@ -339,7 +345,7 @@ bool replay(Fact s) {
     }
     // Enumerate one prefix per column orbit.  Every query is accounted
     // for by count, pins or containment in a verified signed witness.
-    const int cap=s.b ? min(s.n-s.h,stage==1 ? 4:s.n) : 2;
+    const int cap=s.b ? min(s.n-s.h,stage ? 4:s.n) : 2;
     auto cover=[&](auto&& self,int from,U q)->bool {
         int k=wt(q), charge=(k>=3);
         if (q) {
@@ -388,24 +394,26 @@ void load(FILE *in) {
 }
 int main(int argc,char **argv) {
     // Verify every phase in order with separate proof caches.
-    assert(argc==3);
-    for(int i=0;i<=26;i++) for(int j=0;j<=i;j++)
+    assert(argc==4);
+    for(int i=0;i<=29;i++) for(int j=0;j<=i;j++)
         C[i][j]=(j==0 || j==i) ? 1 : C[i-1][j]+C[i-1][j-1];
     for(stage=0;stage<argc-1;stage++) {
-        if (stage==1) initialize_width();
+        if (stage) initialize_width();
         rows.clear();
-        checked=obligations=blocked=capacity=pinned=0;
+        short_proofs=checked=obligations=blocked=capacity=pinned=0;
         FILE *f=fopen(argv[stage+1],"r");
         assert(f);
         load(f);
         fclose(f);
         fprintf(stderr,"loaded %zu hints for phase %d\n",rows.size(),stage);
-        if (stage) {
+        if (stage==2) {
+            if (!replay({29,9,26,9,{},1})) return 1;
+        } else if (stage==1) {
             if (!replay({26,8,23,9,{},1})) return 1;
         } else for(int d=1;d<=8;d++)
             if (!replay({3*d,d,3*d-2,3*d-2,{}})) return 1;
         fprintf(stderr,"passed %d: %lld hint rows, %lld calls, %lld restrictions, %lld counts, %lld pinned\n",stage,checked,obligations,blocked,capacity,pinned);
+        if (short_proofs) fprintf(stderr,"terminal recurrences: %lld\n",short_proofs);
     }
-    if (short_proofs) fprintf(stderr,"terminal recurrences: %lld\n",short_proofs);
-    puts("The same-path obstruction was verified.");
+    puts("Verified the same-path obstruction through (29,9).");
 }

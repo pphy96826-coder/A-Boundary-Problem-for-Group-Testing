@@ -43,11 +43,12 @@ copies. A defective item gives a wholly defective block. A good item
 gives a block with one good member at an unknown position. We express
 the exact minimax height of the expanded problem as a minimum over
 trees on the original items. Each path pays once for every item it
-tests and for every good item it leaves untested. This identity
-gives a long path on which every defective is tested, a sharp
-stabilization bound for one block, and an example where the costs
-of two expansions do not add. The main equivalences are verified
-in Lean.
+tests and for every good item it leaves untested. We characterize
+when the costs of several expansions add after every outside history
+and give a sharp stabilization bound for one block. We also find long
+paths giving each defective a private positive test and bound the cost
+of the positive sibling of a negative answer. The main results are
+verified in Lean.
 \end{abstract}
 
 \section{A formula on the original ground set}
@@ -231,6 +232,149 @@ $p\ge T(\B)$ marks the point at which this second search can no
 longer fit into the spare depth on the other branch.
 
 \clearpage
+\subsection*{When do all expansion costs add?}
+
+Fix $B\subseteq U$. We allow $w_i>0$ only for $i\in B$.
+For a chosen price vector $w$, an \emph{outside history} consists
+of tests on zero-price labels with specified answers. The empty
+history is allowed. Write $\A\subseteq\F$ for the surviving family.
+
+Take $X,Y\in\F$, $x\in X\cap B$, $y\in Y\cap B$, allowing $x=y$.
+Let $A=X\setm\{x,y\}$ and $C=Y\setm\{x,y\}$. Consider the following
+condition for every such choice with $A\ne C$.
+\begin{equation*}
+ \exists\,Z\in\F\setm\{X,Y\},\qquad
+ Z\subseteq X\cup Y,\quad A\subseteq Z\ \text{or}\ C\subseteq Z.
+ \tag{*}\label{eq:third}
+\end{equation*}
+
+\begin{theorem}\label{thm:third}
+Condition~\eqref{eq:third} holds if and only if for every allowed
+price vector and every outside history with $|\A|\ge2$,
+\[
+ T(\Exp_{\C}(\A))=T(\A)+\sum_{i\in U}w_i.
+\]
+It suffices to check unit prices on at most two labels and histories
+using only singletons and pairs.
+\end{theorem}
+\begin{proof}
+Assume~\eqref{eq:third}. In the minimization of~\eqref{eq:main} on
+$\A$, remove tests with predetermined answers. Removal can only
+decrease path costs. At a deepest internal node just two possible
+inputs $X,Y$ remain. Both path lengths are at least $T(\A)$.
+If neither pays the full sum, there are positive-price labels $x\in X$
+and $y\in Y$ untested on their respective paths. The paths have
+the same tests, and the last one distinguishes $X,Y$, so $A\ne C$.
+Every earlier negative pool misses $X\cup Y$ and every earlier
+positive pool meets both $A$ and $C$. This also holds in the outside
+history. Thus $Z$ reaches that node, a contradiction. The upper
+bound follows from an ordinary optimal tree.
+
+Conversely, suppose~\eqref{eq:third} fails. Give price one to each
+distinct label in $\{x,y\}$ and zero elsewhere. Require negative
+singletons outside $X\cup Y$ and positive pools $\{i,j\}$ for every
+$i\in A$, $j\in C$. A survivor must contain $A$ or $C$, since
+otherwise it misses one of these pools. Exactly $X,Y$ remain.
+Testing one item of $A\mathbin{\triangle}C$ distinguishes them,
+and each path saves at least one unit of price. This violates
+the displayed identity.
+\end{proof}
+
+\begin{corollary}\label{cor:full}
+For $B=U$ and $\F$ a family of $d$-sets, $d\ge1$, universal addition
+holds exactly for a complete $d$-layer on its support.
+\end{corollary}
+\begin{proof}
+Set $x=y$ in~\eqref{eq:third}. For distinct $X,Y$ containing $x$,
+the third set must omit $x$ by cardinality. This is exchange
+at every label. By~\cite[Section 2]{pairs} the family consists of
+complete layers on disjoint supports. For $d\ge2$ two different
+supports would give $X,Y$ with $A\ne C$ but no possible third set
+in $X\cup Y$. For $d=1$ the union already forms one layer.
+Conversely, assume a complete layer. Interchanging the two sides
+if necessary, choose $a\in C\setm A$. Take $i=y$ if $y\in X$ and $i=x$ otherwise.
+The set $(X\setm\{i\})\cup\{a\}$ contains $A$, differs from $X$
+and omits $y$, as required.
+\end{proof}
+
+\paragraph{Why one label at a time gives a different answer.}
+The family $\{\{a,b\},\{c,d\}\}$ from Section~1 satisfies exchange
+separately at every label. With $x=a$ and $y=c$, the visible sets
+are $\{b\}$ and $\{d\}$. No third input exists. Thus simultaneous
+addition fails even for two blocks of size two.
+
+\paragraph{Lean declarations.}
+With the setup of Section~5 run \code{lake build +Multi.Physical}.
+In \code{HHW.Clique.Multi}, the statements \code{physical\_iff}
+and \code{physical\_pairs\_iff} give Theorem~\ref{thm:third},
+while \code{physical\_full\_iff} gives Corollary~\ref{cor:full}.
+The statement \code{layout\_exists} constructs disjoint blocks
+for each price vector.
+
+\clearpage
+\subsection*{Which labels can carry a price together?}
+
+Call a set $B$ of labels \emph{admissible} if it has the universal
+addition property of Theorem~\ref{thm:third}. The admissible sets
+are exactly the cliques of a graph. Take as vertices the labels $x$
+with $\{x\}$ admissible and join $x,y$ if $\{x,y\}$ is admissible.
+Indeed each instance of~\eqref{eq:third} uses at most two labels
+of $B$. The graph can therefore be constructed by inspecting
+pairs of labels, pairs of candidate inputs and possible third inputs.
+
+\begin{theorem}\label{thm:edge}
+Suppose $d=2$ and let $G$ be the simple undirected graph whose
+edges are the possible defective pairs. Then $B$ is admissible
+exactly when the union of the open neighborhoods
+\[
+              N_G(B)=\bigcup_{x\in B}\{i:\{x,i\}\in E(G)\}
+\]
+is a clique of $G$.
+\end{theorem}
+\begin{proof}
+Write $xi$ for the edge $\{x,i\}$. Suppose $B$ is admissible.
+For $x\in B$, two distinct edges $xi,xj$ force $ij$ by
+\eqref{eq:third} with both protected labels equal to $x$.
+Now take edges $xi,yj$ with $x,y\in B$ and $i\ne j$. If $i=y$
+or $j=x$ we already have $ij$. Otherwise the visible parts are
+$\{i\}$ and $\{j\}$. A third edge satisfying~\eqref{eq:third}
+must be $ij$, $iy$ or $xj$. Either of the last two forces $ij$
+by the preceding observation at $y$ or $x$.
+
+Conversely, assume $N_G(B)$ is a clique. Take $X=xi$ and $Y=yj$
+in~\eqref{eq:third}. After interchanging the inputs if necessary
+we have $j\in C\setm A$, so $j\notin X$. If $i\ne y$, take $ij$
+as the third edge. If $i=y$, both $x,j$ are neighbors of $y$ and
+$xj$ works.
+\end{proof}
+
+\begin{corollary}\label{cor:realize}
+Every finite simple graph $H$ without isolated vertices occurs
+as the graph of admissible labels, even for two defectives.
+\end{corollary}
+\begin{proof}
+Give each vertex $u$ of $H$ a new private leaf $x_u$ and use the
+edges of the resulting graph $G$ as the possible defective pairs.
+No original vertex is admissible by itself, since its neighbors include
+both its leaf and an original neighbor, which are nonadjacent.
+For any collection of leaves the union of their neighborhoods is
+exactly the corresponding collection of original vertices. Apply
+Theorem~\ref{thm:edge}.
+\end{proof}
+
+Consequently, finding the largest admissible set suffices to find
+the clique number of an arbitrary nonempty graph. First add a vertex
+joined to every original vertex. This removes isolated vertices and
+increases the clique number by one. The candidate pairs above can
+also be specified by positive pools. For each forbidden pair prescribe
+its complement as positive, thereby excluding just that pair.
+
+\paragraph{Lean declarations.}
+Run \code{lake build +Multi.Edges}. In \code{HHW.Clique.Multi},
+the statements \code{edge\_physical\_iff} and \code{realize\_graph}
+prove Theorem~\ref{thm:edge} and Corollary~\ref{cor:realize}.
+
+\clearpage
 \section{A long path that tests every defective}
 
 Let $0\le d<n$ and let $\R$ be a list of prescribed positive pools.
@@ -308,6 +452,84 @@ either child works.
 \end{proof}
 
 \clearpage
+\subsection*{Private positive tests}
+
+The last negative answer plays a role in the conversion of
+Hwang, Song and Du~\cite{hsd} from a known count to an upper bound.
+See Allemann~\cite[Lemmas 1.10 and 2.3]{allemann}. We use the
+same observation for paths, then keep all newly excluded items at
+an arbitrary negative test.
+
+A tree is \emph{pruned} if both outcomes are possible at every test.
+A \emph{private witness} for $i\in D$ is a positive pool $P$ with
+$P\cap D=\{i\}$. The prescribed pools in $\R$ also count.
+Truncate $\tau$ at each node reached by at most one possible input.
+Keep other tests even when their answers are predictable. Write $b$
+for the height after truncation.
+
+\begin{theorem}\label{thm:private}
+Some input has a path in the original tree of length at least
+$b\ge T(\F)$ on which every defective has a private witness.
+In a pruned tree one can take a deepest path. In the full layer
+the covering condition in the minimax formula of Section~3 can be
+replaced by the private witness condition.
+\end{theorem}
+\begin{proof}
+The truncated tree solves the problem. At any node whose positive
+child identifies an input $D$ and whose negative child is feasible,
+take a negative input $D'$ at that node and $j\in D'\setm D$.
+Every earlier negative pool avoids $j$. If $i\in D$ lacks a private
+witness through the current test, replacing $i$ by $j$ in $D$ keeps
+all positive and negative answers and contradicts identification.
+Use the positive child of a deepest internal node after truncation.
+Both children identify inputs, since the parent admits at least two.
+The original continuation preserves the witnesses. When $b=0$,
+the same replacement at the root can use any $j\notin D$, since
+$d<n$. In a pruned tree truncation changes nothing.
+\end{proof}
+
+\begin{theorem}\label{thm:sib}
+Suppose test $r$ on the path of $D$ is negative and newly excludes
+$e\ge1$ items. If $m\ge1$ defectives lack private witnesses so far,
+then the original tree height $H$ satisfies
+\begin{equation*}
+ H\ge r+m-1+\lceil\log_2 e\rceil.
+\end{equation*}
+\end{theorem}
+\begin{proof}
+Let $S$ consist of these $m$ defectives. Let $E$ contain the
+items in the current pool that occurred in no earlier negative pool. Each $(D\setm\{i\})\cup\{j\}$ with $i\in S$, $j\in E$
+reaches the positive sibling. The exact cost on this family is
+$m-1+\lceil\log_2 e\rceil$. Indeed, $S$ forms one expanded block
+of a label always good, and $E$ contains a single unknown defective.
+By Theorem~\ref{thm:main} the block costs $m-1$ on every path.
+The remaining task takes $\lceil\log_2 e\rceil$ tests by counting
+and binary search.
+\end{proof}
+
+For instance, $m=5$ and $e=4$ force six tests in the sibling, while
+counting its twenty displayed inputs gives five.
+
+\paragraph{Sharpness at consecutive negative tests.}
+Let $a$ count the defectives with a private witness in $\R$, so
+$a=0$ for the full layer. Suppose the $k$th negative answer is
+preceded by $t$ positives with $a+t<d$. Since $r=k+t$ and
+$m\ge d-a-t$, that test newly excludes at most
+\[
+                      2^{H-d+1+a-k}
+\]
+items. Equality can hold at every negative test on one path.
+Fix $d,b\ge1$ and start with one defective among $2^b$ labels.
+Expand one label $x$ to a block of size $d$. This gives the exact
+$d$-layer with all internal pairs of the block prescribed positive.
+By Lemma~\ref{lem:free} the optimum is $H=b+d-1$.
+Use binary search on the original labels, testing a half that avoids
+$x$ whenever $x$ is still possible. Once another defective label is
+found, locate the good member of the block in at most $d-1$ tests.
+On the input with the whole block defective, $a=t=0$ and the $k$th
+negative excludes exactly $2^{b-k}$ new items for $1\le k\le b$.
+
+\clearpage
 \section{The size of prescribed positive pools}
 
 Here we consider the pools used to \emph{specify} a family in advance.
@@ -343,36 +565,36 @@ supports, both of size $d$.
 
 \section{Verification}
 
-In the \repo{}, use Lean 4.33.1 and run the following from \code{lean/}.
+In the \repo{}, run the following from \code{lean/} with Lean 4.33.1.
 \begin{verbatim}
-lake build +Multi.Deepest +Clique.Schedule +Clique.Width
+lake build +Multi.Deepest +Multi.Private +Clique.Schedule +Clique.Width
 \end{verbatim}
-The declarations for Theorem~\ref{thm:main} belong to the namespace
-\code{HHW.Clique.Multi}. The theorem \code{priced\_iff\_plan} relates
-path costs to a local rule that spends one unit of a label's price
-at a time. The theorem \code{expansion\_iff} relates these costs to
-physical testing for every integral height budget.
-The declarations \code{free\_pricing\_iff} and \code{free\_expansion\_iff}
-give the transfer at the full additive budget. The statement
-\code{restrict\_depth} converts a bound on covering paths to an
-ordinary bound. The theorem \code{covered\_minimax} uses the concrete
-Boolean-vector model and the minimax value $M$ from~\cite{main}.
-The theorems \code{deepest\_path} and \code{deepest\_cover} verify
-Proposition~\ref{prop:deep} with and without prior pools.
+In \code{HHW.Clique.Multi}, \code{priced\_iff\_plan} and
+\code{expansion\_iff} give Theorem~\ref{thm:main} for every
+height budget via local payments. The results
+\code{free\_pricing\_iff} and \code{free\_expansion\_iff} handle
+the additive budget. For covering paths in the model
+of~\cite{main}, see \code{restrict\_depth}, \code{covered\_minimax},
+\code{deepest\_path} and \code{deepest\_cover}.
+The statements \code{private\_path},
+\code{private\_deepest} and \code{private\_minimax} give
+Theorem~\ref{thm:private}. For Theorem~\ref{thm:sib},
+\code{sibling\_bound} proves $e2^{m-1}\le 2^{H-r}$ on the
+positive branch, and \code{swaps\_iff} proves exactness on the
+subfamily of replacements.
 
-In the namespace \code{HHW.Clique}, \code{schedule\_iff} and
-\code{stabilization} give the two assertions of
-Proposition~\ref{prop:prefix}, while \code{Width.realizable\_iff}
-gives Proposition~\ref{prop:width}. The illustrative examples
-are proved here on paper.
+In \code{HHW.Clique}, \code{schedule\_iff} and
+\code{stabilization} give Proposition~\ref{prop:prefix}.
+The statement \code{Width.realizable\_iff} gives
+Proposition~\ref{prop:width}. The examples are proved on paper.
 
 \paragraph{Scope and preparation.}
-These results apply to exact recovery with noiseless adaptive OR tests.
-They do not settle the asymptotic individual-testing boundary.
-AI assistants contributed to the exploration, proofs, implementation
-and writing. This is a research draft. No priority claim is made.
+The asymptotic individual-testing boundary remains open here.
+AI assistants contributed to the proofs, implementation and writing.
+This research draft makes no priority claim.
 
-\begin{thebibliography}{9}
+\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
 \bibitem{pairs}
 pphy96826-coder.
 \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for individual testing
@@ -382,5 +604,15 @@ pphy96826-coder.
 \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
 Hu--Hwang--Wang conjecture in adaptive group testing}}.
 Companion paper.
+\bibitem{hsd}
+F.~K. Hwang, T.~T. Song and D.~Z. Du.
+\href{https://doi.org/10.1137/0602045}{Hypergeometric and generalized
+hypergeometric group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 426--428.
+\bibitem{allemann}
+A.~Allemann.
+\href{https://publications.rwth-aachen.de/record/59084}{\emph{Improved
+Upper Bounds for Several Variants of Group Testing}}.
+Doctoral dissertation, RWTH Aachen, 2003.
 \end{thebibliography}
 \end{document}

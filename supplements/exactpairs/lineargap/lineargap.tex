@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={A linear gap for two graph bounds in adaptive pair testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Uniform discrepancy and weighted graph partitions},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}A linear gap in adaptive pair testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\source}{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}
+\newcommand{\e}{\mathrm{e}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries A linear gap for two graph bounds\\in adaptive pair testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.8em}
+\begin{abstract}
+Each query tests two distinct items and reports whether at least one is
+defective. The numbers of good and defective items are known. Let $g$
+be the good count. The maximum of two lower bounds from the graph
+of positive answers can underestimate the optimal worst-case cost by
+at least $(13g-147\sqrt g-200)/378$ tests. This holds for an explicit
+defective count for each $g\ge3$. The largest discrepancy at fixed
+$g$ therefore grows linearly in $g$. The lower and upper limits of the ratio to $g$ lie
+between $13/378$ and $(3-2\sqrt 2)/2$. The lower bound uses two
+partitions on a single path and is verified in Lean.
+\end{abstract}
+
+\section{The discrepancy}
+
+There are $g\ge3$ good items and $d\ge1$ defective items.
+Write $F(g+d,d)$ for the minimum worst-case number of adaptive
+tests identifying all defective items. Each test queries two distinct
+items and is negative exactly when both are good. Items may be reused.
+
+Set $c(u)=u(u-1)/2$ for any integer $u$ and let $S(v,m)$ denote the
+minimum of $\sum_{i=1}^m c(u_i)$ over nonnegative integers of sum
+$v$. Moving a unit from a largest to a smallest part decreases the
+sum if the two differ by at least two. Thus the minimum is attained
+by balanced parts, and
+\begin{equation}\label{balance}
+ S(v,m)=qv-mc(q+1)\qquad(mq\le v\le m(q+1)).
+\end{equation}
+With $\ell=\lfloor g/2\rfloor-1$, the two bounds of~\cite{pairs} are
+\begin{equation}\label{profiles}
+ T=2d+S(d,g-1),\qquad R=2d+\ell+S(d-1,g),\qquad L=\max\{T,R\}.
+\end{equation}
+We ask how far $L$ can fall below $F$. Let
+$\Delta(g)=\max_{d\ge1}\{F(g+d,d)-L(g,d)\}$.
+
+\begin{theorem}\label{linear}
+For each $g\ge3$, let $q$ be the unique positive integer with
+\[
+ a_q\le g<a_{q+1},\qquad a_q=q^2+\lfloor 3q/2\rfloor+1.
+\]
+For every $qg+1\le d\le(q+1)(g-1)$ we have
+\begin{equation}\label{bounds}
+ \frac{13g-147q-200}{378}\le F(g+d,d)-L(g,d)\le\Delta(g)\le\ell .
+\end{equation}
+This interval contains $d=qg+1$. In particular,
+$\Delta(g)\ge g/32$ for every $g\ge16\,384$.
+\end{theorem}
+
+\section{A graph partition with marked vertices}
+
+For a simple graph $J$, let $\e(J)$ count edges and $\alpha(J)$
+be the independence number. For $U\subseteq V(J)$ write
+$\e_J(U)=\e(J[U])$ and let $m_J(U)=c(|U|)-\e_J(U)$ be its number
+of missing edges. For a nonnegative integer $q$ put
+\[
+ P_q(t)=c(t-q),\qquad c(t)=qt-c(q+1)+P_q(t).
+\]
+The penalty $P_q(t)$ is nonnegative even for $t<q$.
+
+\begin{lemma}\label{peel}
+Mark some vertices of $J$. At each step choose a vertex $v$ minimizing
+its current degree plus its mark $b(v)\in\{0,1\}$. Remove its closed
+neighborhood $I$ and record the pair $(I,v)$. Write $s=|I|$ at
+this step. With $M$ the initial number of marked vertices, the
+resulting pairs satisfy
+\begin{equation}\label{priced}
+ \sum_{(I,v)}\bigl(c(s+b(v))+m_J(I)\bigr)\le\e(J)+M .
+\end{equation}
+The recorded vertices are independent.
+\end{lemma}
+\begin{proof}
+Each $u\in I$ has current degree plus mark at least $s-1+b(v)$.
+When summing over $I$, subtract $\e_J(I)$ to count the removed
+edges only once. The edges and marks removed cost at least
+\[
+ s(s-1+b(v))-\e_J(I)=c(s+b(v))+m_J(I).
+\]
+All neighbors of $v$ still present are removed with it. This proves
+both assertions.
+\end{proof}
+
+Here are the two forms we need. Let $G\subseteq K$ be simple graphs
+on a common vertex set. Suppose $Y,Z,C,B$ are sets of vertices with
+\[
+ Y=Z\mathbin{\dot\cup} C,\quad C\subseteq B,\quad
+ Z\text{ independent in }G,\quad
+ \alpha(G[Y])\le g,\quad \alpha(K[B])\le g-1 .
+\]
+For integers $q\ge1$ and $0\le p\le 2q$ define
+\begin{align*}
+ \delta&=\e_G(Y)+g c(q+1)-q|Y|,\\
+ \lambda&=\e_K(B)+(g-1)c(p+1)-p|B|.
+\end{align*}
+
+\paragraph{The earlier partition.}
+Apply Lemma~\ref{peel} to $G[C]$, marking the vertices with
+a neighbor in $Z$. Let $r$ be the number of recorded pairs.
+We have $r\le g$. Unmarked recorded vertices can be added to $Z$,
+so at most $g-|Z|$ are unmarked. Thus
+$\sum_{(I,v)}(|I|+b(v))+(g-r)\ge |Y|$.
+Use these augmented block sizes and $g-r$ additional parts of size
+one. Since $\e_G(C)+M\le\e_G(Y)$, expanding $c$ in~\eqref{priced}
+gives
+\begin{equation}\label{early}
+ (g-r)c(q)+\sum_{(I,v)}\bigl(P_q(|I|+b(v))+m_G(I)\bigr)\le\delta .
+\end{equation}
+
+\paragraph{The terminal partition.}
+Apply the unmarked procedure to $K[B]$, obtaining blocks $H$.
+There are at most $g-1$ of them. Pad with empty parts to $g-1$
+if necessary. Let $P=\sum_H P_p(|H|)$, let $m=\sum_Hm_K(H)$,
+and let $e_\times$ count edges of $K[B]$ between distinct blocks.
+Equation~\eqref{priced} gives $P+m\le\lambda$. Counting edges directly
+gives $\lambda=P-m+e_\times$. In particular
+\begin{equation}\label{late}
+                 e_\times+2P\le2\lambda .
+\end{equation}
+
+\section{Comparing the partitions}
+
+\begin{proposition}\label{compare}
+Under the preceding assumptions,
+\begin{equation}\label{twoslope}
+ 31q^2+6p\le126\delta+252\lambda+16qp+2p^2+39q+36 .
+\end{equation}
+In particular for $p=q$,
+\begin{equation}\label{oneslope}
+ 13q^2-33q-36\le126\delta+252\lambda .
+\end{equation}
+\end{proposition}
+\begin{proof}
+If $r<g$ then $\delta\ge c(q)$ by~\eqref{early}. This implies
+\eqref{twoslope} since $32q^2-24q\ge0$ and $16qp\ge6p$.
+Suppose $r=g$. Some earlier block $I$ occupies at most half of
+each terminal block. Otherwise, assigning each earlier block to a
+terminal block in which it holds a strict majority would inject $g$
+blocks into at most $g-1$.
+
+Write $s=|I|$ and $b=b(v)$ for its recorded mark. For $u\in I$
+write $H_u$ for its terminal block. Every vertex of $I\setminus H_u$
+either misses $u$ in $G$ or gives an edge from $u$ to a different
+terminal block in $K[B]$. Hence
+\[
+ s-|I\cap H_u|\le s-1-\deg_{G[I]}(u)+\deg_{K[B]}(u)-\deg_{K[H_u]}(u).
+\]
+Choose $u$ minimizing the right side and set $t=|H_u|$.
+Its value is at most $(2m_G(I)+2e_\times)/s$. Since
+$|I\cap H_u|\le t/2$, we have
+\[
+ s^2-st/2\le2m_G(I)+2e_\times .
+\]
+Combining this with~\eqref{early} and~\eqref{late} gives
+\begin{equation}\label{cost}
+ 2\delta+4\lambda\ge
+    2P_q(s+b)+4P_p(t)+s^2-st/2 .
+\end{equation}
+
+For clarity, put $z=q-b$ and let $W$ be the right side
+of~\eqref{cost}. Completing the squares gives
+\begin{align*}
+ 63W={}&31z^2+23z-16zp-2p^2-10p-44\\
+ &+\frac{63(8s-4z-2-t)^2+(63t-64p-4z-34)^2}{32}.
+\end{align*}
+The polynomial on the first line is smaller at $z=q-1$ than
+at $z=q$, since the difference is $62q-16p-8>0$.
+At $z=q-1$ it equals $31q^2-39q-16qp-2p^2+6p-36$.
+We obtain~\eqref{twoslope}, and~\eqref{oneslope} follows by substitution.
+\end{proof}
+
+\section{From graph excesses to test counts}
+
+Consider a tree of height $h$. Prune queries whose answer is
+predetermined and follow positive answers. Record the queried pairs
+as edges on the item set $V$. No edge repeats, and at every prefix
+the possible good sets are precisely the independent $g$-sets.
+
+In the terminal graph $K$ there is a unique independent $g$-set $A$.
+Put $B=V\setminus A$. Every vertex of $B$ has at least two neighbors
+in $A$, since otherwise it could replace one of its members.
+Also $\alpha(K[B])\le g-1$. Thus
+\begin{equation}\label{suffix}
+                    h\ge 2d+\e_K(B).
+\end{equation}
+
+Let $G$ be the graph immediately before its independence number
+first drops to $g$. A single edge lowers this number by at most
+one, so $\alpha(G)=g+1$ and both endpoints of the next edge lie
+in every maximum independent set. Delete the fewest possible
+vertices, say $r_0$, leaving exactly one independent $(g+1)$-set
+$X$ intact. The omission bound of~\cite[Lemma~4.2]{pairs}
+gives $h-\e(G)\ge r_0+\lceil(g+1)/2\rceil$. Its hypotheses hold
+because every independent $g$-set of $G$ is still possible.
+The bound charges separately for isolating a maximum independent
+set and locating the omitted item within it.
+
+Set $Y=V\setminus X$. Every vertex of $Y$ has a neighbor in $X$,
+and each undeleted one has at least two by uniqueness. Furthermore,
+$\alpha(G[Y])\le g$ since the next edge is internal to $X$.
+As $|Y|=d-1$, we obtain
+\begin{equation}\label{prefix}
+ h\ge 2(d-1)-r_0+\e_G(Y)+r_0+\lceil(g+1)/2\rceil
+   =2d+\ell+\e_G(Y).
+\end{equation}
+These are the graph inequalities underlying~\eqref{profiles}.
+To compare them, use $Z=Y\cap A$ and $C=Y\cap B$. In particular
+$Z$ is independent in $G$ because $G\subseteq K$.
+
+Define the two supporting lines
+\[
+ T_p=2d+pd-(g-1)c(p+1),\qquad
+ R_q=2d+\ell+q(d-1)-gc(q+1).
+\]
+Equations~\eqref{suffix} and~\eqref{prefix} give
+$\lambda\le h-T_p$ and $\delta\le h-R_q$.
+Proposition~\ref{compare} now gives the following bound.
+
+\begin{theorem}\label{universal}
+For all integers $q\ge1$ and $0\le p\le2q$,
+\[
+ 378F(g+d,d)\ge
+ 126R_q+252T_p+31q^2-16qp-2p^2-39q+6p-36 .
+\]
+In particular, for $qg+1\le d\le(q+1)(g-1)$,
+\begin{equation}\label{common}
+ 378F(g+d,d)\ge126R+252T+13q^2-33q-36 .
+\end{equation}
+\end{theorem}
+The last assertion uses $p=q$ and~\eqref{balance}. Write
+$Q=q(q+3)$. On the same interval,
+\begin{equation}\label{diff}
+                      2(R-T)=2\lfloor g/2\rfloor-2-Q .
+\end{equation}
+At $g=Q+2$ or $Q+3$ the two bounds coincide and the discrepancy
+is at least $(13q^2-33q-36)/378$.
+
+\section{A witness for every good count}
+
+\begin{proof}[Proof of Theorem~\ref{linear}]
+The sequence $a_q$ starts at three and is strictly increasing.
+Our choice gives $q^2\le g$ and $q+2\le g$, so
+$qg+1\le(q+1)(g-1)$. Write $F=F(g+d,d)$ and $\eta=g-Q$.
+The definition of $a_q$ implies
+\[
+                \tfrac12-\tfrac32 q\le\eta\le\tfrac12q+\tfrac52 .
+\]
+Subtracting~\eqref{common} from $13g+378L$ gives
+\[
+ 13g-378(F-L)\le
+ 72q+13\eta+36+126(L-R)+252(L-T).
+\]
+If $T\ge R$, equation~\eqref{diff} bounds the right side by
+$72q-50\eta+225\le147q+200$. If $R\ge T$, the corresponding
+bound is $72q+139\eta-216\le(283q+263)/2\le147q+200$.
+
+For the upper bound, the grouping strategy of~\cite[Lemma~5.1]{pairs}
+uses nonnegative integers $u_1,\ldots,u_g$ of sum $d$, with
+$u_g\ge1$, and has cost at most
+\[
+ 2d+\sum_i c(u_i)+\max\{u_1u_2,\ell-u_g+1\}.
+\]
+Set $u_1=0$ and balance $d$ over the remaining $g-1$ parts with
+a largest part last. This gives $F\le T+\ell\le L+\ell$ for every
+$d\ge1$. The discrepancies at fixed $g$ are bounded integers, so
+their maximum exists.
+
+Finally, for $g\ge128^2$, we have $128q\le g$.
+Since $13-147/128-200/128^2>378/32$, the claimed linear estimate
+follows.
+\end{proof}
+
+For example, $g=16\,384$ gives $q=127$. At $d=2\,080\,769$,
+the explicit lower bound in~\eqref{bounds} gives at least $514$
+additional tests beyond $L$.
+
+\section{A uniform upper bound}
+
+The same grouping construction gives a sharper leading constant.
+We give the integer estimate first.
+
+\begin{proposition}\label{upper}
+For $g\ge5$, let
+\[
+ r=\lfloor\sqrt\ell\rfloor,\qquad
+ t=\lfloor 2\sqrt\ell\rfloor,\qquad
+ j=\max\{i\ge0:i(i+3)\le2\ell\},
+\]
+where $i$ ranges over integers. Then
+\[
+                     \Delta(g)\le\max\{r,c(t-j)\}.
+\]
+\end{proposition}
+\begin{proof}
+Write $W=\sum_i c(u_i)$ for the binomial sum in the grouping
+construction used above. If $d\le rg-2$, balance $d-1$ over $g$
+parts. At least three of these parts have size at most $r-1$.
+Use two of them first and increase the third by one to make the
+last part. Now $W=S(d-1,g)+u_g-1$ and
+$u_1u_2+u_g-1\le (r-1)^2+r-1\le\ell$, giving $F\le R$.
+
+If $d>t(g-1)$, balance $d$ over $g-1$ parts and split a largest
+part $x$ as evenly as possible into the first two entries. Use a
+positive remaining part last. Here
+$u_1u_2=\lfloor x^2/4\rfloor\ge\ell$ since $x\ge t+1$, and
+$W=S(d,g-1)-u_1u_2$. Thus $F\le T$.
+
+It remains to consider $rg-1\le d\le t(g-1)$. We have
+$2r\le t\le 2r+1$ and $0\le e:=\ell-\lfloor t^2/4\rfloor\le r$.
+Balance the first two entries with sum $t$ and the other $g-2$
+with sum $d-t>0$, putting a largest of the latter entries last.
+Reducing this last entry by one preserves balance among the latter
+entries. The two terms of the grouping bound are therefore
+\begin{align*}
+ A&=2d+c(t)+S(d-t,g-2),\\
+ B'&=2d+\ell+S(t,2)+S(d-t-1,g-2).
+\end{align*}
+Set $p=\lfloor(d-t-1)/(g-2)\rfloor$. We have $r-1\le p\le t-1$.
+Indeed $d-t-1\ge r(g-2)-3\ge(r-1)(g-2)$, while
+$d-t-1<t(g-2)$. Both sums with $g-2$ parts use the same supporting
+slope $p$ in~\eqref{balance}. Substitution gives
+\[
+ A=T_p+c(t-p),\qquad A-B'=p-e,\qquad
+ B'=R_p+\left\lfloor\frac{(t-2p-1)^2}{4}\right\rfloor .
+\]
+For $p=r-1$ the last correction is at most one and $A-B'\le r-1$,
+so $F\le L+r$. Otherwise $A\ge B'$ and $F\le A$. The two supporting
+lines give
+\[
+ F-L\le c(t-p)-\max\{0,\ell-p(p+3)/2\}.
+\]
+For $r\le p\le j$ the right side increases with $p$, since its
+forward difference up to $j$ is $2p+3-t>0$. For $p>j$ it is
+$c(t-p)\le c(t-j)$. This proves the proposition.
+\end{proof}
+
+Since $t=\sqrt{2g}+O(1)$ and $j=\sqrt g+O(1)$, we conclude that
+\[
+ \frac{13}{378}\le
+ \liminf_{g\to\infty}\frac{\Delta(g)}g
+ \le\limsup_{g\to\infty}\frac{\Delta(g)}g
+ \le\frac{3-2\sqrt2}{2}.
+\]
+The two constants are approximately $0.03439$ and $0.08579$.
+Whether the normalized gap converges remains open in this analysis.
+
+\paragraph{Formal verification.}
+The \href{\source/tree/main/lean/Budget}{Lean sources} use natural
+numbers and double all graph excesses. In the namespace
+\code{HHW.ExactPairs}, \code{two\_slope\_bound} and
+\code{quadratic\_profile} in \code{RainbowQuadratic} prove
+Theorem~\ref{universal}. The module \code{RainbowLinearGap} contains
+\code{gap\_window}, \code{gap\_upper}, \code{linear\_gap} and
+\code{linear\_gap\_32}. These prove the finite inequalities
+in Theorem~\ref{linear}, with existence of an exact optimal height at
+the specified witness. Proposition~\ref{upper} and the limiting estimates
+are proved on paper. All statements concern tests of exactly two
+items.
+
+\paragraph{Preparation.}
+AI assistants contributed to the proofs, implementation and writing.
+This research draft has not undergone journal peer review.
+
+\begin{thebibliography}{9}
+\bibitem{pairs}
+pphy96826-coder.
+\href{\source/tree/main/supplements/exactpairs}{Adaptive group
+testing with exactly two items per test}. Research draft,
+Sections~4--5.
+\end{thebibliography}
+\end{document}

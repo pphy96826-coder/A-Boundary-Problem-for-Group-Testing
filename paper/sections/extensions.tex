@@ -3,7 +3,7 @@
 For $n\ge27$, equation~\eqref{eq:strict} already excludes optimality
 of individual testing when $n\ge3d$. The remaining question is whether
 $n<3d$ always suffices. We first give an equivalent sequence of lower
-bounds, then verify four of them.
+bounds, then verify them through $t=\LastD$.
 
 \subsection{How one lower bound determines a whole range}
 
@@ -53,148 +53,134 @@ unbounded. For any fixed $d$ take one with $t\ge d$ and apply
 Theorem~\ref{thm:endpoint}.
 \end{proof}
 
-\subsection{Four more finite certificates}
+\subsection{Finite certificates beyond the counterexample}
 
 \begin{proposition}\label{prop:extendedlower}
-The additional finite lower bounds are
-\[
-     \M(28,9)\ge26,\quad \M(31,10)\ge29,\quad
- \M(34,11)\ge32,\quad \M(37,12)\ge35 .
-\]
+For $10\le t\le\LastD$, the instance $(n,d)=(3t-2,t-1)$ satisfies
+$\M(n,d)\ge n-2$.
 \end{proposition}
 
-Table~\ref{tab:more} lists the Lean certificates. Row counts
-include the root. A witness cites an earlier claim to exclude a
-family of queries. The column headed \emph{Prior} counts rows derived
-from previous tables. The triple column gives the row for the positive
-branch restricted to a specified triple.
+Table~\ref{tab:more} gives the excluded height, total row count
+including the root, number of rows derived from prior tables and
+number of branch witnesses. The last four columns identify rows for
+two positive pools meeting once, two disjoint positive triples,
+one positive triple and the unrestricted instance. Repeated row prefixes refer to distinct namespaces.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Lower-bound tables beyond the first counterexample. The
-budget is the height excluded at the root.}\label{tab:more}
+\caption{Lower-bound certificates for $(3t-2,t-1)$. Row numbers
+start at zero in each certificate.}\label{tab:more}
 \medskip
-\begin{tabular}{@{}lrrrrll@{}}
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}lrrrrllll@{}}
 \toprule
-Instance & Budget & Rows & Witnesses & Prior & Triple & Root\\
+Instance & Budget & Rows & Prior & Witnesses & Crossing & Disjoint & Triple & Root\\
 \midrule
-$(28,9)$ & 25 & $1\,945$ & $6\,454$ & 0 & \code{s1943} & \code{s1944}\\
-$(31,10)$ & 28 & $910$ & $3\,772$ & 210 & \code{w908} & \code{w909}\\
-$(34,11)$ & 31 & $966$ & $5\,218$ & 166 & \code{v964} & \code{v965}\\
-$(37,12)$ & 34 & $4\,958$ & $27\,162$ & 996 & \code{w4956} & \code{w4957}\\
+\EndpointData
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{proof}[Verification of Proposition~\ref{prop:extendedlower}]
-For $(28,9)$, the negative child of any query of size at most two
-contains a copy of $(26,9)$, excluded at height $24$ by row
-\code{s384}. For a larger query choose a triple within it and restrict
-the positive child to inputs hitting the triple. Row \code{s1943}
-excludes that family at height $24$. This proves row \code{s1944}.
-
-The other roots have the same proof. Take $(n,d)$ from the last three
-lines of Table~\ref{tab:more}, in order whenever we list three rows.
-The two tables with prefix \code{w} have separate namespaces
-\code{Longer.ElevenRows} and \code{Scale.Rows37}.
-Suppose a tree of height $n-3$ exists. If the first query has size
+Suppose a tree of height $n-3$ exists. For a first query of size
 one or two, its negative child contains $(n-2,d)$ at height $n-4$.
-By~\eqref{eq:descent} this would give a tree of height $n-6$ for
-$(n-3,d-1)$, contradicting the preceding root in Table~\ref{tab:more}.
-Row~0 of each certificate records this argument.
+When $n=28$, row \code{s384} excludes this. At every later size,
+\eqref{eq:descent} would give a tree of height $n-6$ for
+$(n-3,d-1)$, contradicting the preceding root. Row~0 in each of
+these later tables records this argument, and row~1 recalls the
+preceding root itself.
 
-For a larger first query restrict the positive child to inputs hitting
-a fixed triple $A$ inside that query. The triple rows
-exclude this family at height $n-4$. To see how, write $a=|Q\cap A|$
-and $b=|Q\setminus A|$ for its next query $Q$. The remaining budget
-will be $n-5$.
+For a larger first query take a triple $A$ in the query and require
+it to be positive. The triple row excludes this family at height $n-4$.
+For clarity we describe its witnesses at $n\ge31$. Put
+$a=|Q\cap A|$ and $b=|Q\setminus A|$ for the next query $Q$.
+The remaining budget after that test is $n-5$.
 \begin{itemize}
-\item If $a=1,b\ge2$, force a triple in $Q$ meeting $A$ once to be
-positive. Rows \code{w534}, \code{v668} and \code{w4398} exclude this case.
-If $a=0,b\ge3$, force a disjoint triple in $Q$ to be positive.
-Rows \code{w907}, \code{v963} and \code{w4955} exclude this case.
-\item If $a\ge2$, force a pair in $Q\cap A$ to be positive and fix
-two items outside $A$ to be good. If $a=1,b\le1$, force a negative
-pair containing $Q$ and meeting $A$ once. If $a=0,b\le2$, force a
-negative pair outside $A$ containing $Q$ and restrict $A$ to have
-a positive pair. In all three cases we have $n-2$ items with a
-positive pair. Compression leaves $(n-3,d-1)$ at height $n-6$,
-excluded by row~1 of the corresponding certificate.
+\item If $a=1,b\ge2$, require a triple in $Q$ meeting $A$ once
+to be positive. If $a=0,b\ge3$, require a disjoint triple in $Q$
+to be positive. The crossing and disjoint rows exclude these cases.
+\item If $a\ge2$, require a pair in $Q\cap A$ to be positive and
+fix two items outside $A$ to be good. If $a=1,b\le1$, require a
+negative pair containing $Q$ and meeting $A$ once. If $a=0,b\le2$,
+require a negative pair outside $A$ containing $Q$ and a positive
+pair within $A$. Each case leaves $n-2$ items with a positive pair.
+Compression gives $(n-3,d-1)$ at height $n-6$, excluded by row~1.
 \end{itemize}
-Thus every first query is covered. In the namespace \code{HHW} the
-statements are \code{Longer.ten}, \code{Longer.eleven},
-\code{Scale.notSolvable\_34\_11\_31} and
-\code{Scale.notSolvable\_37\_12\_34}.
+At $n=28$ the crossing row uses a positive pair meeting $A$ once
+and covers every $a=1,b\ge1$. The disjoint row covers $a=0,b\ge3$.
+The other cases $a\ge2$, $(a,b)=(1,0)$ and $a=0,b\le2$ use,
+respectively, rows \code{s391}, \code{s404} and \code{s1912}.
+Thus every first query is covered. The remaining rows follow by
+the rules of Section~\ref{sec:lower} with the counting bounds in
+Sections~\ref{sec:parity} and~\ref{sec:weighted} for the last two tables.
 \end{proof}
 
-A row citing a prior table uses its result directly or by contraposition
-of~\eqref{eq:descent} or~\eqref{eq:upperstep}.
-At $n=37$ the $996$ such rows include $548$ constrained instances
-from the $34$-item table, $207$ from the $28$- and $31$-item tables,
-$228$ from the earlier boundary table and $13$ unconstrained instances.
-The other $3\,962$ rows use counting or query coverage as in
-Section~\ref{sec:lower}.
+A prior row uses an earlier result directly or by contraposition
+of~\eqref{eq:descent} or~\eqref{eq:upperstep}. The $40$-item table has
+$3\,804$ main rows and $1\,339$ auxiliary rows. Of these
+auxiliary rows, $1\,321$ cite constrained instances from earlier
+tables and $17$ cite unconstrained ones. The remaining auxiliary claim
+\code{u2136} is proved locally by counting, since
+$\binom{33}{6}>2^{20}$. Thus the prior-table count is $1\,338$.
+The $43$-item table contains $3\,138$ earlier results, $7\,665$ rows
+using the $40$-item checker and $3\,852$ weighted bounds.
 
-For an independent replay of the first two tables,
-\code{python3 longer\_audit.py} in \code{lean/} uses direct
-inclusion--exclusion. It visits $80\,467$ and $79\,286$ representatives,
-respectively, pruning whole intervals by the inclusion rules.
-Before pruning, summing $\prod_C(1+|C|)$ over rows requiring query
-coverage gives $14\,421\,718$ and $345\,006\,872$ vectors,
-respectively, where $C$ runs over membership classes.
+For an independent replay of the first two tables, run
+\code{python3 longer\_audit.py} in \code{lean/}. It uses direct
+inclusion--exclusion and visits $80\,467$ and $79\,286$ representatives
+after pruning intervals by inclusion. Before pruning, summing
+$\prod_C(1+|C|)$ over rows requiring query coverage gives
+$14\,421\,718$ and $345\,006\,872$ vectors, respectively,
+where $C$ runs over membership classes.
 
 \subsection{The resulting thresholds}
 
 \begin{theorem}\label{thm:finite}
-We have $\B(10)=29$, $\B(11)=32$, $\B(12)=35$ and $\B(13)=38$.
-The criterion~\eqref{eq:range} holds whenever $1\le d<n$ and either
-$d\le13$ or $n\le40$. In particular,
+We have $\B(d)=3d-1$ for $9\le d\le\LastD$, in particular
+$\B(\LastD)=\LastB$. The criterion~\eqref{eq:range} holds whenever
+$1\le d<n$ and either $d\le\LastD$ or $n\le\LastN$. Thus
 \begin{equation}\label{eq:largertable}
  \dstar(n)=
  \begin{cases}
     \lceil n/3\rceil,& 2\le n\le26,\\
-    \lfloor n/3\rfloor+1,& 27\le n\le40 .
+    \lfloor n/3\rfloor+1,& 27\le n\le\LastN .
  \end{cases}
 \end{equation}
 \end{theorem}
 \begin{proof}
-Apply~\eqref{eq:endpoint} with $t=10,11,12,13$ to the four lower
-bounds of Proposition~\ref{prop:extendedlower}. Theorem~\ref{thm:endpoint}
-with $t=13$ gives the asserted region. Taking the least admissible
-$d$ in each case gives~\eqref{eq:largertable}.
+Apply Theorem~\ref{thm:endpoint} at $t=\LastD$ to the last lower
+bound of Proposition~\ref{prop:extendedlower}. Taking the least
+admissible $d$ gives~\eqref{eq:largertable}.
 \end{proof}
 
-The same argument as for~\eqref{eq:band}, now starting at $3d-1$,
-gives
+As in~\eqref{eq:band}, now starting at $3d-1$, we obtain
 \[
  \M(3d-1+s,d)=3d-2+\lfloor s/2\rfloor
- \qquad(9\le d\le12,\ 0\le s\le3).
+ \qquad(9\le d\le\BeforeD,\ 0\le s\le3).
 \]
-For $d=13$ the first two values follow from $\B(13)=38$ and the
-unchanged cost just after the threshold. In full,
-\begin{align*}
- \M(26,9)&=\M(27,9)=25, &\M(28,9)&=\M(29,9)=26,\\
- \M(29,10)&=\M(30,10)=28, &\M(31,10)&=\M(32,10)=29,\\
- \M(32,11)&=\M(33,11)=31, &\M(34,11)&=\M(35,11)=32,\\
- \M(35,12)&=\M(36,12)=34, &\M(37,12)&=\M(38,12)=35,\\
- \M(38,13)&=\M(39,13)=37 .
-\end{align*}
-The bound at $(31,10)$ rules out the saving at
-$(32,11)$ considered in~\cite[Section 5]{spergel}.
+The first two values also hold for $d=\LastD$, since the cost stays
+unchanged immediately after the threshold. In particular the lower
+bounds in Table~\ref{tab:more} are tight. At the last stage we get
+\[
+ \M(\LastRoot,\BeforeD)=\M(\LastB,\BeforeD)=\LastCost,\qquad
+ \M(\LastB,\LastD)=\M(\LastNext,\LastD)=\LastRoot.
+\]
+The bound at $(31,10)$
+rules out the saving at $(32,11)$ considered in~\cite[Section 5]{spergel}.
 
 In general, if $t\ge9$ and $\B(t)=3t-1$, the two possible increments
 of $\B$ give $2d+t-1\le\B(d)\le3d-1$ for $d\ge t$.
-Taking $t=13$ and $d=\lfloor(n-11)/2\rfloor$ gives
-$d\ge13$ and $\B(d)\ge2d+12\ge n$ for $n\ge37$. Together
-with~\eqref{eq:strict} this gives
+For $n\ge3t-2$ take $d=\lfloor(n-t+2)/2\rfloor$. Then
+$d\ge t$ and $\B(d)\ge2d+t-1\ge n$. Combining the case $t=\LastD$
+with~\eqref{eq:strict} gives
 \[
   \lfloor n/3\rfloor+1\ \le\ \dstar(n)\
-     \le\ \lfloor(n-11)/2\rfloor \qquad(n\ge37).
+     \le\ \lfloor(n-\ShiftD)/2\rfloor \qquad(n\ge\LastRoot).
 \]
 
 \begin{corollary}\label{cor:firststrict}
 If any instance with $1\le d<n<3d$ admits a saving, there is a unique
-integer $t\ge13$ such that for $e\ge9$,
+integer $t\ge\LastD$ such that for $e\ge9$,
 \[
        \B(e)=3e-1\quad\Longleftrightarrow\quad e\le t .
 \]
@@ -207,17 +193,47 @@ $(3t+2,t+1)$ and saves exactly one test. More precisely,
 \end{corollary}
 \begin{proof}
 A saving requires $\B(d)<n\le3d-1$. The nondecreasing integer
-$3e-\B(e)$ equals one from $e=9$ through $13$, so there is a last
-index $t\ge13$ with value one. Its next increment is one.
+$3e-\B(e)$ equals one from $e=9$ through $\LastD$, so there is a last
+index $t\ge\LastD$ with value one. Its next increment is one.
 Hence $\B(t+1)=3t+1$, and~\eqref{eq:recurrence} gives the cost at
 $(3t+1,t)$. Immediately after $\B(t+1)$ the cost stays at $3t$,
 and $\B(t+2)\ge3t+3$ gives the stated threshold. Every saving
 with $n<3d$ requires $d>t$ and $n>\B(d)\ge\B(t+1)$.
 \end{proof}
 
-For any tree saving a test with $1\le d<n<3d$, a single input forces
+\paragraph{How many large pools are needed?}
+Call a test large if it contains at least three items.
+For any strategy saving a test with $1\le d<n<3d$, some input forces
 at least $2d$ positive answers, including at least $d$ on pools of
-size at least two and at least $13$ on pools of size at least three,
-by the path theorem in the
+size at least two and at least $\LastD$ on large pools. This is the path
+theorem in the
 \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{companion paper on large pools}
-with $r=13$ and $c=1$.
+with $r=\LastD$ and $c=1$.
+
+A related statement counts large tests of either outcome on each path.
+For $d\ge9$, $n\ge3d$ and even $n-d$, the least allowance for height
+$(n+3d)/2-2$ is exactly nine. This includes height $3d-2$ on $(3d,d)$.
+The Lean proofs \code{Budget.least\_budget\_even} and
+\code{Budget.least\_budget\_diagonal} use \code{Budget.eight}, which rules out
+a limit of eight large tests at $(26,8)$ and height $23$. A cap of five
+items per test suffices. With a cap of four, ten large tests suffice,
+at most nine of them positive. These upper bounds follow from
+\code{Budget.joint\_region}. Two sharper exclusions in the companion
+paper use separate programs. One excludes height $23$ on $(26,8)$
+with at most eight \emph{positive} large tests. The other excludes
+height $26$ on $(29,9)$ under a cap of four with at most nine large
+tests of either outcome. Neither is a hypothesis of our classification.
+
+\paragraph{A sufficient condition for the next threshold.}
+Let $H_s(n,d)$ be the remaining cost when a specified $s$-item pool
+is known to be positive. The
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/single/single.pdf}{companion paper on one positive pool}
+shows that if $\B(k)=b$, $\B(k+1)=b+3$ and $\B(k+2)=b+5$, then
+$H_3(b+4,k)=H_4(b+2,k)=b-1$. Taking $k=\BeforeD$ and $b=\LastCost$
+gives the following implication by contraposition.
+\[
+ \bigl(H_3(\LastNext,\BeforeD)\ge\LastCost\quad\text{or}\quad
+ H_4(\LastRoot,\BeforeD)\ge\LastCost\bigr)
+ \quad\Longrightarrow\quad \B(\NextD)=\NextB .
+\]
+See \code{Single.continue\_large} for the general implication.

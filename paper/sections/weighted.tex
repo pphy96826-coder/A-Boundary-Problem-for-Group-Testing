@@ -1,0 +1,151 @@
+\clearpage
+\subsection{A weighted bound for isolated positive triples}\label{sec:weighted}
+
+At the $43$-item stage, some rows cannot be proved by counting
+same-parity inputs alone. The extra information is how a test can
+split a known positive triple. Weighted arguments for adaptive OR
+trees also appear in~\cite[Sections 2--4]{yolanda}. Here the weights are
+integer coefficients indexed by the number of defectives in a union
+of isolated triples.
+
+Distinguish $k$ known positive triples, pairwise disjoint and disjoint
+from all remaining positive pools. Let $U$ be the exterior items and
+$R$ the remaining pools, which may overlap arbitrarily. Put
+\[
+ F(X)=\sum_{j\ge0} F_j X^j,\qquad
+ F_j=|\mathcal J(U,j,R)|,\qquad A=3X+3X^2+X^3 .
+\]
+Use the same definition of $\mathcal J$ for every $j\ge0$, even
+when $j\ge |U|$. The ordinary count for the joint family with upper
+cardinality $d$ is $[X^d]A^k F$. Indeed $A$ records the choices of
+a nonempty subset in one triple. We write $f_i=[X^i]f$, take negative
+indices as zero and compare series coefficientwise.
+
+\paragraph{Two recursions.}
+Start with $W_0=1$. Given $p=W_k$, put $w=W_{k+1}$ and define
+\[
+ H=X+2X^2+X^3,\qquad
+ B_e=(40+e)H+(80-2e)X(1+X)
+     =(120-e)X+160X^2+(40+e)X^3 .
+\]
+Write $T=(40+e)Ap$. For the basic recursion take $e=3$ and set
+\[
+                     w_i=\min\{T_i,(B_3p)_i\}.
+\]
+For the second recursion fix an integer $0\le e\le40$ throughout,
+and compute in increasing order of $i$ by
+\begin{equation}\label{eq:inject}
+ w_i=\min\{T_i,(B_0p)_i,(B_ep)_i+T_{i-1}-w_{i-1}\}.
+\end{equation}
+In both recursions, if $c_i=[X^i]A^{k+1}\le2$, replace $w_i$ by
+$\min\{w_i,40^{k+1}c_i\}$ before proceeding to $i+1$.
+Every coefficient is nonnegative since $w_{i-1}\le T_{i-1}$.
+
+\begin{proposition}\label{prop:weighted}
+If a tree of height at most $h$ identifies the joint family,
+then either choice of weights satisfies
+\begin{equation}\label{eq:weighted}
+                       [X^d]W_k F\le40^k 2^h .
+\end{equation}
+The same bound follows from an exact-$d$ tree if $d<3k+|U|$.
+\end{proposition}
+
+\begin{proof}
+The last assertion follows from Section~\ref{sec:parity}. For the
+first use strong induction on $h$, allowing any $d,k,U,R$. If $k=0$
+this is leaf counting. For $d=0$ and $k>0$ the left side is zero.
+If $h\le1$, then $[X^d]A^k F\le2$. Every coefficient of $A^k$
+contributing to this sum is at most two, since each nonzero $F_j$
+is a positive integer. The final minimum in the recursion proves
+\eqref{eq:weighted}. Henceforth $h\ge2$ and $k,d\ge1$.
+If the tree consists of a leaf, add a singleton test at the root.
+
+If the first query tests only exterior items, partition $F$ into
+the two outcome series. The triple count $k$ is unchanged.
+Induction on both branches and addition prove the bound.
+In all other cases we transfer one or two triples to the exterior,
+leaving the other distinguished triples unchanged.
+
+\medskip\noindent
+\emph{Two items of the same triple.}
+Require at least one of these two to be defective. The resulting
+subfamily lies in the positive branch and has exterior series $CF$,
+where $C=2X+3X^2+X^3$. Write $D=B_3$ in the basic recursion and
+$D=B_0$ in the second. We have $W_k\le D W_{k-1}$ and $D\le80C$.
+Induction with $k-1$ triples and height $h-1$ suffices, since
+$80\cdot40^{k-1}2^{h-1}=40^k2^h$.
+
+\newpage
+\noindent\emph{One item from each of two triples.}
+Again require at least one of the two tested items to be defective.
+The two triples together give the factor
+\[
+ E=A^2-(2X+X^2)^2=5X^2+14X^3+14X^4+6X^5+X^6 .
+\]
+For either value of $D$, direct comparison gives $D^2\le3200E$.
+Thus $W_k\le3200E W_{k-2}$ and induction on the positive branch
+proves the claim, since $3200=2\cdot40^2$. These two cases also
+cover queries touching further triples.
+
+\medskip\noindent
+\emph{Exactly one tested item among all distinguished triples.}
+Write $p=W_{k-1}$, $w=W_k$, and $F=P+N$ according as the exterior
+part of the query hits or misses. The full positive branch has
+exterior series $AP+HN$. On an exterior miss, the specified member
+of the triple must be defective for this branch to occur.
+
+The negative branch leaves a positive pair. Compress it to a free
+item, reducing the upper cardinality by one and the remaining height
+by one. The simulation of Lemma~\ref{lem:pair} applies simultaneously
+to the joint family. Fixing a queried member
+defective at first contact works at all permitted sizes. If contact
+never occurs and two distinct compressed
+candidates both contain the free item, order them so the second
+has an item missing from the first. Swapping that item for the free
+one in the first candidate preserves its size, hence its parity,
+and respects the earlier answers. This gives the same three-input
+contradiction as before. An empty negative family needs no tests.
+
+In the resulting negative subproblem $X$ accounts for the
+removed defective and $1+X$ for the free item. Thus the inductive bounds are
+\[
+ [X^d]p(AP+HN)\le40^{k-1}2^{h-1},\qquad
+ [X^d]pX(1+X)N\le40^{k-1}2^{h-2}.
+\]
+Multiply by $40+e$ and $80-2e$ and add. The right side is as claimed,
+since $(40+e)/2+(80-2e)/4=40$. On the left we get $[X^d](TP+B_epN)$, with
+$T=(40+e)Ap$. For the basic recursion use $w\le T$ and $w\le B_3p$.
+For the second, if the exterior query is empty then $P=0$ and
+we may use the multipliers with $e=0$ since $w\le B_0p$.
+Otherwise adding one fixed queried exterior item to each missed
+set gives an injection proving $P\ge XN$. By~\eqref{eq:inject},
+\[
+ TP+B_epN-w(P+N)
+  =(T-w)(P-XN)+\bigl(B_ep+X(T-w)-w\bigr)N\ge0 .
+\]
+This proves the induction.
+\end{proof}
+
+\paragraph{A row requiring the second bound.}
+Row \code{u11401} in \code{Scale.Rows43} has eleven disjoint positive
+triples on $33$ items, $d=12$ and $h=21$. The joint count is
+$11\cdot3^{11}=1\,948\,617<2^{21}$, since one triple contains two
+defectives and each other triple contains one. The exterior is empty,
+so $F=1+X^2+X^4+\cdots$. As the first possible degree of $W_{11}$
+is eleven, only its degree-twelve coefficient contributes.
+The floor of the weighted count
+divided by $40^{11}$ is $1\,957\,488$ for the basic recursion and
+$2\,158\,038$ for~\eqref{eq:inject} with $e=2$. Only the latter
+exceeds $2^{21}=2\,097\,152$.
+
+\paragraph{Dependencies and replay.}
+The $43$-item table uses $3\,225$ basic and $627$ injection bounds.
+All $3\,852$ rows fit the ordinary joint capacity. The $627$ also
+fit the basic bound. In \code{HHW.Scale.Weighted},
+\code{weighted\_bound} and \code{boosted\_bound} prove
+Proposition~\ref{prop:weighted}. The rules \code{byK} and \code{byJ}
+check isolation, parameter ranges and strict violation of
+\eqref{eq:weighted}. From the repository root,
+\code{python3 paper/audit\_weighted.py} rechecks these inequalities
+by inclusion--exclusion and polynomial multiplication. The full Lean
+proof also checks every branch leading to \code{Scale.Rows43.u14654}.

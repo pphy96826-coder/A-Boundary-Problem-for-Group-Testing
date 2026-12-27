@@ -1,0 +1,642 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=22pt]{geometry}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\usepackage{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\definecolor{linkink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{
+  pdftitle={Deleting shared items from positive pools in adaptive group testing},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Exchange realizations, partitions and restrictions on testing paths},
+  pdfkeywords={group testing, decision trees, positive pools, Lean},
+  colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+  bookmarksnumbered=true
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{running}Deleting shared items from positive pools}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\out}{\setminus}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/#1}{#2}}
+\title{\bfseries\Large Deleting shared items from positive pools\\[3pt]in adaptive group testing}
+\author{pphy96826-coder}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{abstract}
+A positive pair can account for one test in a lower bound on the cost
+of adaptive group testing. We give a deletion rule for overlapping
+positive pools and characterize the proposed deletions that admit its
+simulation. For a chain ending in an unrestricted problem with a positive
+defective count, a partition of the labels is an exact certificate. Each
+positive pool small enough to be informative must repeat a block.
+This yields a sharp height bound and restrictions on both positive and
+negative test sequences at a possible first failure of individual
+optimality in the strict range $n<3d$. Lean verifies the main results.
+\end{abstract}
+
+\section{What does a positive pool imply?}
+
+A test of a nonempty set of items returns one if it meets the unknown
+defective set $X$, and zero otherwise. The next test may depend on all
+previous answers. Write $H(\PP)$ for the minimum worst-case number of
+tests identifying $X$ in a finite family $\PP$, with value zero for at
+most one candidate. On $U$ with exactly $d$ defectives, known positive
+pools $\F$ give the family
+\[
+  \PP(U,d,\F)=\{X\subseteq U: |X|=d,\ X\cap p\ne\varnothing
+                                    \text{ for every }p\in\F\}.
+\]
+Write $M(n,d)=H(\PP(U,d,\varnothing))$ for $|U|=n$. A pool larger
+than the number of good items is automatically positive.
+
+For $0<d<n$, a single known positive pool of size at least two gives
+a lower bound $1+M(n-1,d-1)$, with equality for a pair
+\cite[Lemmas 2.7 and 2.8]{leu}. The pair identity extends to a nonempty
+family with additional positive pools disjoint from the pair, keeping
+those pools after deletion \cite[Section 6, Lemma 3]{yolanda}. We use
+the same idea of fixing one tested item defective and generalize the
+choice of its replacement. In particular, the known pools $ab$ and
+$acz$ allow deletion of $a$ at a cost of one test, retaining the
+positive pair $bc$. Here and below strings of labels denote sets.
+
+For several deletions our question is whether a specified method of
+simulation can remove \emph{all} pool constraints. The answer in
+Theorem~\ref{thm:partition} uses only the initial pools and the proposed
+survivors. The resulting bound applies to a subtree after any prefix
+of answers. Section~\ref{sec:paths} uses it to constrain the first
+few tests of a hypothetical counterexample to the strict form of the
+boundary question of Hu, Hwang and Wang~\cite{hhw}.
+
+More precisely, individual testing takes $n-1$ tests in the worst case
+for $0<d<n$. At $n=3d$ it is optimal exactly for $d\le8$
+\cite{spergel,main}. A first failure with $n<3d$ would occur at
+$n=3d-1$. There, if a shortest tree opens with a pool of at least
+three items, its first three tests along the positive path must each
+contain at least three items and must intersect pairwise in at most one.
+
+\clearpage
+\section{One deletion by exchange}
+
+Let $a\notin V$, $U=V\cup\{a\}$, $\PP\subseteq 2^V$ and
+$\Q\subseteq 2^U$. Write $X+i=X\cup\{i\}$. A set $T\subseteq V$
+witnesses an \emph{exchange} if, for every $X\in\PP$,
+\begin{align}
+ X+a&\in\Q, \label{eq:lift}\\
+ X+j&\in\Q\quad\text{whenever }\ j\in T\out X
+  \ \text{or}\ \bigl(T\subseteq X,\ j\in Y\out X
+                            \text{ for some }Y\in\PP\bigr). \label{eq:swap}
+\end{align}
+The second alternative handles a final test that avoids every label in
+$T\cup\{a\}$. The families may have varying cardinalities.
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+If \eqref{eq:lift} and \eqref{eq:swap} hold, a tree of height at most
+$h$ for $\Q$ gives one of height at most $\max(0,h-1)$ for $\PP$.
+\end{lemma}
+\begin{proof}
+Induct on the tree. At a leaf, \eqref{eq:lift} is injective, so there
+is at most one reduced candidate. Let the first test be $L$. If it
+contains $a$, realize every $X$ as $X+a$ and go directly to the positive
+child. If $L$ contains $b\in T$, use $X+b$ when $b\notin X$, and $X+a$
+otherwise. This fixes $b$ defective and assigns its former status to $a$.
+Again go to the positive child. Both maps are injective. Later tests
+containing the fixed defective are answered positively for free. In the
+second map, replace any later occurrence of $a$ by the reduced label $b$.
+
+Suppose $L$ avoids $T\cup\{a\}$. When $h\ge2$, test $L$ and apply
+induction to both children. On the negative branch both $X$ and the
+witness $Y$ avoid $L$, so every allowed extension still avoids $L$.
+On the positive branch adding an item preserves positivity.
+
+If $h=1$, every $X$ contains $T$. Otherwise $X+a$ and $X+b$ for
+$b\in T\out X$ are distinct inputs reaching the same leaf. Now take
+$j\in Y\out X$, if possible. The extension $X+j$ is allowed. It
+agrees on $L$ with $Y+a$ if $j\in L$, and with $X+a$ otherwise.
+These inputs differ at $a$, a contradiction. Thus $Y\subseteq X$ for
+all $X,Y\in\PP$, proving uniqueness.
+\end{proof}
+
+\paragraph{A direct rule.}
+Let $\Q$ have $d+1$ defectives, affected pools $p+a$ for $p\in\A$,
+and other pools $\R$ on $V$. For $d$ defectives on $V$, retain $\R$.
+If $T$ meets every $p\in\A$, also require positivity of
+\begin{equation}\label{eq:star}
+         p+b \qquad(p\in\A,\ b\in T\out p).
+\end{equation}
+For a missed $p$ these conditions say precisely that
+$\varnothing\ne T\out X\subseteq p$. This proves both realizations.
+If $d<|V|$ and a reduced candidate exists, the original height is positive.
+Indeed either add a missing member of $T$ or, if $T\subseteq X$, add
+any item of $V\out X$ to obtain a second realization besides $X+a$.
+For $T=\{b,c\}$ the single positive pair $bc$ suffices, since then
+at most one member of $T$ is good.
+
+For example, $ab$ and $acz$ have residual pools $b$ and $cz$.
+Taking $T=\{b,c\}$ in \eqref{eq:star} gives $bc$ and $bcz$.
+The second condition follows from the first. Other pools on $V$
+may meet any of these items.
+
+The requirement that $T$ meet every residual pool matters in
+\eqref{eq:star}. Take two defectives on $\{a,1,2,3\}$ with positive
+pairs $a1,a2,a3$. The defective set must contain $a$ and one of the
+other three labels. Taking $T=\varnothing$ in that formula would leave
+an unrestricted one-defective problem on three labels. Both problems
+need two tests, so this substitution would give a false lower bound.
+
+\clearpage
+\section{An exact test for one exchange}
+
+Keep $\A,\R$ as above and allow any proposed reduced pools $\Sset$ on
+$V$. Let $\PP=\PP(V,d,\Sset)$, $W=\bigcup_{X\in\PP}X$ and say that a
+pool is \emph{forced} if every $X\in\PP$ meets it. A label $b\in V$
+is \emph{safe} if $b\in X\cup p$ whenever $X\in\PP$ misses $p\in\A$.
+Equivalently, $q+b$ is forced for every $q\in\A$ with $b\notin q$.
+
+\begin{theorem}\label{thm:exact}
+An exchange exists exactly when all pools of $\R$ are forced and
+each $p\in\A$ satisfies at least one of the following conditions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $p$ is forced.
+\item $|W\out p|\le d$.
+\item $p$ contains a safe label.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The condition on $\R$ follows from \eqref{eq:lift}. By
+\eqref{eq:swap}, every member of a witness $T$ is safe. Suppose
+$p$ has no safe label and some $X$ misses it. Every missing member
+of $T$ would have to lie in $p$, so $T\subseteq X$. Now
+\eqref{eq:swap} gives $Y\out X\subseteq p$ for all $Y\in\PP$.
+Thus $W\out p=X$, proving (ii).
+
+Conversely take all safe labels as $T$. They ensure that every $j\in
+T\out X$ belongs to every missed $p$. If $T\subseteq X$, each such
+$p$ contains no safe label, so (ii) yields $W\out p=X$. Then every
+$j\in Y\out X$ also belongs to $p$. This gives \eqref{eq:swap}, and
+the hypothesis on $\R$ gives \eqref{eq:lift}.
+\end{proof}
+
+\paragraph{Computing the criterion.}
+If $|\Sset|\le d$, a pool $p$ is forced precisely when
+\[
+ |V\out p|<d\qquad\text{or}\qquad
+                  r\subseteq p\text{ for some }r\in\Sset .
+\]
+If both fail, choose an item of each $r$ outside $p$, remove duplicates,
+and pad to $d$ items outside $p$. For nonempty $\PP$, the support $W$
+is $V$ unless $\Sset$ consists of exactly $d$ pairwise disjoint pools,
+in which case $W=\bigcup\Sset$. Indeed, a spare slot lets us include
+any prescribed label, and one item shared by two pools frees such a
+slot. With $d$ disjoint pools we must choose one item from each.
+For empty $\PP$ every pool is forced. For any number of pools the same
+computations remain sufficient, since the formula for forcing is sound
+and the computed support contains $W$.
+
+\paragraph{Why (ii) matters.}
+Take three defectives on $\{a,1,\ldots,6\}$ and positive pools
+$a1,a234,123,45$. Delete $a$ and retain just $123,45$. The six
+reduced candidates choose one item from each retained pool. Only $1$
+is safe, and $15$ misses $234$, so no $T$ can satisfy
+$\varnothing\ne T\out X\subseteq p$ for every missed $p$.
+Yet $W\out\{2,3,4\}=\{1,5\}$, and Theorem~\ref{thm:exact} applies.
+The requirement from Section~2 would give precisely (i) or (iii) for
+each $p$. Indeed any witness consists of safe labels, and a missed
+pool must contain a witness label. Conversely, take all safe labels.
+If a missed pool contains one, that label is absent from $X$ and
+safety puts every other missing witness label in the same pool.
+
+\paragraph{An unrestricted target.}
+Suppose $\R=\Sset=\varnothing$ and $1\le d\le|V|$. Discard each
+$p+a$ with $|V\out p|\le d$, since it is automatically positive on
+the original layer. An exchange is possible precisely when no pools
+remain or all remaining pools share a second item besides $a$.
+Indeed $W=V$. For each remaining $p$, neither (i) nor (ii) holds.
+Every safe $b$ must belong to $p$, since otherwise a $d$-subset of
+$V\out(p+b)$ would witness its failure. A common label gives a
+singleton transversal for the remaining pools.
+
+\clearpage
+\section{Chains ending in an unrestricted family}
+
+Fix a list $D$ of $r$ distinct labels to delete in order, and $m$
+other labels $V$ to retain. The original family on $U=D\cup V$ has
+$d+r$ defectives and positive pools $\F$. An \emph{exchange chain}
+uses \eqref{eq:lift}--\eqref{eq:swap} at every step, decreasing the
+defective count by one. Intermediate positive pools may be chosen
+freely. The final family must contain every $d$-subset of $V$.
+The number $g=m-d$ of good items stays fixed.
+
+\begin{theorem}[Partition criterion]\label{thm:partition}
+Suppose $0<d\le m$. A chain exists if and only if $U$ has a partition
+into $m$ blocks, each containing exactly one member of $V$, such that
+every pool $p\in\F$ with $|p|\le g$ contains two distinct members of
+one block.
+\end{theorem}
+\begin{proof}
+Work backwards from the unrestricted final family with singleton
+blocks. Every label appears in a candidate, since $d>0$. This property
+persists by \eqref{eq:lift}. When restoring $a$, choose $b\in T$ if
+possible, and otherwise choose any remaining label $b$. For every
+$X$ missing $b$, both $X+a$ and $X+b$ are allowed. For empty $T$ use
+a candidate $Y$ containing $b$ in \eqref{eq:swap}.
+
+Add $a$ to the block of $b$. Inductively, every configuration whose
+$g$ good items occupy distinct blocks is present. If $a$ is defective,
+remove it and use \eqref{eq:lift}. If $a$ is good, $b$ is defective.
+Remove $a$ and make $b$ good, then use the extension $X+b$.
+A pool of size at most $g$ using distinct blocks could be extended to
+$g$ good items in distinct blocks, contradicting positivity.
+
+Conversely, restrict to configurations with at most one good item per
+block, expressed by all within-block positive pairs. They meet every
+pool in $\F$. Delete $a$ using as $T$ all remaining members of its
+block. If a member is good it is unique, so adding it as a defective
+lets $a$ be good. If every member is defective, any new defective
+works. Adding $a$ itself always works. The final blocks are singletons.
+\end{proof}
+
+\begin{corollary}[Sharp bound]\label{cor:sharp}
+If $0<d<m$, every family admitting such a chain has cost at least
+$r+M(m,d)$. Equality holds for the family given by all within-block
+positive pairs.
+\end{corollary}
+\begin{proof}
+Iterate Lemma~\ref{lem:exchange}. At least two final candidates remain,
+so the subtraction cannot truncate. For the matching upper bound,
+test $a$ individually. If defective, remove it. If good, its block
+representative $b$ is defective. Remove $b$ and rename $a$ as $b$.
+In either case the smaller block problem suffices. Iterate.
+\end{proof}
+
+The condition $d>0$ is essential. On $\{a,b\}$ with one defective
+and the positive singleton $a$, a step to $d=0$ works with
+$T=\varnothing$, but the singleton repeats no block. At $d=m$ the
+partition criterion still holds, while the cost is zero.
+
+\paragraph{A graph test.}
+Select a pair in every pool of size at most $g$. A suitable partition
+exists exactly when the pairs can be chosen so that every connected
+component has at most one survivor. Choose pairs within blocks in one
+direction. In the other, attach each component without a survivor to
+any component with one.
+
+For example, on six labels $0,\ldots,5$ with three defectives, take all
+four triples on $0,1,2,3$ as positive. Pairs $02$ and $13$ cover them
+and give the bound $2+M(4,1)=4$. A single deletion cannot work, since
+no pair belongs to every triple. In fact the four triples leave $16$
+candidates. A singleton test has $9$ positive candidates inside the
+first four labels or $6$ outside, and a larger test has at most
+$\binom43=4$ negatives. No test splits the family evenly, so the
+actual cost is five. Sharpness is over the class of admitted families.
+
+\clearpage
+\section{A restriction on testing paths}\label{sec:paths}
+
+Consider a tree identifying all $d$-subsets of $n$ items within $h$
+tests. Take a prefix of $q$ tests. Discard $z$ items including the
+union of all negative pools and intersect every positive pool with the
+remaining set $U$. Choose a partition into $m=n-z-r$ blocks and put
+$e=d-r$. Say it \emph{covers} the prefix if each remaining positive
+pool of size at most $m-e$ repeats a block.
+
+\begin{proposition}\label{prop:bound}
+For every covering partition with $0<e<m$,
+\begin{equation}\label{eq:path}
+                   q+r+M(m,e)\le h .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Declare all discarded items good. Every consistent $d$-subset of $U$
+takes the specified path. Apply Corollary~\ref{cor:sharp} to the subtree
+using one representative per block. The proof gives a nonempty
+family, so the prefix is reachable.
+\end{proof}
+
+\paragraph{The first possible strict failure.}
+Let $B(d)$ be the largest $n>d$ with $M(n,d)=n-1$, for $d\ge1$.
+We use the boundary results of \cite{spergel,main}. The increments of
+$B$ are two or three, $B(d)\le3d$, and
+\begin{equation}\label{eq:profile}
+ M(B(d)+1,d)=B(d)-1,\qquad M(B(d)+2,d)=B(d+1)-3.
+\end{equation}
+The equality $B(d)=3d$ holds exactly for $1\le d\le8$. If individual
+testing ever fails for $d<n<3d$, choose the first $t+1$ with
+$B(t+1)<3(t+1)-1$. Since the deficit $3d-B(d)$ starts at zero
+and increases by at most one, it reaches two from one. Thus
+$B(t)=3t-1$ and
+$B(t+1)=3t+1$. By \eqref{eq:profile} both kinds of optimal tree
+in the next table must then exist.
+
+\begin{theorem}\label{thm:paths}
+Assume $t\ge2$ and $B(t)=3t-1$. For the indicated budgets,
+every covering partition in the given range obeys the last column.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$(n,d,h)$ & Deletions & Discarded items & Required inequality\\
+\midrule
+$(3t+1,t,3t-2)$   & $1\le r<t$   & $z\le 2r$   & $q+1\le2r$\\
+$(3t+2,t+1,3t)$   & $2\le r\le t$ & $z\le 2r-2$ & $q+2\le2r$\\
+$(3t+2,t+1,3t)$   & $r=1$         & $z\le2$      & $q\le1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+For $1\le e<t$, growth by at most three gives $B(e+1)\ge3e+2$.
+Thus $M(m,e)\ge3e-1$ for $m\ge3e+1$. Indeed $M$ is nondecreasing
+in $m$ by fixing extra labels good. Use \eqref{eq:profile} at
+$B(e)+1$ if $B(e)=3e$ and at $B(e)+2$ otherwise. Substituting in
+\eqref{eq:path} gives the first two rows. In the last row $e=t$ and
+$m\ge3t-1=B(t)$, so $M(m,t)\ge3t-2$.
+\end{proof}
+
+If $1\le e\le7$ and $m\ge3e+2$, \eqref{eq:profile} gives the stronger
+inequality $q+r+3e\le h$ because $B(e+1)=3(e+1)$.
+
+\paragraph{The next test.}
+Suppose a prefix attains equality in one of the last-column
+inequalities. The next test can contain at most one of the remaining
+items of each block of \emph{every} witnessing partition in that row.
+Otherwise its positive branch would add a covered pool. The same
+partition and discarded set would then cover a prefix of length
+$q+1$, violating the table. This is a restriction on a test before
+the answer is known, even when the preceding answers were mixed.
+
+\clearpage
+\section{The opening tests}
+
+Call a pool \emph{large} if it has at least three items. Read successive
+pools along the positive path, whenever those tests occur.
+
+\begin{corollary}\label{cor:opening}
+Assume $t\ge2$, $B(t)=3t-1$ and $B(t+1)=3t+1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item In both kinds of tree of Theorem~\ref{thm:paths}, the first two
+pools intersect in at most one item. If the second is small, the first
+is a pair and the intersection has size one.
+\item In the $(3t+1,t)$ tree the first two pools are large.
+\item In the $(3t+2,t+1)$ tree, if the first pool is large, the first
+three pools are large and any two intersect in at most one item.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+The negative root branch in the first tree would leave at least
+$B(t)$ items if the root had size at most two. This costs at least
+$1+M(B(t),t)=3t-1$, too much. Similarly, a singleton root in the
+second tree costs at least $1+M(B(t+1),t+1)=3t+1$.
+
+Two items common to both pools give a covering partition with $r=1$
+after two positive answers. Put the pair in one block and use singletons
+elsewhere. This contradicts Theorem~\ref{thm:paths}. If the second
+test has size at most two, its negative branch must also leave at most
+one item of the first pool, by the same argument with $z\le2$. This
+proves (a) and (b).
+
+In (c) the first two pools are now large. If the third shares two
+items with either, take that pair and a pair from the other pool.
+They are distinct. Joining the endpoints of each pair gives $r=2$,
+even when the pairs intersect. Three positives would violate the
+second row of the table. So the third pool meets each earlier one
+in at most one item. If it were small, its negative answer would
+leave a pair in each earlier pool. Again $r=2$ with $q=3$ and
+$z\le2$ is impossible.
+\end{proof}
+
+\paragraph{Scope and verification.}
+These restrictions leave the strict question open. The equivalences
+concern exchanges as defined in Section~2. Lean 4.33.1 checks
+\code{Star.compress}, the criterion in \code{StarExact}, the partition
+and sharpness results in \code{StarChain}, and the concrete tree bounds
+in \code{StarPath}, all under \code{HHW.Star}. The
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}
+contains the source files. AI assistants aided mathematical exploration,
+formalization and writing. This research draft has not been peer reviewed.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{yolanda}
+Yolanda101.
+\href{https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md}{A weighted Kraft inequality for adaptive group testing}.
+Working paper, revision \code{0529b29}, 2026.
+\bibitem{spergel}
+C.~D. Spergel.
+\href{https://doi.org/10.5281/zenodo.25612611}{Counterexamples to the Hu--Hwang--Wang conjecture for adaptive group testing at every $d\ge9$}.
+Preprint, version 1.4.0, 2026.
+\bibitem{main}
+pphy96826-coder.
+\repo{paper/main.pdf}{A formally verified counterexample to the Hu--Hwang--Wang conjecture in adaptive group testing}.
+Companion manuscript and Lean development.
+\end{thebibliography}
+\endgroup
+\clearpage
+\appendix
+\section{Retaining positive pools}\label{app:retain}
+
+Use the notation of Section~\ref{sec:paths}. After discarding $z$ labels
+from a prefix of $q$ answers, write $U=A\sqcup D\sqcup V$. Fix the $p$
+labels of $A$ defective, delete the $r$ labels of $D$ by exchanges, and
+retain $V$. Thus
+\[
+              m=|V|=n-z-p-r,\qquad e=d-p-r .
+\]
+Partition $D\cup V$ into blocks with one representative in $V$ per
+block. Let $\R$ be an ordered list of $k$ pools. We allow intersections
+between these pools and the blocks. Only the parts of the pools in $V$
+matter at the end. We assume $1\le e\le m$.
+
+\begin{proposition}\label{prop:retain}
+Suppose each positive pool restricted to $U$ has size greater than $m-e$,
+meets $A$, repeats a block, or contains a member of $\R$. Then
+\begin{equation}\label{eq:retain}
+ H(\PP(V,e,\R))\le\max(0,h-q-r).
+\end{equation}
+In particular, any positive lower bound $L$ on the left gives
+$q+r+L\le h$.
+\end{proposition}
+\begin{proof}
+Declare the discarded items good. Fixing the labels of $A$ defective
+requires no test. In the remaining family impose all the positive
+pairs within each block, together with $\R$. At most one item in each
+block can be good. The four alternatives ensure every positive answer
+in the prefix, so the subtree solves this family.
+
+The exchange chain for the within-block pairs follows from
+Theorem~\ref{thm:partition}. A condition on defective sets that survives
+addition of a label can be imposed throughout such a chain. Indeed,
+both realizations in \eqref{eq:lift} and \eqref{eq:swap} add a label,
+so intersecting the families with this condition preserves each
+exchange. Apply this to the conjunction of the positive pools in $\R$.
+Lemma~\ref{lem:exchange} gives \eqref{eq:retain} after $r$ steps.
+\end{proof}
+
+\paragraph{Scheduling the retained tests.}
+Choose $W\subseteq V$ with $|W|=3e+1$. Ask $R_1,\ldots,R_k$ in order
+on $W$, stopping at the first negative. We call this a \emph{schedule}
+if $k\le3e-2$ and, for each $i$, the problem after $i-1$ positives
+and a negative at $i$ can be solved in $3e-2-i$ further tests.
+The all-positive outcome has no requirement yet. Empty tests or
+forced outcomes can be skipped.
+
+A sufficient condition in addition to $k\le3e-2$ is
+\begin{equation}\label{eq:width}
+                    |R_i\cap W|\ge i+2\quad(1\le i\le k).
+\end{equation}
+Indeed, after the first negative at $i$ there are at most $3e-1-i$
+items left, and individual testing suffices. If the promise is then
+empty the continuation may just be a leaf. No independence or
+disjointness of the retained pools is needed.
+
+\clearpage
+\section{Descent at the shifted size}\label{app:descent}
+
+\begin{theorem}\label{thm:descent}
+Under Proposition~\ref{prop:retain}, suppose the retained tests admit
+a schedule on some $W\subseteq V$ of size $3e+1$. Then
+\begin{equation}\label{eq:descend}
+ h+2r+3p+k+2\le q+3d
+ \quad\Longrightarrow\quad M(3e+1,e)\le3e-2 .
+\end{equation}
+There is no assumption on the boundary function in this implication.
+\end{theorem}
+\begin{proof}
+Prepend the schedule to a solution from \eqref{eq:retain}, restricted
+to $W$ by making $V\out W$ good. Every first negative has a prescribed
+continuation. On the all-positive path \eqref{eq:descend} gives
+$h-q-r\le3e-2-k$. Since the right side is nonnegative the solution
+fits, including when the positive family has at most one candidate.
+\end{proof}
+
+\paragraph{Reading the result as a bound.}
+If $B(t)=3t-1$ and $1\le e<t$, Theorem~\ref{thm:paths} and its proof
+give $M(3e+1,e)\ge3e-1$. Thus the following inequalities are necessary.
+The size condition in each row ensures $m\ge3e+1$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$(n,d,h)$ & Discarded labels & Necessary inequality\\
+\midrule
+$(3t+1,t,3t-2)$ & $z\le2(p+r)$ & $q+1\le2r+3p+k$\\
+$(3t+2,t+1,3t)$ & $z\le2(p+r)-2$ & $q+2\le2r+3p+k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $k=1$, a pool with at least three survivors suffices. Choose $W$
+to contain three of them. For $k=0$ the schedule is empty.
+
+\paragraph{An equivalent structural question.}
+For every $d\ge1$, the profile results of \cite{main} give
+\begin{equation}\label{eq:short-iff}
+           M(3d+1,d)\le3d-2\quad\Longleftrightarrow\quad B(d+1)\le3d+1 .
+\end{equation}
+For the forward direction $B(d)=3d$ is excluded by \eqref{eq:profile}.
+Use $B(d)+2\le3d+1$, monotonicity and \eqref{eq:profile}. Conversely,
+$2M(n,d)+5\le n+B(d+1)$ for $n>B(d)$, by \code{HHW.Profile.upper}.
+Set $n=3d+1$ and round down.
+
+Call a tree \emph{pruned} if each test has two feasible answers at its
+node. The strict assertion $B(s)\ge3s-1$ for every $s\ge1$ is equivalent
+to the following property. Every pruned tree solving $(3d+1,d)$,
+$d\ge1$, in $3d-2$ tests has some prefix as in Theorem~\ref{thm:descent}
+with $1\le e<d$ and $q\ge2r+3p+k$.
+Indeed the strict assertion excludes such trees by \eqref{eq:short-iff}.
+Conversely, if it fails, $B(1)=3$ and \eqref{eq:short-iff} give a least
+$d$ admitting such a tree. Prune forced tests and apply the property.
+Equation~\eqref{eq:descend} produces a smaller $e$, a contradiction.
+Finding such a prefix in every hypothetical tree remains open.
+
+\clearpage
+\section{The third and fourth tests}\label{app:third}
+
+Suppose $t\ge2$, $B(t)=3t-1$, and a tree solves $(3t+1,t)$ within
+$3t-2$ tests. Write $P,Q,S,T$ for its first four pools along the
+positive path, as far as those tests occur. The first two pools are
+large and $|P\cap Q|\le1$ by the proof of Corollary~\ref{cor:opening}.
+Only the hypothesis on $B(t)$ is needed for this tree.
+
+\begin{proposition}\label{prop:third}
+No item is in all of $P,Q,S$, and $S$ meets each of $P,Q$ in at most
+one item. If $t\ge10$, the following additional restrictions hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $|S|\le2$, then $P,Q$ are disjoint triples and $S$ is a pair
+with one item from each. In this case $M(3t-3,t-2)=3t-7$.
+\item The fourth test $T$ avoids every item occurring in two of $P,Q,S$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Use the first row of the table in Appendix~\ref{app:descent}.
+A common item in the first three pools could be fixed defective after
+three positives. This would give $4\le3$. If $P,S$ share a pair, put
+that pair in one block and delete one of its members. The pair misses
+$Q$ by the preceding argument. Retain $Q$ and use singleton blocks
+elsewhere. Again $q=3$ gives $4\le3$. The same applies to $Q,S$.
+
+For (a), take two positive answers and a negative at $S$, and discard
+$S$. Both $P\out S$ and $Q\out S$ still have size at least two. They
+are disjoint, since any shared item could be fixed defective at $q=3$.
+If either were large, retain it and delete one member of a pair from
+the other. This also gives $4\le3$. Hence both have size two. Since
+each original pool loses at most one item, both were triples, and $S$
+took one distinct item from each. No item of their intersection was
+in $S$, so the original triples were disjoint. Deleting once from each
+remaining pair gives
+\[
+                3+2+M(3t-3,t-2)\le3t-2 .
+\]
+The earlier-count lower bound in Theorem~\ref{thm:paths} gives the
+reverse inequality.
+
+For (b), suppose $T$ contains a label shared by two earlier pools.
+Fix this label defective. The third earlier pool misses it and is
+large. Indeed, if that pool were $S$ and small, (a) would make $P,Q$
+disjoint. Retain this large pool. Now $q=4$ would give $5\le4$.
+\end{proof}
+
+\paragraph{Verification scope.}
+Lean 4.33.1 checks Proposition~\ref{prop:retain} and
+Proposition~\ref{prop:third} in \code{StarThird}, and the scheduling,
+descent and equivalences in \code{StarDescent}. The finite counting
+example in Section~4 and any separate computational tables are outside
+this claim. The appendix uses no independently computed minimax table.
+
+\end{document}

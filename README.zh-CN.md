@@ -20,61 +20,68 @@ $$
 
 每步增量只能为 2 或 3。这个[精确递推](lean/Arithmetic.lean)把判定归结为每个坏数的一个子问题。
 
-| 结论 | 复核范围 |
+在 **$d\le15$ 或 $n\le46$** 的范围内，[Lean 已证明](lean/Beyond/Fifteen.lean)
+
+$$
+ M(n,d)=n-1\quad\Longleftrightarrow\quad
+ \begin{cases}
+ n\le3d & (n\le26),\\
+ n<3d & (n\ge27).
+ \end{cases}
+$$
+
+因此 $2\le n\le26$ 时，$d_\ast(n)=\lceil n/3\rceil$。在 $27\le n\le46$ 时，$d_\ast(n)=\lfloor n/3\rfloor+1$。例如 $d_\ast(27)=10$。后一表达式对所有 $n\ge27$ 都是下界。
+
+**尚未解决的问题**是严格区 $n<3d$ 是否始终逐测最优。首个严格反例若存在，至少有 47 项、16 坏。下一个判定点由 $M(46,15)$ 决定。若它等于 43，则 $d_\ast(47)=17$。若等于 44，则 $d_\ast(47)=16$。[单阳性池判据](supplements/single)和[差分判据](supplements/extra/README.zh-CN.md)给出了等价表述。等号线上能省一次仍不足以决定渐近阈值。
+
+## 结论与验证入口
+
+| 结论 | 证明与证书 |
 |---|---|
-| $M(26,8)=23$、$M(27,9)=25$、$M(27,10)=26$，故 $d_\ast(27)=10$ | [Lean 精确值与布尔树模型](lean/HHW.lean) |
-| 对任意 $d\ge9$，$M(3d,d)\le3d-2$ | [Lean 构造与推广](lean/CoreProof.lean) |
-| 三分之一对角线的充要条件及 27 的最小性 | [Lean 分类定理](lean/Complete.lean) |
-| $M(3d+2,d)=3d$ 当且仅当 $1\le d\le7$，以及阈值增量为 2 的等价条件 | [Lean 推论](lean/Leu.lean) |
-| $2\le n\le26$ 时 $d_\ast(n)=\lceil n/3\rceil$，$27\le n\le40$ 时 $d_\ast(n)=\lfloor n/3\rfloor+1$ | [Lean 扩展表](lean/Beyond/Thirteen.lean) |
-| $M(37,12)=35$、$B(13)=38$，从而把完整判据推至 $n\le40$ 或 $d\le13$ | [Lean 内核证书](lean/Scale37.lean)与[分类推论](lean/Beyond/Thirteen.lean) |
-| $M(40,13)=38$、$M(43,14)=41$，故 $B(14)=41$、$B(15)=44$ | [独立 C++ 与 Python 复核](supplements/finite/README.zh-CN.md)，含早期验证程序勘误 |
-| 若 $d<n$，坏数只知属于 $d,d-2,d-4,\ldots$ 时与恰有 $d$ 坏的最优高度相同。还给出只剩两个好项时的图判据 | [补充论文](supplements/layers/layers.pdf)和 [Lean 入口](supplements/layers) |
-| $(26,8)$ 和 $(27,9)$ 的每个最优策略都须有至少一个检测池含四项或更多。两者都可仅有一个四项检测节点，其余池最多三项 | [池大小短文](supplements/width/width.pdf)和 [C++ 核验](supplements/width) |
+| $M(26,8)=23$、$M(27,9)=25$、$M(27,10)=26$ | [Lean 与布尔树](lean/HHW.lean)、[可执行证书](certificates/README.zh-CN.md) |
+| 首个失效规模和 $n=3d$ 全部参数 | [Complete](lean/Complete.lean) |
+| $M(37,12)=35$、$M(40,13)=38$、$M(43,14)=41$ | [37 项](lean/Scale37.lean)、[40 项](lean/Scale40.lean)、[43 项](lean/Scale43.lean)和[独立程序](supplements/finite/README.zh-CN.md) |
+| $d\ge9$ 时，$3d$ 项上节省一次，每条路径所需的大池总额度最少为九次 | [定理](lean/Beyond/Allowance.lean)和 [12,209 行下界证书](lean/Budget/Eight.lean) |
+| $d\ge10$ 时，$3d$ 项上节省一次所需的最小池上限恰为三项 | [最小池上限](lean/Budget/TripleRange.lean)和[两套树](supplements/width/triples) |
+| $n>d\ge8$ 时，$M(n,d)\le\min\{n-1,2d+\lfloor n/3\rfloor-1\}$ | [统一构造](supplements/shift)和 [Lean 证明](lean/Beyond/Tail.lean) |
+| $n\ge3d+4$ 时，仅在 $n=3d+5$ 且 $2\le d\le7$ 这六点，单项和二项池就能达到无限制最优值 | [六个例外](lean/Beyond/Tail.lean) |
+| 八坏且至多 35 项、九坏且至多 32 项的全部精确值 | [公式](lean/Beyond/Flats.lean)和[八坏独立复验](supplements/odd) |
 
-综上，在 **$n\le46$ 或 $d\le15$** 的范围中，对 $1\le d<n$，逐测最优的充要条件是
-
-$$
-M(n,d)=n-1\quad\Longleftrightarrow\quad
-\begin{cases}
-n\le3d & n\le26,\\
-n<3d & n\ge27.
-\end{cases}
-$$
-
-所有 $n\ge27$ 均有 $d_\ast(n)\ge\lfloor n/3\rfloor+1$。这个下界是否总取等号，等价于是否有无穷多个 $t$ 满足 $M(3t-2,t-1)>3t-5$。[给定一个阳性池](supplements/single)的论文还给出了三个局部条件的等价归约。该问题以及阈值比例的渐近极限仍未由这些结果判定。
-
-## 每条路径至少要允许多少次大池检测
-
-称一次检测至少三项为大池检测。**对每个 $d\ge9$，在 $n=3d$ 时，比逐测少一次所需的最低大池额度恰为 9。** 即使只统计大池阳性，最低额度仍为 9。若每池至多四项，在 $(27,9)$ 达到 25 次需要的最低大池总额度为 10。见[证明与中文摘要](supplements/budget)、[Lean 上界](lean/Budget/CapGrowth.lean)及[独立有限检查](supplements/budget/nine)。
-
-每条路径至多允许 $b$ 次大池时，$n>d>b$ 的[全部最优值](lean/Budget/Formula.lean)由 $d=b+1$ 处的一个边界决定。[$b=d$ 的情形](supplements/critical)另有精确公式。无限制时，如果存在 $n<3d$ 却节省检测的策略，则其某条[真实输入路径](lean/Beyond/Thirteen.lean)必须同时有至少 $2d$ 次阳性、$d$ 次非单项阳性、13 次大池阳性。
-
-[论文目录](paper/README.md)还包括[阳性对图](supplements/pairgraph)、[三个好项的充要条件](supplements/threegood)、[多团替换](supplements/blocks)和[不交分组](supplements/terminal)。另一篇讨论[每次恰测两个不同原始样本](supplements/exactpairs)，判定了 Cariolaro、Shen 和 Zhang 的[猜想 4.4](https://arxiv.org/pdf/1407.3631#page=6)。该模型的最小反例为 $(11,4)$，最优为 10 次，原猜想给出 11 次。
+大池指至少三项的池。[论文目录](paper/README.md)区分无限制检测、资源限制和额外先验。大池总额度与只计算大池阳性的额度是两种不同限制。[每次必须恰测两项](supplements/exactpairs)是另一个模型。某些附加结论把有限排除写作 Lean 的显式前提，另由独立程序核验。请查阅[验证说明](lean/README.zh-CN.md)及定理类型。
 
 ## 从仓库根目录复验
 
-仅用 Python 3.10 或更新版本的标准库，即可核验 27 项问题的两条边界。
+只核验 27 项反例可用 Python 3.10 或更新版本的标准库。核验完整性可使用第二条命令。
 
 ```sh
-python3 certificates/short_check.py
-python3 certificates/audit_lower.py
+bash verify.sh quick
+shasum -a 256 -c SHA256SUMS
 ```
 
-第一条穷举 4,686,825 种输入，检查所给树。第二条核验覆盖任意首测的 596 行下界表。运行 `bash verify.sh check` 还会检查较小参数的 3,804 行证书，重新生成并逐字节比对 16 个 Lean 文件。
+Lean 使用 4.33.1 及自带标准库。可先运行 `(cd lean && lake build +HHW +Complete)` 核验核心结论。完整编译包含大型有限证书，可能需要数小时。设置 `LEAN_NUM_THREADS=1` 可降低并发。其余复验使用 Bash、启用断言的 Python 3.10 或更新版本、gzip 和支持 128 位整数的 C++17 编译器。三项池下界需 C++20。编译论文需 TeX Live、XeLaTeX、ctex 和 Fandol。
 
-运行 `bash verify.sh finite` 复核 37、40、43 项下界，需要 C++17。运行 `bash verify.sh budget` 核验大池预算，`bash verify.sh independent` 另作独立回放。运行 `bash verify.sh papers` 可重编论文并在安装 Poppler 后逐页比对。
+| 命令 | 用途 |
+|---|---|
+| `bash verify.sh quick` | 枚举 27 项树的 4,686,825 种输入并核验匹配下界 |
+| `bash verify.sh lean` | 从源码编译完整 Lean 证明并输出公理依赖 |
+| `bash verify.sh replay` | 编译后以全新环境复核证明项 |
+| `bash verify.sh finite` | 独立核验 37、40、43 项下界 |
+| `bash verify.sh check` | 快速核验、Python 独立复核、生成器检查和补篇计算 |
+| `bash verify.sh trees` | 用 Python 和 C++ 复核原始十棵树 |
+| `bash verify.sh odd` | 核验八坏时的三组连续精确值 |
+| `bash verify.sh shift` | 核验统一上界的 53 棵树 |
+| `bash verify.sh budget` | 核验两种大池策略和有限下界 |
+| `bash verify.sh independent` | 独立重放大池证书和同一路径的下界 |
+| `bash verify.sh schedule` | 核验大池的顺序及计价 |
+| `bash verify.sh triples` | 核验两套三项池策略及其向 30 项的扩展 |
+| `bash verify.sh triple-lower` | 排除 29 项 9 坏、26 测内只用十次三项池的方案 |
+| `bash verify.sh triple-positive` | 排除同等条件下只需九次三项池阳性的方案 |
+| `bash verify.sh papers` | 重编全部论文，装有 Poppler 时逐页比较渲染结果 |
 
-已安装 Lean 4.33.1 时，可只用自带标准库验证正式证明。
-
-```sh
-cd lean
-lake build +Research +Audit
-```
-
-主定理的公理依赖仅为 `propext`、`Classical.choice`、`Quot.sound`。搜索器、原始树文件、Python 和 C++ 均不参与 Lean 构建。补充材料另有独立核验程序。
+[早期未发布检查器的修正说明](supplements/finite/README.zh-CN.md)记录了曾被撤回的计算。Lean 从证明项独立核验全部依赖。
 
 ## 已有工作
+
 
 原问题见 [Hu、Hwang 和 Wang（1981）](https://doi.org/10.1137/0602011)，等价猜想见 [Leu（2008）](https://doi.org/10.1017/S1446181108000175)。[NickPlaysCrypto](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933) 已于 2026 年 12 月 15 日公开 27 项反例。[Spergel 的预印本](https://doi.org/10.5281/zenodo.25612611) 已报告精确值及无穷推广。[Yolanda101](https://github.com/Yolanda101/minimax-group-testing) 和 [Jung](https://doi.org/10.5281/zenodo.25531922) 报告了较小规模的结果。渐近范围另见 [Wu 和 Peng](https://doi.org/10.5281/zenodo.25121706)。
 

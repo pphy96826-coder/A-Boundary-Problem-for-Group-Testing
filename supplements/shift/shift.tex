@@ -1,0 +1,408 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={A uniform upper bound for adaptive group testing by disjoint triples and paths},
+ pdfauthor={pphy96826-coder},pdfsubject={A finite family of OR trees and bounds on the number of large tests},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Adaptive group testing by disjoint triples and paths}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries A uniform upper bound for adaptive group testing\\[2pt] by disjoint triples and paths}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.65em}
+\begin{abstract}
+For exactly $d\ge8$ defectives among $n>d$ items we give a strategy
+using at most $\min\{n-1,2d+\lfloor n/3\rfloor-1\}$ adaptive OR tests.
+It improves on the optimal cost for singletons and pairs at every
+$n\ge3d+5$. With pools of at most five items, each path uses at most
+$\lfloor n/3\rfloor+1$ tests of size at least three, of which at most
+$d+1$ are positive. Pools of at most four items suffice with one extra
+unit of total allowance. The construction extends a finite set of
+decision trees on 26 items to all larger counts. Combined with
+the width-three bound and six finite lower bounds, it determines
+exactly when unrestricted tests beat singletons and pairs for
+$n\ge3d+4$. At $3d+5$ items the
+minimum positive allowance for our height is either eventually constant
+or always in $\{d,d+1\}$ for $d\ge8$. The latter case is equivalent to
+optimality of individual testing throughout the strict range
+$d<n<3d$ at the prescribed width.
+\end{abstract}
+
+\section{The bound}
+An unknown set of exactly $d$ items out of $n$ is defective.
+A nonempty pool tests positive if and only if it contains a defective.
+Tests are noiseless and adaptive. Each feasible path must determine the
+defective set. Let $M(n,d)$ denote the minimum worst-case height of a
+decision tree for this task. The \emph{width} is the largest pool size.
+On each path let $B$ count the tests of size at least three, called
+\emph{large tests}, and let $P$ count the positive large tests.
+
+\begin{theorem}\label{thm:main}
+For every $n>d\ge8$,
+\begin{equation}\label{eq:main}
+ \boxed{M(n,d)\le\min\{n-1,\ 2d+\lfloor n/3\rfloor-1\}.}
+\end{equation}
+For either choice $(w,u)=(5,1)$ or $(4,2)$ there is a tree of at most
+this height with width at most $w$ and simultaneous bounds
+\[
+           B\le \lfloor n/3\rfloor+u,\qquad P\le d+1.
+\]
+In particular, $M(3d+5,d)\le3d$ for every $d\ge8$.
+\end{theorem}
+
+With singletons and pairs alone, the exact height is
+$A(n,d)=\min\{n-1,\lfloor(n+3d)/2\rfloor-1\}$~\cite{budget}.
+At $n=3d+c$ with $c\ge0$, the saving in~\eqref{eq:main} relative to
+$A$ is $\lfloor c/2\rfloor-\lfloor c/3\rfloor$. This is positive at
+$c=2$ and at every $c\ge4$, as one sees by considering $c$ modulo six.
+In particular it covers every $c\ge5$ of either parity. At $c=5$
+the first case is $M(29,8)\le24$, compared with $A(29,8)=25$.
+
+The proof uses conditional problems on $3d+2$ items. A string of
+positive pairs extends a single known positive triple. If the next
+pair is negative, three items can be removed while decreasing the
+defective count by one. Once a string is sufficiently long, the count
+determines the number of defectives in every block. This yields an
+induction with a finite base at $d=8$.
+
+\section{The conditional problems}\label{sec:row}
+For $1\le k\le d$ and $0\le m\le2(d-k)$ let $\F_d(k,m)$ be the
+family of $d$-subsets of $3d+2$ labels meeting the following pools.
+There are $k$ disjoint triples. Write the first triple as $abc$ and
+put $x_0=a$. Using $m$ new distinct labels $x_1,\ldots,x_m$, require
+all the pairs
+\[
+                  x_{i-1}x_i\qquad (1\le i\le m)
+\]
+to be positive. All other labels are free. Write $\F_d(0,0)$ for
+the unrestricted family. The range of $m$ specifies when our
+construction stops extending the path. Prior positive tests are
+excluded from all remaining costs.
+
+\begin{proposition}\label{prop:row}
+For $d\ge8$ every $\F_d(k,m)$ admits a tree of width at most $w$
+and height at most
+\begin{equation}\label{eq:row}
+               h_d(k,m)=3d-1-k-m
+\end{equation}
+with $B\le d+u-k$ and $P\le d+1-k$, for either choice of $(w,u)$
+in Theorem~\ref{thm:main}.
+\end{proposition}
+
+\subsection{Stopping the path}
+Put $p=d-k$ and suppose $k\ge1$, $m=2p$. The $k$ triples and the
+$p$ disjoint pairs
+\[
+             x_1x_2,\ x_3x_4,\ \ldots,\ x_{2p-1}x_{2p}
+\]
+are all positive. They account for all $d$ defectives, so each
+contains exactly one and all free items are good.
+
+For $p\ge1$, test $a$. If good, the positive path forces each
+odd-indexed item defective and each even-indexed item good. Test
+$b$ to resolve the first triple. If $a$ is defective, test one
+member of each of the $p$ pairs. The other $k-1$ triples require
+at most two singletons each. The total is at most
+\[
+             1+p+2(k-1)=2k+p-1=h_d(k,2p).
+\]
+
+For $p=0$, there are $d\ge8$ triples with one defective each. Three
+of them can be resolved in five tests of size at most two. Label
+these triples $abc,def,ghi$. Ask $ad$. A negative leaves two pairs
+and a triple, resolved in four tests. On a positive ask $bg$.
+If negative, one test resolves $hi$ and the first two triples
+allow $ad,ae,af,cd$. Test $d$, then $a$ or $e$, to distinguish them.
+If both tests were positive ask $b$. A positive forces $d$ defective,
+leaving just the last triple. A negative forces $g$ defective and
+leaves the same four possibilities on the first two triples.
+Allowing two tests per remaining triple gives
+$5+2(d-3)=2d-1=h_d(d,0)$. Neither stopping procedure uses a large test.
+
+\subsection{The finite base}\label{sec:base}
+At $d=8$ the unrestricted family has two certified trees, both of
+height 23. Their respective triples of maxima $(w,B,P)$ are
+$(5,9,9)$ and $(4,10,9)$. They are the witnesses of~\cite{budget},
+included here for independent verification. In both trees the
+first five queries on the all-positive path are disjoint triples.
+Their positive prefixes supply all cases $(k,0)$ with $1\le k\le5$,
+subtracting $k$ from each height and both allowances.
+
+There are $\sum_{k=1}^7 2(8-k)=56$ states with $k\ge1$ and
+$m<2(8-k)$. After the five prefixes, the remaining 51 have
+separate trees of width at most four, height at most $23-k-m$
+and $B\le9-k$. The following cases include all nonterminal
+states with $k\ge6$ and the first state with $m=1$.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & $m$ & Inputs & Height & Width & $\max B$ & $\max P$\\
+\midrule
+1 & 1 & 656\,260 & 21 & 4 & 8 & 8\\
+6 & 0 & 67\,797 & 17 & 4 & 3 & 3\\
+6 & 1 & 31\,995 & 16 & 4 & 3 & 3\\
+6 & 2 & 12\,636 & 15 & 4 & 3 & 3\\
+6 & 3 & 4\,617 & 14 & 4 & 3 & 3\\
+7 & 0 & 26\,244 & 16 & 4 & 2 & 2\\
+7 & 1 & 10\,935 & 15 & 4 & 2 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, no assumption on the sixth query of either unrestricted
+tree is needed. The case $(8,0)$ is a stopping case.
+Section~\ref{sec:check} describes the complete verification.
+
+\subsection{Extending the path}
+\begin{proof}[Proof of Proposition~\ref{prop:row}]
+Induct on $d$, using the preceding base. For $d>8$, handle each
+$k\ge1$ in decreasing order of $m$, then $(0,0)$. In a nonterminal
+state with $k\ge1$ there are $3p+2-m\ge p+3$ free labels. Pick
+one, $y$, and test the pair $x_my$. A positive leaves
+$\F_d(k,m+1)$ with one fewer test available. A negative gives the
+following reductions.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Path length & Residual family & Cost including the new pair\\
+\midrule
+$m\ge2$ & $\F_{d-1}(k,m-2)$ & 1\\
+$m=1$ & $\F_{d-1}(k-1,0)$ & 1\\
+$m=0$ & $\F_{d-1}(k-1,0)$ or a restriction & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $m\ge2$ the preceding item $x_{m-1}$ is defective. Delete it
+and the two good items $x_m,y$. For $m=1$ it is $a$ that is defective,
+so the first triple is discharged and $b,c$ become free.
+For $m=0$ the items $a,y$ are good and $bc$ is a positive pair.
+Test $b$. If defective, delete $b$ along with $a,y$. If good,
+delete the defective $c$ along with $a,y$, keeping $b$ as a known
+good free label. The latter restriction only shortens tests.
+
+In each line the cost plus the residual bound in~\eqref{eq:row}
+is exactly $h_d(k,m)$. The difference $d-k$ never increases,
+and no large test has been used. Finally at $(0,0)$ test a fresh
+triple. A negative leaves $3d-1$ items, resolved by $3d-2$ singletons.
+A positive leaves $\F_d(1,0)$, also within $3d-2$ further tests,
+and the reduction of both allowances by one is covered by $k=1$.
+\end{proof}
+
+One may strengthen the two allowances in Proposition~\ref{prop:row}
+to $B\le\min\{8+u,d+u-k\}$ and $P\le\min\{9,d+1-k\}$.
+For $(0,0)$ use the fixed-allowance theorem of~\cite{budget}
+at $(3d+2,d)$ with total allowance $8+u$ and positive allowance nine.
+For $k\ge1$ the same induction then applies, since only singletons
+and pairs are added.
+
+\section{From one row to all populations}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n<3d$ use individual tests. Otherwise put
+$r=\lfloor n/3\rfloor-d\ge0$. Pad with at most two known good
+labels to reach
+\[
+                       n'=3d+2+3r .
+\]
+Removing known good labels from queries and skipping determined
+answers can only reduce the height, width and both counts.
+
+Test fresh disjoint triples until there are $r$ negatives or $d$
+positives. For $r=0$ stop immediately. Otherwise the procedure
+uses at most $d+r-1$ triples and always has enough labels. If the
+$d$th positive comes first, each positive triple has exactly one
+defective. Two singleton tests per triple suffice, giving a height
+at most $3d+r-1$, with $B\le d+r-1$ and $P=d$ before any pruning.
+
+If the $r$th negative comes first, let $k$ be the number of positives.
+Remove the $3r$ good labels in the negative triples. The remaining
+problem is $\F_d(k,0)$. Proposition~\ref{prop:row} gives
+\begin{align*}
+ \text{height}&\le r+k+(3d-1-k)=3d+r-1,\\
+ B&\le r+k+(d+u-k)=\lfloor n/3\rfloor+u,\\
+ P&\le k+(d+1-k)=d+1.
+\end{align*}
+This includes $r=k=0$. Since $3d+r-1=2d+\lfloor n/3\rfloor-1$
+and $n\ge3d$, the claim follows.
+\end{proof}
+
+\section{The six exceptions above the diagonal}\label{sec:six}
+
+The uniform bound settles the offset $n-3d=5$ for $d\ge8$.
+At all other offsets at least four, a width-three construction
+already saves a test relative to $A$. For this comparison the number
+of large tests can be bounded independently of $n$.
+
+\begin{corollary}\label{cor:six}
+For $d\ge1$ and $n\ge3d+4$,
+\[
+  M(n,d)=A(n,d)\quad\Longleftrightarrow\quad
+        n=3d+5\ \text{ and }\ 2\le d\le7 .
+\]
+Whenever $M(n,d)<A(n,d)$ in this range, height at most $A(n,d)-1$
+is attainable at width four with $B\le d+3$ and $P\le d+1$.
+At width five the total bound improves to $B\le d+2$ with the same
+positive allowance.
+\end{corollary}
+
+\begin{proof}
+Write $c=n-3d$. For $c\ge4$ and $c\ne5$, use the width-three
+upper bound of~\cite[Theorem 1]{sparse} with total allowance $d+1$
+and positive allowance $d$. It gives height at most
+\[
+ \max\{2d+\lfloor(n-2)/3\rfloor,\ \lfloor(n+3d-4)/2\rfloor\}.
+\]
+The second term is $A-1$ and the first is at most $A-1$, since
+$\lfloor(c-2)/3\rfloor\le\lfloor c/2\rfloor-2$ for these $c$.
+
+If $c=5$ and $d\ge8$ use Theorem~\ref{thm:main}. At $(8,1)$
+test four items and locate the unique defective in the appropriate
+half by a pair and a singleton. At the remaining six instances
+the verified finite lower bounds of~\cite{odd} give
+$M(3d+5,d)=3d+1=A(3d+5,d)$.
+\end{proof}
+
+For $d=8$, the additional lower bound $M(30,8)\ge25$ of~\cite{odd}
+gives the exact values
+\[
+                 M(30,8)=M(31,8)=M(32,8)=25.
+\]
+Indeed the height cannot decrease on adding items, and
+Theorem~\ref{thm:main} gives the matching upper bound on 32 items.
+
+\section{A dichotomy for the allowances}\label{sec:allow}
+Fix $w\ge4$, allowing $w=\infty$. Set $u=2$ for $w=4$ and
+$u=1$ otherwise. For fixed $r\ge1$ consider the target
+\begin{equation}\label{eq:target}
+             n=3d+2+3r,\qquad h=3d+r-1.
+\end{equation}
+For $d\ge8$ let $L(d)$ and $L^+(d)$ be the least possible
+worst-case total and positive large-test counts, respectively,
+among width-$w$ trees of height at most $h$. The two minima are
+taken separately.
+
+\begin{theorem}\label{thm:dichotomy}
+Exactly one of the following alternatives holds.
+\begin{enumerate}
+\item There are integers $j\ge1$ and $j<N\le 3j-r$ for which a
+width-$w$ tree on $N$ items with $j$ defectives uses at most $N-2$
+tests. Then $L(d)$ and $L^+(d)$ are both eventually constant.
+\item No such tree exists. Then for every $d\ge8$,
+\[
+          d\le L(d)\le d+r+u,\qquad
+          d\le L^+(d)\le d+1 .
+\]
+\end{enumerate}
+At $r=1$ the second alternative is precisely optimality of individual
+testing for all $j<N<3j$ at width $w$.
+\end{theorem}
+
+\begin{proof}
+Use either of the two ways of counting, with allowance $b$. Let
+$K_b(j)$ be the largest population for which individual testing
+is optimal under that allowance and width. Write
+$\Delta_b=3(b+1)-K_b(b+1)$. The boundary and joint-allowance
+results of~\cite{budget} imply
+\[
+ K_b(j+1)\le K_b(j)+3,\qquad
+ M_b(n,d)=\min\{n-1,\lfloor(n+3d-\Delta_b)/2\rfloor-1\}
+                   \quad(d>b),
+\]
+where $M_b$ here uses the selected count and width. In particular
+$3j-K_b(j)$ is nondecreasing and constant at $\Delta_b$ for $j>b$.
+Substitution of~\eqref{eq:target} shows that for $b<d$ the target
+is attainable exactly when
+\begin{equation}\label{eq:delta}
+    \floor{\frac{2+3r-\Delta_b}{2}}\le r
+                 \quad\Longleftrightarrow\quad \Delta_b\ge r+1 .
+\end{equation}
+
+If the first alternative holds, take $b$ at least the number counted
+on every path of the exceptional tree. Then $K_b(j)\le N-1$ since
+a saving persists on adding items, and $\Delta_b\ge r+1$.
+Conversely, if $\Delta_b\ge r+1$, the population $K_b(b+1)+1$
+at count $b+1$ supplies such a saving. This equivalence holds for
+either way of counting. In the first case the eventual constant for
+each is exactly the least $b$ satisfying~\eqref{eq:delta}, as soon
+as $d>b$. In the second case all allowances $b<d$ fail, and the
+upper bounds follow from Theorem~\ref{thm:main}.
+\end{proof}
+
+Thus even a single improvement to $P\le d-1$ at $n=3d+5$ and
+height $3d$ would imply a saving in the strict range of the
+Hu--Hwang--Wang boundary problem~\cite{hhw} at the same width.
+The estimate $P\le d+1$ leaves the possibility $P=d$ open.
+
+\section{Replaying the finite trees}\label{sec:check}
+The files \code{shift.xz} and \code{verify\_shift.cpp} suffice for
+the finite upper bounds. With a C++17 compiler and XZ Utils, run
+\begin{verbatim}
+c++ -std=c++17 -O3 verify_shift.cpp -o verify_shift
+xz -dc shift.xz | ./verify_shift
+\end{verbatim}
+The final line should read
+\begin{verbatim}
+verified 53 trees, 6821926 inputs
+\end{verbatim}
+The input count sums the family sizes with multiplicity. Each
+unrestricted tree has $\binom{26}{8}=1\,562\,275$ inputs. The other
+51 trees together have $3\,697\,376$ inputs.
+
+After decompression the stream consists of little-endian 32-bit
+words. A word of zero denotes a leaf. Every other word is a pool
+mask on labels $0,\ldots,25$, followed by the negative subtree
+and then the positive subtree. The first two trees are the
+unrestricted witnesses of widths five and four in that order.
+Next come the 51 cases of Section~\ref{sec:base} in increasing
+lexicographic order of $(k,m)$. Triple $i$ uses bits
+$3i,3i+1,3i+2$ for $0\le i<k$. The path starts at bit zero and
+continues through bits $3k,\ldots,3k+m-1$.
+
+The checker enumerates every eight-subset and applies the prior
+positive conditions. Each internal node partitions the resulting
+family by nonempty intersection with its mask. Both children must
+be nonempty, and every leaf must have exactly one input. The
+checker also verifies the two five-query prefixes, the height,
+the width, both path maxima and exhaustion of the stream.
+No search heuristic or external table is needed for this replay.
+
+\begin{thebibliography}{9}
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for
+group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{budget}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{\emph{Adaptive group testing with a budget of large pools}}.
+Companion paper.
+\bibitem{sparse}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/sparse/sparse.pdf}{\emph{Adaptive group testing with pools of at most three items}}.
+Companion paper.
+\bibitem{odd}\raggedright
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/lean/Odd30.lean}{\emph{Finite lower bounds in Lean}}.
+See \code{HHW.Odd30.offset\_five} and
+\code{HHW.Odd30.notSolvable\_30\_8\_24}.
+The combination in Corollary~\ref{cor:six} is given in
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/lean/Beyond/Six.lean}{\code{Beyond/Six.lean}}.
+\end{thebibliography}
+\end{document}

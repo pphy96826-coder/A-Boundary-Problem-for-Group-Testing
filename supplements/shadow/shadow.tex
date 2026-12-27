@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={An additive lower bound for upper shadows in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Isolation by positive labels and an exact boundary for disjoint five-cycles},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Upper shadows in adaptive group testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\R}{\mathcal R}
+\newcommand{\setm}{\mathbin{\setminus}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries An additive lower bound for upper shadows\\[2pt]
+ in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Suppose the defective set contains a member of a given family of
+$s$-sets and has $k$ further elements. We prove that recovery costs
+at least the ordinary height for $k$ defectives among the remaining
+items plus the fewest labels that isolate any member of the family.
+The decomposition of the defective set may be ambiguous.
+As an application, suppose each of $\ell$ disjoint five-cycles contains
+two adjacent defectives. The full $n-1$ tests are necessary exactly
+when the ordinary problem with $2\ell$ fewer items and defectives
+also requires its full individual-testing cost. The criterion holds
+under every pathwise bound on the number of tests of size at least three.
+\end{abstract}
+
+\section{An additive bound}\label{sec:shadow}
+
+An unknown defective set $D$ lies in a finite population $U$ of size
+$n$. Each test asks whether a chosen nonempty pool meets $D$.
+Tests are adaptive and noiseless. Write $T_b(\mathcal A)$ for the least
+worst-case height of a tree identifying every $D\in\mathcal A$ without
+error, with at most $b$ tests of size at least three on each path.
+Allow $b=\infty$ and set $T_b(\varnothing)=0$. Put
+\[
+       M_b(n,d)=T_b\bigl(\tbinom Ud\bigr),\qquad M=M_\infty .
+\]
+Singletons and pairs are always available. Testing $n-1$ individuals
+suffices when the total number of defectives is known and $n\ge1$.
+
+Let $\varnothing\ne\F\subseteq\binom Us$. A set $K\subseteq A\in\F$
+\emph{isolates} $A$ if $A$ is the only member of $\F$ containing $K$.
+Define
+\[
+ r(\F)=\min\{|K|:K\text{ isolates a member of }\F\},\qquad
+ \nabla^k\F=\{D\in\tbinom U{s+k}:\exists A\in\F,\ A\subseteq D\}.
+\]
+The minimum is over all members, including the easiest to isolate.
+The family $\nabla^k\F$ is the $k$th upper shadow.
+
+\begin{theorem}\label{thm:shadow}
+For $0\le k<n-s$ and every budget $b$,
+\begin{equation}\label{eq:shadow}
+           \boxed{T_b(\nabla^k\F)\ \ge\ r(\F)+M_b(n-s,k).}
+\end{equation}
+\end{theorem}
+
+Only $D$ has to be recovered. Two distinct bases $A$ may yield the
+same $D$ after different additions. At $k=n-s$ the only possible
+union is $U$, so the upper endpoint in the theorem matters.
+
+\clearpage
+\subsection{Projection onto the additional defectives}
+
+Allow a list $\R$ of known positive pools, each disjoint from every
+member of $\F$. For $A\in\F$ put
+\[
+ \Y_A=\{Y\in\tbinom{U\setm A}k:Y\cap p\ne\varnothing
+                           \text{ for every }p\in\R\}.
+\]
+The families $\Y_A$ are isomorphic. To pass from $A$ to $B$, map
+$B\setm A$ bijectively to $A\setm B$ and fix $U\setm(A\cup B)$.
+Labels in the pools of $\R$ stay fixed. Let
+$m_b=T_b(\Y_A)$ for any $A\in\F$. The sets of $\R$ may overlap.
+
+\begin{proposition}\label{prop:projection}
+If $|\Y_A|\ge2$, any tree identifying all $A\cup Y$ with $A\in\F$
+and $Y\in\Y_A$ has height at least $r(\F)+m_b$.
+\end{proposition}
+
+\begin{proof}
+First suppose that a fixed $Y$ belongs to every $\Y_A$. On the inputs
+$A\cup Y$ alone, the cost is at least $r(\F)$. Whenever the query
+meets a surviving base, choose a label $v$ in the intersection,
+answer positively and retain all surviving bases containing $v$.
+Otherwise the answer depends only on $Y$. At a leaf the base is
+unique because $Y$ is fixed and disjoint from every base. The
+chosen labels isolate it.
+
+For the general assertion, induct on the height of the tree.
+A leaf cannot distinguish two additions to a single base.
+At a root query $q$, write $c$ for the budget left after the query.
+
+If $q$ meets a base, choose a label $v$ in the intersection.
+The positive branch contains every required input for the nonempty
+family $\F_v=\{A\in\F:v\in A\}$ with the same $\R$. The projection
+is unchanged up to renaming. Adding $v$ to an isolating set for
+$\F_v$ isolates the same base in $\F$, so the height is at least
+\[
+             1+r(\F_v)+m_c\ \ge\ r(\F)+m_b .
+\]
+
+Otherwise $q$ tests only the addition $Y$. On a negative answer
+delete $q$ from $U$ and from every pool in $\R$. On a positive answer add $q$ to $\R$.
+Let $m^-,m^+$ be the two projected costs with budget $c$.
+Empty pools give forced answers and can be skipped.
+We have $m_b\le1+\max\{m^-,m^+\}$. If either projection has two
+or more candidates, use induction on a branch of maximum projected
+cost, keeping $\F$ unchanged.
+
+The remaining case has one projected candidate on each branch.
+Fix $A$ and call them $Y^-$ and $Y^+$. We claim $Y^+$ misses
+every base. Indeed, if $v\in Y^+\cap B$ for $B\in\F$, then $v$
+lies in neither $q$ nor any pool of $\R$. Choose
+$j\in Y^-\setm Y^+$. Replacing $v$ by $j$ preserves every positive
+hit, including the one on $q$. This gives a second positive candidate
+for $A$, a contradiction. Thus $Y^+$ is common to all bases.
+The first paragraph applies to the positive subtree, paying
+$r(\F)$ more tests after the root. Here $m_b=1$.
+\end{proof}
+
+For Theorem~\ref{thm:shadow} use $\R=\varnothing$. If $k>0$ there
+are at least two projected candidates. For $k=0$ the fixed choice
+$Y=\varnothing$ suffices.
+
+\clearpage
+\section{Using a family of feasible bases}
+
+\paragraph{Positive pairs and cliques.}
+For $\F=\{\{u\},\{v\}\}$, the shadow consists of the sets meeting a
+known positive pair. Equation~\eqref{eq:shadow} gives
+$1+M_b(n-1,d-1)$ for $1\le d<n$. This is exact. Test $u$, then remove
+one known defective. If $u$ is good, remove $v$ and retain $u$
+as a known good label in the smaller problem. The unrestricted
+identity is Leu's Lemma~2.8~\cite{leu}.
+
+More generally let $\F$ consist of all $s$-sets of a block of $s+1$
+items. Here $r(\F)=s$. The shadow requires at most one good item in
+the block, equivalently that every pair in it is positive. Test any
+$s$ items of the block, removing $s$ known defectives. If a good
+item appeared, retain it as the representative. Otherwise retain
+the untested item. This gives the matching upper bound and recovers
+the clique identity in~\cite{pairs} for a fixed total count.
+
+\paragraph{Choosing an informative subfamily.}
+A tree that separates a family must separate every subfamily.
+If the available information admits many $s$-element bases, it
+can pay to discard members with short isolating sets. For example,
+when the bases are graph edges, an edge with a degree-one endpoint
+is isolated by that endpoint. Restricting the family to a cycle gives
+$r=2$. More generally, the following procedure decides whether
+one can obtain $r\ge a$ by restriction.
+
+\begin{proposition}\label{prop:peel}
+Repeatedly discard any base that can be isolated in the current
+family by fewer than $a$ labels. The final family is the largest
+subfamily with $r\ge a$, or is empty when none exists.
+\end{proposition}
+\begin{proof}
+Any certificate isolating a base remains a certificate in every
+smaller family that contains the base. Consequently no admissible
+subfamily can lose a member at any step. At termination the
+nonempty remainder itself satisfies the requirement.
+\end{proof}
+
+\paragraph{An arbitrary positive prefix.}
+Suppose $t$ queries have all been positive and every query has size
+at least two. Let $s\le d<n$ be the minimum size of a set meeting
+all the queries, and let $\F$ consist of all such $s$-sets. If $b$
+is the remaining budget, the total height satisfies
+\begin{equation}\label{eq:prefix}
+      h\ \ge\ t+r(\F)+M_b(n-s,d-s)
+         \ \ge\ 2s+M_b(n-s,d-s).
+\end{equation}
+For the first inequality the subtree contains the entire shadow.
+For the second, choose $A$ isolated by $K$ of size $r(\F)$.
+Every $x\in A$ has a query meeting $A$ only in $x$, by minimality.
+If $x\notin K$ and only one such query exists, replacing $x$ by
+another item in that query gives a different member containing $K$.
+Thus each of the $s-|K|$ unmarked items has at least two such
+queries, and these counts for different items are disjoint.
+This proves $t\ge2s-|K|$.
+
+\clearpage
+\section{A boundary for disjoint five-cycles}\label{sec:cycles}
+
+Fix $\ell\ge1$ disjoint five-cycles on the $n\ge5\ell$ items.
+In each cycle at least one edge has both endpoints defective.
+The promise can be stated using five positive triples per cycle.
+For cyclically ordered labels $0,1,2,3,4$, take the complements
+within the cycle of the five pairs $\{i,i+2\}$, with indices modulo
+five. A set containing no edge lies in one of these independent
+pairs, and hence misses its complementary triple.
+
+Write $T_{b,\ell}(n,d)$ for the height with this promise and
+$2\ell\le d<n$. Set $m=n-2\ell$, $k=d-2\ell$, $g=n-d$.
+
+\begin{theorem}\label{thm:cycle}
+For every budget $b$, including $b=\infty$,
+\begin{align}
+ 2\ell+M_b(m,k) \ \le\ T_{b,\ell}(n,d)
+ &\ \le\ 2\ell+
+ \max_{\substack{0\le j\le\ell\\2j\le g}}\{j+M_b(m-2j,k)\}.
+ \label{eq:cycles}
+\end{align}
+In particular,
+\begin{equation}\label{eq:boundary}
+ \boxed{ T_{b,\ell}(n,d)=n-1 \quad\Longleftrightarrow\quad
+                                      M_b(m,k)=m-1 .}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take as bases all unions of one edge per cycle. An isolating set
+must contain both endpoints in every cycle. Indeed, a single specified
+endpoint permits the other incident edge. Thus $s=r(\F)=2\ell$ and
+Theorem~\ref{thm:shadow} gives the lower bound.
+
+We use the elementary estimate
+\begin{equation}\label{eq:two}
+       2+M_b(a-2,e-1)\le M_b(a,e)
+       \qquad(a\ge3,\ 1\le e<a).
+\end{equation}
+For $e=a-1$, locating the single good item requires $a-1$ tests
+since all larger pools are positive. Otherwise, if the first query
+is a singleton, take its negative branch and impose a positive pair
+on the remaining items. If it is larger, take its positive branch
+and impose a positive pair inside it. The pair identity gives the
+bound in both cases, using $M_b(a-1,e-1)\ge M_b(a-2,e-1)$ in the
+second case by fixing a good item. Restoring a spent budget unit
+can only lower the cost of the resulting problem.
+
+Process each cycle separately. First test two adjacent vertices
+individually. The table counts the tests and the known items that we remove.
+Any additional information may be ignored.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Outcome & Tests & Defectives removed & Good items removed\\
+\midrule
+Both defective & 2 & 2 & 0\\
+Both good & 3 & 2 & 2\\
+Mixed, next test negative & 3 & 2 & 2\\
+Mixed, next test positive & 4 & 3 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+If both tested items are good, the three remaining vertices form
+a path containing a defective edge. The middle is defective and at
+least one endpoint is defective. A singleton test of one endpoint
+identifies a defective endpoint. If the two initial answers differ,
+call the three remaining vertices $v,a,c$ in path order, with $v$
+adjacent to the tested defective. The remaining condition is
+\[
+                v\in D\quad\text{or}\quad \{a,c\}\subseteq D.
+\]
+Test $a$. If it is good, $v$ is defective. If it is defective, at
+least one of $v,c$ is defective, and testing $v$ identifies one.
+This proves the table.
+
+Suppose $j$ cycles use three tests and $r$ use four. The total
+cost is at most
+\[
+       2\ell+j+2r+M_b(m-2j-2r,k-r).
+\]
+The initial tests are singletons, so the entire budget is available
+at the end. The remaining population has size at least
+$n-4\ell\ge\ell\ge1$. Apply~\eqref{eq:two} backwards $r$ times,
+starting with this population and adding two items and one defective
+per step. We obtain the upper bound in~\eqref{eq:cycles}.
+
+For $j\ge1$, the expression $j+M_b(m-2j,k)$ is at most
+$m-j-1\le m-2$ by individual testing. This proves~\eqref{eq:boundary}
+and also gives equality in the lower bound whenever $M_b(m,k)\ge m-2$.
+\end{proof}
+
+\begin{corollary}\label{cor:cost}
+If $b<k$, then
+\[
+       T_{b,\ell}(n,d)
+       =2\ell+M_b(m,k)
+       =\min\left\{n-1,\left\lfloor\frac{n+3d-\Delta_b}{2}
+                                     \right\rfloor-1-2\ell\right\},
+\]
+where $\Delta_b=3(b+1)-\max\{u>b+1:M_b(u,b+1)=u-1\}$.
+For every $1\le\ell\le k\le7$ and every $b$, one has
+\[
+        T_{b,\ell}(3k+2+2\ell,k+2\ell)=3k+2\ell .
+\]
+\end{corollary}
+\begin{proof}
+For $a>k>b$, the budget formula~\cite[Theorem 1.1]{budget} gives
+$M_b(a,k)=\min\{a-1,\lfloor(a+3k-\Delta_b)/2\rfloor-1\}$.
+Hence lowering $a$ by two decreases the bound by at least one
+while $a>k$ remains true. If $m-2j=k$ with $j>0$, the last cost
+is zero and $M_b(k+2,k)\ge1$ suffices for the last step.
+The maximum in~\eqref{eq:cycles} is therefore attained at zero.
+
+For the second assertion, the shifted equality in~\cite{main}
+gives $M(3k+2,k)=3k$ in this range. The same value holds at
+$b=0$ by the formula with $\Delta_0=0$, and hence for every
+intermediate budget. Use the last sentence of the theorem's proof.
+\end{proof}
+
+\paragraph{A strict gap.}
+The lower bound need not give the exact cost at all parameters.
+For one cycle, $n=10$, $d=3$ and $b=\infty$, it gives
+$2+M(8,1)=5$. There are $5\cdot5+\binom53=35$ candidates, so
+six tests are necessary. Equation~\eqref{eq:cycles} gives six.
+
+\paragraph{Why the cycle length matters.}
+Consider six items in cyclic order $0,1,\ldots,5$ with exactly
+three defectives, promised to include an adjacent pair.
+A triple with no adjacent vertices must alternate around the cycle.
+Thus the only excluded triples are $\{0,2,4\}$ and $\{1,3,5\}$.
+Equivalently, each of these two pools is known to be positive.
+There are $\binom63-2=18>2^4$ candidates, so five tests are
+necessary and sufficient. Yet $M_b(4,1)=2$ for every budget,
+by the four-candidate count and two successive bisections.
+The two-label projection gives $2+M_b(4,1)=4$.
+Hence the equivalence in~\eqref{eq:boundary} fails for a six-cycle.
+
+\clearpage
+\section{What the five-cycle adds}
+
+Take $n=10$, $d=4$, $\ell=1$ and unrestricted tests. The exact
+answer from Corollary~\ref{cor:cost} is eight. With two, three or
+four defectives on the cycle, the number of candidates is
+\[
+        5\binom52+\binom53\binom51+\binom54=105.
+\]
+Even adding the five feasible two-defective inputs as in the
+parity-layer bound~\cite{layers} gives only $110\le2^7$.
+
+The graph reduction of~\cite[Section 4]{pairs} designates $z$
+defectives, discards the triples already hit, and chooses a pair in
+each surviving triple. Let $a$ be the rank of the graph of these pairs,
+the number of vertices minus the number of components. With
+$z+a\le4$, the corresponding bound is $a+M(10-z-a,4-z-a)$.
+
+We have $z+a\ge2$, since taking all but one vertex per component
+and the designated items must hit every triple. If $z=0$ and $a=2$,
+the nontrivial components have sizes either $3$ or $2,2$. In the
+first case every pair in a fixed three-set would hit all five
+triples. In the second case every choice of one vertex in each
+of two fixed pairs would do so. The only two-sets hitting all
+five triples are the edges of the five-cycle, which contains
+neither a triangle nor a four-cycle. Therefore $z+a=2$ forces
+$a\le1$ and gives at most $1+M(8,2)=7$. For $z+a=3$ or $4$ the
+bounds are at most $3+M(7,1)=6$ or $4$, respectively. The shadow
+argument retains the five possible edges together and gains a test.
+
+\subsection*{Verification and scope}
+
+The \repo{} contains Lean proofs. From \code{lean/} with Lean 4.33.1 run
+\begin{verbatim}
+lake build +Budget.PairShadowShift
+\end{verbatim}
+In \code{HHW.Budget.Shadow}, \code{separated} proves the projection
+bound and \code{upper\_shadow} gives Theorem~\ref{thm:shadow}.
+In its \code{Cycles} namespace, \code{lower}, \code{upper} and
+\code{boundary\_iff} prove Theorem~\ref{thm:cycle}. The declarations
+\code{exact\_iff} and \code{shifted\_iff} give
+Corollary~\ref{cor:cost}. The two ten-item costs and counts are
+checked by \code{ten\_four\_plain}, \code{ten\_three} and
+\code{ten\_counts}. Section~2, the six-cycle example and the comparison
+above are argued on paper. The five-cycle result assumes prior information
+and leaves the general unconstrained boundary open.
+
+AI assistants contributed to the proofs, code and writing.
+This research draft makes no priority claim.
+
+\begin{thebibliography}{9}
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}. Companion paper.
+\bibitem{pairs}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for
+individual testing with known positive pairs}}. Companion paper.
+\bibitem{layers}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{\emph{One adaptive group-testing tree for several
+defective counts}}. Companion paper.
+\bibitem{budget}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{\emph{Adaptive group testing with a budget of large pools}}. Companion paper.
+\end{thebibliography}
+\end{document}

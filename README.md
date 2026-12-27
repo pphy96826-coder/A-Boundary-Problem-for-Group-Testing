@@ -10,80 +10,77 @@ $$
 
 The total number $d$ of defectives among $n$ items is known, with $1\le d<n$. Each noiseless test reports whether a chosen nonempty pool contains at least one defective. Pools can depend on all previous answers. The goal is to identify every defective without error. We write $M(n,d)$ for the minimum possible worst-case number of tests, with the population size first.
 
-## What is verified
+## When is individual testing optimal?
 
-| Result | Where to check |
+Let $d_\ast(n)$ be the least positive count for which individual testing is optimal. Equivalently let $B(d)$ be the largest population with $M(n,d)=n-1$. The [boundary recurrence](lean/Arithmetic.lean) gives
+
+$$
+M(n,d)=n-1\iff d\ge d_\ast(n)\iff n\le B(d),\qquad
+B(1)=3,\qquad B(d+1)=M(B(d)+2,d)+3.
+$$
+
+Each increment of $B$ is two or three. **For every $d\le15$ or $n\le46$** the [Lean proof](lean/Beyond/Fifteen.lean) establishes
+
+$$
+ M(n,d)=n-1\quad\Longleftrightarrow\quad
+ \begin{cases}
+ n\le3d & (n\le26),\\
+ n<3d & (n\ge27).
+ \end{cases}
+$$
+
+Hence $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le46$. In particular $d_\ast(27)=10$. The latter expression is a **lower bound** at every $n\ge27$.
+
+**Open question.** Does $n<3d$ always imply $M(n,d)=n-1$? A first strict failure would have at least 47 items and at least 16 defectives. The next case is governed by $M(46,15)$. The value 43 would give $d_\ast(47)=17$, while 44 would give $d_\ast(47)=16$. Saving one test on the diagonal does not settle the limiting ratio. See [equivalent criteria](supplements/single) and [a difference test](supplements/extra).
+
+## What to check first
+
+| Claim | Proof or computation |
 |---|---|
-| $M(26,8)=23$, $M(27,9)=25$ and $M(27,10)=26$ | [Exact values and Boolean OR trees](lean/HHW.lean) |
-| $M(3d,d)\le 3d-2$ for every $d\ge9$ | [Constructive proof](lean/CoreProof.lean) |
-| First failure at $(27,9)$ and the full diagonal classification | [Classification](lean/Complete.lean) |
-| Concrete counterexamples to Leu’s three equivalent formulations | [Split and shifted cases](lean/Complete.lean) · [Triple families](lean/Triple.lean) |
-| Exact recurrence for the last optimal population $B(d)$ | [Arithmetic](lean/Arithmetic.lean) · [Optimal affine bounds](lean/Profile.lean) |
-| Individual-testing threshold for every $2\le n\le40$ | [Extended table](lean/Beyond/Thirteen.lean) |
+| $M(26,8)=23$, $M(27,9)=25$ and $M(27,10)=26$ | [Lean statements and OR trees](lean/HHW.lean) and [executable certificates](certificates) |
+| Smallest failure and classification of all $n=3d$ | [Complete](lean/Complete.lean) |
+| $M(37,12)=35$, $M(40,13)=38$, $M(43,14)=41$ | [37](lean/Scale37.lean), [40](lean/Scale40.lean), [43](lean/Scale43.lean) and [an independent calculation](supplements/finite) |
+| For all $d\ge9$, a one-test saving at $3d$ requires and admits an allowance of nine tests of size at least three per path | [Theorem](lean/Beyond/Allowance.lean) and [12,209-row lower certificate](lean/Budget/Eight.lean) |
+| For $d\ge10$, pools of at most three items suffice to save a test at $3d$. Pairs and singletons alone cannot do so | [Least width](lean/Budget/TripleRange.lean) and [explicit trees](supplements/width/triples) |
+| For $n>d\ge8$, $M(n,d)\le\min\{n-1,2d+\lfloor n/3\rfloor-1\}$ | [Construction](supplements/shift) and [Lean proof](lean/Beyond/Tail.lean) |
+| For $n\ge3d+4$ the optimal singleton-and-pair cost equals $M(n,d)$ exactly at $n=3d+5$ with $2\le d\le7$ | [The six exceptions](lean/Beyond/Tail.lean) |
+| All $M(n,8)$ through 35 items and $M(n,9)$ through 32 items | [Formulas](lean/Beyond/Flats.lean) and [independent eight-defective checks](supplements/odd) |
 
-Let $d_\ast(n)$ be the smallest positive number of defectives for which individual testing is optimal. The Lean proof gives $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le40$. In particular $d_\ast(27)=10$. The [37-item Lean certificate](lean/Scale37.lean) proves $M(37,12)=35$ and gives $B(13)=38$.
-
-A separate [two-stage computation](supplements/finite) proves $M(40,13)=38$ and $M(43,14)=41$, hence $B(14)=41$ and $B(15)=44$. It extends the exact criterion to **all $n\le46$ or $d\le15$**. Within that range, for $1\le d<n$,
-
-$$
-M(n,d)=n-1\quad\Longleftrightarrow\quad
-\begin{cases}
-n\le3d & n\le26,\\
-n<3d & n\ge27.
-\end{cases}
-$$
-
-For every $n\ge27$ the latter expression is a **lower bound**. Whether equality holds throughout this range is a separate question. The theorem `HHW.strict_classification_iff` reduces it to proving $M(3t-2,t-1)>3t-5$ for infinitely many integers $t$. The [one-pool paper](supplements/single) gives equivalent conditions involving three families of positive pools. A saving of one test at the boundary also leaves the asymptotic threshold ratio undecided.
-
-The [shifted-diagonal theorem](lean/Leu.lean) further gives $M(3d+2,d)=3d$ exactly for $1\le d\le7$. It characterizes a two-item increase in $B(d)$ by the costs of two families with information on a specified triple.
-
-## How many large tests are necessary?
-
-Call a test large if the pool has at least three items. For every $d\ge9$ the **least** allowance of large tests per path that permits a saving at $n=3d$ is **nine**. This remains true if only positive large tests count. For the optimal height of 25 at $(27,9)$ the least allowance is ten if every pool is capped at four items. See [the theorem and proof](supplements/budget/budget.pdf), [Lean upper bounds](lean/Budget/CapGrowth.lean) and [independently replayable finite lower checks](supplements/budget/nine).
-
-The [general formula](lean/Budget/Formula.lean) determines the exact height at all $n>d>b$ from one boundary at $d=b+1$, when at most $b$ large tests are allowed. A separate [critical-budget formula](supplements/critical) applies for $b=d$. For the unrestricted problem, any saving with $n<3d$ would force at least $2d$ positives, $d$ positive nonsingletons and thirteen positive large tests [on a single input](lean/Beyond/Thirteen.lean).
-
-## Further results
-
-The [paper index](paper/README.md) links the proofs and source files. Topics include a [common decision tree for multiple counts](supplements/layers), [positive-pair graphs](supplements/pairgraph), [three good items](supplements/threegood), [clique expansion](supplements/blocks), [disjoint groups](supplements/terminal) and [the smallest usable pool-size cap](supplements/width).
-
-A different model requires every test to contain exactly two distinct original items. The [fixed-pair paper](supplements/exactpairs) determines the answer on the entire domain of [Conjecture 4.4 of Cariolaro, Shen and Zhang](https://arxiv.org/pdf/1407.3631#page=6). Its smallest counterexample is $(11,4)$, where the optimum is ten and the proposed value is eleven.
+The [paper index](paper/README.md) separates results for unrestricted pools, resource limits and extra information about the input. A theorem taking a numerical premise proves an implication. Consult its type and the [verification guide](lean/README.md) for the status of the premise. The [budget paper](supplements/budget) distinguishes the total allowance from an allowance counting positive answers only. The [mandatory-pair model](supplements/exactpairs) requires two distinct items in every physical test.
 
 ## Reproduce the result
 
-From the repository root with Python 3.10 or later and no third-party packages, run
+For the first counterexample, Python 3.10 or later with the standard library is sufficient. Run the following from the repository root.
 
 ```sh
-python3 certificates/short_check.py
-python3 certificates/audit_lower.py
+bash verify.sh quick
+shasum -a 256 -c SHA256SUMS
 ```
 
-The first command checks a fixed decision tree on **all 4,686,825 inputs**. The second checks a lower-bound proof covering every possible first query by symmetry and containment. No search is needed. The [certificate guide](certificates/README.md) describes the binary format, the additional small cases and the C++ checks.
+Use Lean 4.33.1 with its bundled standard library for the proofs. No raw tree or external solver is needed. Start with `(cd lean && lake build +HHW +Complete)` for the central result. A complete build includes the larger finite certificates and can take hours. Set `LEAN_NUM_THREADS=1` to reduce concurrent compilation. For the other checks, use Bash, Python 3.10 or later with assertions enabled, gzip and a C++17 compiler with 128-bit integer support. The triple lower bounds require C++20. Typesetting requires TeX Live with XeLaTeX, ctex and Fandol.
 
-With Lean 4.33.1 and its bundled standard library, run
-
-```sh
-cd lean
-lake build +Research +Audit
-```
-
-This checks the table above from Lean source. All numerical proof steps use kernel reduction. The reported dependencies of the main theorems are just `propext`, `Classical.choice` and `Quot.sound`. The [Lean guide](lean/README.md) gives shorter entry points, the model equivalence, and instructions for replaying the compiled proof terms.
-
-### Additional checks from the repository root
-
-| Command | What is checked |
+| Command | Purpose |
 |---|---|
-| `bash verify.sh check` | Python audits, regeneration of 16 proof files and the small checks in the supplements |
-| `bash verify.sh finite` | The C++17 and Python lower certificates for 37, 40 and 43 items |
-| `bash verify.sh budget` | The two upper trees and finite lower checks for the large-test allowance |
-| `bash verify.sh independent` | The independent budget replay and the single-path extension |
-| `bash verify.sh trees` | Ten raw trees, with Python and C++17 |
-| `bash verify.sh replay` | The full Lean build and fresh replay of the compiled research proofs |
-| `bash verify.sh papers` | Rebuild all PDFs with TeX Live and compare the pages if Poppler is available |
+| `bash verify.sh quick` | Replay all 4,686,825 inputs of the 27-item tree and audit its matching lower certificate |
+| `bash verify.sh lean` | Build the full Lean source proofs and check the axiom reports |
+| `bash verify.sh replay` | Build, then replay proof terms in a fresh Lean checker |
+| `bash verify.sh finite` | Verify independent lower certificates at 37, 40 and 43 items |
+| `bash verify.sh check` | Run the quick check, Python audits, generator checks and supplemental computations |
+| `bash verify.sh trees` | Replay the ten original decision trees in Python and C++ |
+| `bash verify.sh odd` | Verify the three successive constant stretches with eight defectives |
+| `bash verify.sh shift` | Check the 53 trees behind the uniform upper bound |
+| `bash verify.sh budget` | Check the two strategies and finite exclusions for the large-test allowance |
+| `bash verify.sh independent` | Independently replay the budget certificates and a joint path bound |
+| `bash verify.sh schedule` | Verify constraints on the order and prices of large tests |
+| `bash verify.sh triples` | Replay both width-three witnesses and their extensions to 30 items |
+| `bash verify.sh triple-lower` | Exclude ten triples at height 26 on 29 items |
+| `bash verify.sh triple-positive` | Exclude nine positive triples at the same height and width |
+| `bash verify.sh papers` | Rebuild the papers and compare rendered pages when Poppler is present |
 
-See the [finite proof guide](supplements/finite#correction-to-an-earlier-draft) for the correction of an earlier, unpublished checker. The Lean source build uses neither that checker nor the corrected C++ and Python computations.
+See the [finite proof guide](supplements/finite#correction-to-an-earlier-draft) for the correction of an earlier unpublished checker. The Lean proof has its own verification of every dependency.
 
 ## Earlier work and scope
+
 
 [Hu, Hwang and Wang (1981)](https://doi.org/10.1137/0602011) formulated the boundary problem. [Leu (2008)](https://doi.org/10.1017/S1446181108000175) gave equivalent formulations.
 

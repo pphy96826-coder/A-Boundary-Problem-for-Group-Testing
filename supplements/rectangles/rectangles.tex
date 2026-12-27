@@ -1,0 +1,373 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={The first advantage of three-item tests on independent triples},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Adaptive zero-error group testing and Cartesian rectangle queries},
+  colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Three-item tests on independent triples}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries The first advantage of three-item tests\\[2pt]on independent triples}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+Each of $r$ disjoint triples contains exactly one defective. A noiseless
+adaptive test asks whether a pool contains any defective. For $r\le18$
+we show that the optimal worst-case cost is $\lceil23r/14\rceil$,
+both for arbitrary pools and for pools of at most three items. This
+upper bound holds for all $r$. Fourteen is the first number of triples
+for which three-item tests improve on pair tests. A capacity recurrence
+and a ten-row table prove the lower bounds. A separate computation
+verifies the construction for fourteen triples.
+\end{abstract}
+
+\section{Problem and result}
+
+Let the unknown vector $x=(x_0,\ldots,x_{r-1})$ range freely over
+$\{0,1,2\}^r$. Item $(i,a)$ is defective exactly when $x_i=a$.
+A test is positive if at least one tested item is defective.
+Its negative answer is equivalent to membership of $x$ in a
+Cartesian rectangle $S_0\times\cdots\times S_{r-1}$. Conversely, every
+nonconstant rectangle query can be implemented by testing all items
+$(i,a)$ with $a\notin S_i$.
+
+Write $L_q(r)$ for the least possible worst-case height of a correct
+adaptive decision tree with at most $q$ items in every test, and
+$L_\infty(r)$ when test sizes are unrestricted. The companion
+pair-testing result~\cite[Theorem 1.1]{pair} gives
+$L_2(r)=\lceil5r/3\rceil$ for every $r$.
+
+\begin{theorem}\label{thm:result}
+For $0\le r\le18$ the exact costs are
+\[
+ \boxed{L_3(r)=L_\infty(r)=\ceil{23r/14}}\, .
+\]
+For every $r\ge0$, $L_3(r)\le\lceil23r/14\rceil$. Fourteen triples
+give the first strict advantage over pair tests, with 23 tests instead of 24.
+\end{theorem}
+
+The disjoint-group problem with arbitrary pools was studied by
+Chang and Hwang~\cite{chang} for two groups and by Weng and
+Hwang~\cite{weng} for families with more groups.
+The issue here is when two items per test cease to suffice, and
+what pool size then attains the unrestricted optimum. We prove
+the displayed costs independently of the companion lower bound.
+The comparison at fourteen uses that bound.
+
+\begin{corollary}\label{cor:five}
+Suppose $k$ groups of five items and $m-2k$ triples are disjoint,
+with exactly one defective in each group. For $2k\le m\le18$ the
+unrestricted cost is at least $\lceil23m/14\rceil-k$. Equality holds
+for $k\le2$, and for such $k$ the upper bound holds for every $m\ge2k$.
+\end{corollary}
+
+\paragraph{The ceiling identity.}
+For $0\le s<14$, the difference $5s/3-23s/14=s/42$ is less
+than $1/3$. Since the fractional part of $5s/3$ is $0$, $1/3$
+or $2/3$, the two numbers have the same ceiling. Thus for $r=14a+s$
+with $0\le s<14$, the constructions in Sections 4 and 5 give
+\[
+            L_3(r)\le23a+\ceil{5s/3}=\ceil{23r/14}.
+\]
+In particular $L_2(14a)-L_3(14a)\ge\lceil a/3\rceil$. The saving uses the
+promise of one defective per triple.
+
+\clearpage
+\section{A capacity bound for the untouched triples}
+
+Let $\A_n$ be an unknown choice among $n$ alternatives, with
+all unary predicates allowed. Write $\T=\A_3$, $\Q=\A_5$.
+Juxtaposition denotes a Cartesian product of independent factors.
+A rectangle query asks for the conjunction of one predicate per factor.
+Its membership outcome corresponds to a negative pool test.
+We may relax a family of $n$ possible assignments on several
+coordinates to $\A_n$, since this preserves all questions available
+on those coordinates.
+
+\begin{lemma}\label{lem:binary}
+Adding an independent binary factor raises the cost by exactly one.
+\end{lemma}
+\begin{proof}
+One extra test suffices. Conversely, simulate a tree until its first
+question depending on the binary factor. Every path reaches one since
+both choices have remained possible. Fix the value outside the subset
+in that question and take the nonmembership branch at no cost.
+Keep this value in all later queries. The simulation saves at least
+one test on each path and uses only rectangles on the other factors.
+\end{proof}
+
+Define $C(r,h)=0$ for $r<0$ or $h<0$ and $C(0,h)=2^h$ for $h\ge0$.
+For $r\ge1$ and $h\ge0$ put
+\begin{equation}\label{eq:capacity}
+ C(r,h)=\max\left\{
+   \fl{\frac{2C(r-1,h-2)+C(r-1,h-1)}{3}},\
+   \fl{\frac{C(r-2,h-1)}{5}}
+ \right\}.
+\end{equation}
+By induction on $r$, $C(r,h)\ge2C(r,h-1)$ since both terms preserve
+this inequality under integer division. In particular
+$C(r,h)\ge C(r-1,h-2)$.
+
+\begin{lemma}\label{lem:capacity}
+If $\A_n\T^r$ can be identified in $h$ questions, then $n\le C(r,h)$.
+\end{lemma}
+\begin{proof}
+Induct on $h$ with the leaf count for $r=0$ or $h=0$. Take a
+nonconstant first query. If it touches no triple, both parts of the
+first factor have size at most $C(r,h-1)$, so doubling suffices.
+If it touches at least two triples, pick two and a value excluded
+from each. Nonmembership includes the five pairs with at least one
+chosen value, with the other factors unrestricted. Merging the
+first factor with those pairs gives $5n\le C(r-2,h-1)$.
+
+Suppose one triple is touched. Retaining just one of its values
+leaves two on nonmembership regardless of the first factor. Hence
+$n\le C(r-1,h-2)$ by Lemma~\ref{lem:binary}. If two values are
+retained together with $a$ choices from the first factor, then
+\[
+             a\le C(r-1,h-2),\qquad 3n-2a\le C(r-1,h-1).
+\]
+These follow from the binary factor on membership and a merger
+on nonmembership. Together they give the first term in
+\eqref{eq:capacity}.
+\end{proof}
+
+For $b(m)=\lceil23m/14\rceil$, the values of $C(m,b(m)-1)$ for
+$1\le m\le18$ are zero except for two ones at $m=11,16$.
+The next section excludes these two cases simultaneously.
+
+\clearpage
+\section{The two exceptional lengths}
+
+Each row of Table~\ref{tab:lower} asserts that $B\T^r$ cannot be
+solved in height $h$, for both $(r,h)=(s,j)$ and $(s+5,j+8)$.
+Numbers in the column for $B$ denote ordinary factors, e.g.\
+$4\cdot5^2=\A_4\Q^2$. The only restricted factor is
+\[
+ F=\{(x,y,z)\in\{0,\ldots,4\}^2\times\{0,1,2\}:
+     x=0\ \text{or}\ y=0\ \text{or}\ z=0\}.
+\]
+It has 43 points. The size of its intersection with a rectangle is
+$abc-(a-e)(b-f)(c-g)$ for subset sizes $a,b,c$ and indicators
+$e,f,g$ of containing zero. In particular 31 and 32 are impossible.
+Indeed $a,b\ge4$ and $c\ge2$ are necessary for reaching 31, and
+substitution rules out both sizes.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{5.4pt}
+\begin{tabular}{crrrccrrccc}
+\toprule
+ & $B$ & $s$ & $j$ & $U$ & $I$ & $V$ & $D$ &
+ \multicolumn{3}{c}{Triples touched}\\
+ & & & & & & & & $0$ & $1$ & $\ge2$\\
+\midrule
+1 & $4\cdot5^2$ & 4 & 13 & 50 & $72$--$78$ & 476 & 24 & $*$ & $*$ & --\\
+2 & $4\cdot5$   & 6 & 14 & 10 & $14$--$15$ & 104 & 4  & $*$ & $*$ & 1\\
+3 & $4$         & 8 & 15 & 2  & $3$        & 20  & 0  & $*$ & $*$ & 2\\
+4 & $F$         & 6 & 15 & 20 & $31$--$32$ & 210 & 10 & -- & -- & --\\
+5 & $5^4$       & 3 & 14 & 316 & $460$--$476$ & 2874 & 157 & -- & -- & --\\
+6 & $4^3$       & 5 & 14 & 32 & $44$--$50$ & 316 & 15 & $*$ & $*$ & --\\
+7 & $5^3$       & 5 & 15 & 68 & $83$--$104$ & 635 & 32 & 2,6 & 1 & 5\\
+8 & $5^2$       & 7 & 16 & 13 & $16$--$20$ & 139 & 6 & 3 & 2,4 & 7\\
+9 & $5$         & 9 & 17 & 2 & $4$ & 28 & 1 & -- & 3 & 8\\
+10 & $1$        & 11 & 18 & 0 & $\varnothing$ & 5 & 0 & -- & -- & 9\\
+\bottomrule
+\end{tabular}
+\caption{A dash excludes a query. A number points to an earlier failed row.}
+\label{tab:lower}
+\end{table}
+
+Put $n=|B|$ and $c(u,v)=\max\{C(u,v),C(u+5,v+8)\}$. The columns
+$U,V,D$ give $c(s,j-1),c(s-2,j-1),c(s,j-2)$. Let $a$ be the number
+retained in $B$. With no triple touched, $n-U\le a\le U$.
+Touching one triple and retaining one of its values is excluded
+since $n>c(s-1,j-2)$ throughout. With two values retained, $a$
+lies in the integer interval
+\[
+      I=\big[\ceil{(3n-c(s-1,j-1))/2},\ c(s-1,j-2)\big].
+\]
+With at least two triples touched we need $5n\le V$, and
+nonmembership contains $B\Q\T^{r-2}$ after relaxing the five pairs.
+
+For starred entries write $B=\A_4 B'$. The only possible retention
+keeps $B'$ and two choices of $\A_4$ in the first column or three
+in the second. Both yield $B'\T^r$ at height $h-2$ on membership,
+impossible since $|B'|>D$. For row 7 the possible retentions are
+$3\cdot4\cdot5$ and $4^3$ with no triple, or $4\cdot5^2$ with one.
+In row 8 they are $3\cdot4$ with none, or $4\cdot5$ and $4^2$
+with one. The last gives $F$ on nonmembership up to relabeling.
+All other listed reductions with at most one triple use membership.
+For example, row 8 with $a=12$ leaves
+$\A_3\A_4\T^r$ at height $h-1$, exactly row 3.
+These checks establish the table in order and finish the lower bound.
+
+\clearpage
+\section{A construction for fourteen triples}
+
+\paragraph{Three triples in five tests.}
+First ask whether $x_0=0$ or $x_1=0$. A negative answer leaves two
+binary choices and a triple, costing four further tests. On a positive
+answer ask whether $x_0=1$ or $x_2=0$. If this is negative, $x_2$
+has two possible values. The possible pairs $(x_0,x_1)$ are
+\[
+                  (0,0),\quad(0,1),\quad(0,2),\quad(2,0).
+\]
+Testing $x_1=0$ splits the list into two equal parts, each resolved
+by a singleton. If the second answer is positive, test $x_0=1$.
+When this holds, $x_1=0$ and only $x_2$ remains. Otherwise $x_2=0$
+and the same four pairs remain. This proves the five-test claim.
+Processing triples in batches of three and using two tests on each
+leftover triple gives $\lceil5r/3\rceil$ for all $r$.
+
+\paragraph{The first three tests.}
+For $r=14$, use the following tests in order, continuing down the list
+only on positive answers.
+\[
+\begin{array}{cl}
+ 1 & x_0=0\ \text{or}\ x_1=0,\\
+ 2 & x_2=0\ \text{or}\ x_3=0,\\
+ 3 & x_0=1\ \text{or}\ x_2=1\ \text{or}\ x_4=0 .
+\end{array}
+\]
+If the first negative is at step one, there are two binary choices
+and twelve untouched triples. If it is at step two, there are two
+binary choices and a five-point factor on $(x_0,x_1)$, along with
+ten untouched triples. Combine that factor with one fresh triple
+and use the four-test positive continuation above. If the first
+negative is at step three, the first two pairs of symbols each have
+the four choices displayed above. The fifth symbol is binary.
+These branches have respective total costs
+\[
+    1+2+4\cdot5=23,\qquad 2+2+4+3\cdot5=23,\qquad
+    3+2\cdot2+1+3\cdot5=23 .
+\]
+
+\paragraph{Three positive answers.}
+There remain $5\cdot5\cdot3-4\cdot4\cdot2=43$ assignments of the
+first five symbols, together with nine fresh triples. We keep the
+physical labels of these assignments. Let $X$ denote the current
+set of rows on the earlier coordinates. For the next fresh symbol
+$x_i$, choose at most two old items, and let $A\subseteq X$ be
+the rows avoiding them. Test those items together with $(i,2)$.
+
+A negative answer leaves the rows $A$ and $x_i\in\{0,1\}$. Resolve
+$x_i$ by one singleton and omit its coordinate. A positive answer
+leaves the rows
+\[
+              (X\times\{2\})\ \cup\ ((X\setminus A)\times\{0,1\}) .
+\]
+Writing $n=|X|$ and $a=|A|$, these branches use two tests for $a$
+remaining rows and one test for $3n-2a$ remaining rows, respectively.
+For the first such test use $(1,1),(3,1),(5,2)$. The new row counts
+are 30 and 69. Repeat the construction through $x_{13}$.
+
+\paragraph{Groups of five.}
+With $r=m-2k$ triples, put $h=b(m)-k-1$. For $2k\le m\le18$,
+\eqref{eq:capacity} gives $5^k>C(r,h)$ except at $m=11,16$ with
+$0\le k\le3$, and at $(m,k)=(16,4)$. Rows 10, 9, 8, 7 and 5 exclude
+exactly the needed heights in those cases. This proves the lower
+bound of Corollary~\ref{cor:five}.
+
+For $k=1,2$ and $m\ge14$, start the fourteen-triple block just after
+its first $k$ positive answers. A five-way choice represents the
+five possible pairs, and any predicate on it is allowed. For
+$3k\le m<14$, use $k$ four-test continuations on three triples, plus
+the remaining triples. For the smaller cases a five-way choice costs
+three tests and two cost five. For the latter ask whether either
+equals zero. On a negative answer two four-way choices remain. On a
+positive answer ask whether the first equals zero, then resolve the
+other uncertainty in at most three more tests. These costs give
+$b(m)-k$ throughout.
+
+\clearpage
+\section{Checking the construction}
+
+\paragraph{The supplied pools.}
+The nine steps involving a fresh symbol are encoded in
+\file{pools.txt}. Number the initial node 1, and use indices $2j$
+and $2j+1$ after negative and positive answers at node $j$.
+For a negative answer the intervening singleton resolves the
+binary choice and both values have the same continuation. Line $j$
+contains a hexadecimal integer whose set bits give the old items,
+with bit $3i+a$ denoting $(i,a)$. The fresh item is implicit.
+These instructions specify $2^9-1=511$ tests. Each has at most
+three items. The checker verifies that none of the 511 entries
+uses a coordinate removed after an earlier negative answer.
+
+A way to find these choices is to try $a$ near $3n/4$, which
+balances the two original branch counts $2a$ and $3n-2a$.
+For pruning the search one may use a capacity bound $K(r,h)$ on
+the number of old rows with $r$ fresh triples and height $h$,
+under this particular form of continuation. Put $K(0,h)=2^h$ for
+$h\ge0$ and $K(r,h)=0$ for $h<0$. Since $a\le K(r-1,h-2)$ and
+$3n-2a\le K(r-1,h-1)$, one may take
+\[
+ K(r,h)=\left\lfloor
+          \frac{2K(r-1,h-2)+K(r-1,h-1)}{3}
+        \right\rfloor.
+\]
+The verification uses the supplied choices and does not depend on
+the search.
+
+\paragraph{The last tests.}
+After the nine steps there are 512 remaining families. Within each
+the checker tries all ORs of up to three items that split the current
+rows into two parts differing in size by at most one. It accepts
+only after finding a split with two recursively successful children
+within the remaining height, or a single row. Identical incidence
+columns are interchangeable, and complementary cuts have the same
+two subproblems. The check covers $65\,701$ rows before restoring
+the binary choices. Restoring them gives $43\cdot3^9=846\,369$
+inputs for this branch. Together with the three earlier exits, this
+accounts for every one of the $3^{14}$ inputs within 23 tests.
+This proves Theorem~\ref{thm:result}.
+
+\paragraph{Reproduction and scope.}
+Use Python 3.10 or newer with the standard library. Run
+\file{python3 lower.py} for the capacities and table arithmetic,
+and \file{python3 upper.py} for the construction, keeping \file{pools.txt} beside the second
+script. The two computations are independent. Neither uses a
+certificate for the problem with only the total number of defectives
+specified. This is a research draft in the \repo. AI assistants
+contributed to the mathematics, implementation, verification and
+writing. The draft has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{chang}
+G.~J. Chang and F.~K. Hwang.
+\href{https://doi.org/10.1137/0602005}{A group testing problem on
+two disjoint sets}. \emph{SIAM J. Algebraic Discrete Methods}
+\textbf{2} (1981), 35--38.
+\bibitem{weng}
+J.~F. Weng and F.~K. Hwang.
+\href{https://doi.org/10.1016/0167-6377(93)90083-S}{An optimal group
+testing algorithm on $k$ disjoint sets}. \emph{Oper. Res. Lett.}
+\textbf{13} (1993), 43--44.
+\bibitem{pair}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/terminal/terminal.pdf}{\emph{Exact adaptive pair testing with one defective per group}}.
+Companion research draft, Theorem 1.1.
+\end{thebibliography}
+\end{document}

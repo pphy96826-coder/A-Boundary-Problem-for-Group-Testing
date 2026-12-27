@@ -1,0 +1,71 @@
+\clearpage
+\subsection{Counting several layers at once}\label{sec:parity}
+
+The $40$-item certificate uses the synchronization theorem of the
+companion paper~\cite[Theorem 1.1 and Corollary 1.2]{layers}.
+The conclusion of each row still concerns exactly $d$ defectives.
+When checking capacity and $d<|U|$, replace the exact family by
+\[
+ \mathcal J(U,d,\PP)=
+ \bigcup_{j=0}^{\lfloor d/2\rfloor}\F(U,d-2j,\PP).
+\]
+If height $h$ suffices on the exact layer, it also suffices on
+$\mathcal J$, retaining an informative first query. We recall why.
+
+Prune all tests forced on the exact inputs. If the exact layer is
+empty, upward closure of the positive constraints makes $\mathcal J$
+empty too. Otherwise every surviving leaf has one exact input.
+Consider a leaf also reached by some smaller input $A$. If $V$ is
+the set of items left by the negative answers, every $d$-subset of
+$V$ containing $A$ reaches that leaf. Uniqueness forces $|V|=d$.
+Thus a negative answer occurred and the last answer was negative,
+since otherwise the parent already had a unique exact input.
+
+Let $y$ be an item newly excluded by that last answer, and let
+$X\subseteq V$ be the items omitted by at least one input from
+$\mathcal J$ at this leaf. For each $x\in X$ the sibling contains
+the exact input $(V\setminus\{x\})\cup\{y\}$. It extends a smaller
+input omitting $x$, so it meets the earlier positive constraints.
+The item $y$ survives all earlier negatives and makes the last test positive. On these exact inputs any nonconstant OR test
+isolates just one possible omission. The sibling subtree therefore
+needs at least $|X|-1$ tests. We can use the same allowance at the
+leaf to test all but one member of $X$ individually. The remaining
+status follows from parity. This proves the claim.
+
+Consequently the total and the two branch counts in
+Section~\ref{sec:lower} can all use $\mathcal J$. In particular a
+negative branch leaving exactly $d$ items inherits its bound from
+the parent, where $d<|U|$. If the first query is constant on the
+exact layer, the whole layer fits in the one occupied branch and
+the same height bound applies to the entire joint family.
+The declarations \code{Synchronization.parity\_count\_le} and
+\code{Synchronization.parity\_first\_counts} supply these bounds.
+
+Row \code{Scale.Rows40.u2130} has $35$ items, $d=8$ and two
+positive triples meeting once. The layer of size $k$ has
+$\binom{35}{k}-2\binom{32}{k}+\binom{30}{k}$ inputs. Thus
+\[
+ 8\,352\,145 < 2^{23}
+ < 8\,352\,145 + 404\,551 + 7\,845 + 38 = 8\,764\,579 .
+\]
+The joint count excludes height $23$ immediately.
+
+\paragraph{Overlapping pools and query intervals.}
+The initial column at $i$ now stores $\sum_j\binom{i}{d-2j}$
+over the indicated layers. All $752$ sums fit in $47$ bits.
+The checker groups the suffix into blocks disjoint from one another
+and from the prefix. Within one block pools may overlap. For a pool
+$p$ with $k$ active items, compute the table for the remaining pools
+twice, once keeping all items and once deleting $p$. Subtract the
+second table shifted by $48k$ bits from the first, with the column
+masks above. Disjointness lets us reuse tables for the other
+blocks unchanged across this deletion.
+
+The $40$- and $43$-item tables visit $288\,753$ and $597\,937$
+interval nodes respectively. Each uses a ten-bit control word
+to select a capacity comparison, a witness or a split. A split
+suggests an offset to the right subtree. Both children must pass.
+A witness has a $21$-bit header encoding the lengths of three lists,
+the branch and a reference index. The lists store query labels,
+compression indices and image labels in six bits each. The checker
+verifies the decoded claims by the rules of Section~\ref{sec:lower}.

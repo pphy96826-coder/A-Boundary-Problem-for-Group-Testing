@@ -1,0 +1,844 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Extending the critical-budget formula in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Finite lower bounds and exact formulas for two and three defectives},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Extending the critical-budget formula}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\cost}{\mathcal T}
+\newcommand{\markset}{\mathcal R}
+\newcommand{\fracpart}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\title{\Large\bfseries Extending the critical-budget formula in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+An adaptive OR tree must find exactly $d$ defectives among $n$ items
+using at most $d$ tests of size three or larger on each path.
+A known formula gives the optimal height for
+$n+G_d\ge2d^2+2d+3$, where $G_d$ depends only on finite
+individual-testing boundaries. We prove its lower bound throughout
+$2(n+G_d)\ge d^2+3d+6$ and extend equality to
+$n+G_d\ge2d^2+2d+1$ when $G_d$ and $d+1$ have the same parity.
+Both results allow disjoint positive pools specified in advance.
+For two and three defectives we determine the optimum at every
+population size. The truncated formula needs one additional test
+at $8,11,14$ items for two defectives and at $11,14,22$ for three.
+A finite inequality for unrestricted short trees underlies the
+lower bound. Lean verifies the proofs, including the finite cases.
+\end{abstract}
+
+\section{The extended regions}
+
+A test reports whether a chosen subset of the population contains
+a defective. Tests are noiseless, adaptive and charged one unit each.
+The count $d$ is known, $1\le d<n$, and recovery must be exact.
+Write $M_b(n,d)$ for the optimal worst-case height when each feasible
+path contains at most $b$ \emph{large} tests, those of size at least
+three. For $b=d$ the budget is called critical.
+
+Individual testing takes $n-1$ tests. Following the boundary problem
+of Hu, Hwang and Wang~\cite{hhw}, let $B_b(i)$ be the largest
+population at count $i$ for which this is optimal under budget $b$.
+Set
+\[
+ \gamma_i=3i-B_{i-1}(i),\qquad
+ G_d=\sum_{i=1}^d\gamma_i,\qquad
+ L_d(n)=\fracpart{\frac{d(n+3d+1)-G_d}{2(d+1)}} .
+\]
+Each $B_{i-1}(i)$ is at most $3i$, and $G_d=0$ through $d=8$
+by~\cite[Sections 1--2]{critical}. The companion formula
+$M_d(n,d)=L_d(n)$ holds for $n+G_d\ge2d^2+2d+3$.
+
+\begin{theorem}\label{thm:budget}
+The following statements hold at the critical budget.
+\begin{align}
+ 2(n+G_d)\ge d^2+3d+6
+      &\quad\Longrightarrow\quad M_d(n,d)\ge L_d(n),\label{eq:budget}\\
+ n+G_d\ge2d^2+2d+1,\quad G_d\equiv d+1\pmod 2
+      &\quad\Longrightarrow\quad M_d(n,d)=L_d(n).\label{eq:parity}
+\end{align}
+\end{theorem}
+
+For $d\ge5$, \eqref{eq:budget} improves on the hypothesis
+$n+G_d\ge d^2+1$ of~\cite[Proposition 1.3]{critical}. It gives
+$M_8(47,8)\ge32$, for example. At $d=3$, \eqref{eq:parity}
+yields $M_3(25,3)=M_3(26,3)=14$. The congruence cannot simply
+be removed. At $(n,d)=(14,2)$ the optimum is eight and
+$L_2(14)=7$ by~\cite[Theorem 1.1]{critical}.
+
+\clearpage
+\subsection{Disjoint positive pools}
+
+Let $\markset$ consist of $m$ disjoint pools which are all known
+to be positive. Call these pools \emph{marks}, their members
+\emph{marked}, and the other items \emph{free}. Let $w$ be the
+total marked size. There are $v$ items, $m+D$ defectives and an
+allowance of $D\ge1$ large tests. The prior costs no tests.
+Write $\cost$ for the optimal height and define
+\[
+ L(v)=\fracpart{\frac{w+D(v+m+3D+1)-G_D}{2(D+1)}} .
+\]
+\begin{theorem}\label{thm:marked}
+If the marks have size at least two, then
+\begin{equation}\label{eq:room}
+       2(v-w+m+G_D)\ge D^2+3D+6
+        \quad\Longrightarrow\quad \cost\ge L(v).
+\end{equation}
+If the marks have size at least four, put
+\[
+ v_0=w+2(D+m)(D+1)+mD+3-G_D,\qquad
+ C=w+2D(D+m)+Dm+3D+1-G_D .
+\]
+Then
+\begin{equation}\label{eq:gate}
+        v\ge v_0-2,\quad C\text{ even}
+                   \quad\Longrightarrow\quad \cost=L(v).
+\end{equation}
+\end{theorem}
+
+For $m=w=0$ the parity of $C$ is that of $D+1-G_D$.
+Thus Theorem~\ref{thm:budget} is the unmarked case.
+
+\begin{proof}[Proof of \eqref{eq:gate}, assuming \eqref{eq:room}]
+For $v\ge v_0$, apply~\cite[Theorem 1.2]{critical}. For $k=1,2$,
+the numerator of $L(v_0-k)$ equals
+\[
+              (D+1)C-1-kD .
+\]
+Since $1+kD<2(D+1)$ and $C$ is even, all three ceilings
+$L(v_0),L(v_0-1),L(v_0-2)$ equal $C/2$. Use the strategy at
+$v_0$ with $k$ additional known good items. Omit these items
+from every test and answer any resulting empty test for free.
+This gives the upper bound. For the lower bound,
+\[
+  2(v-w+m+G_D)\ge4D(D+1)+2\ge D^2+3D+6
+\]
+at $v\ge v_0-2$, since $D\ge1$. Apply \eqref{eq:room}.
+\end{proof}
+
+\section{An inequality for short trees}\label{sec:short}
+
+Let $M(n,d)$ denote the optimum without an allowance restriction.
+A height bound $h\le n-2$ is called short.
+
+\begin{lemma}\label{lem:linear}
+For $1\le d<n\le4d+2$,
+\begin{equation}\label{eq:linear}
+ M(n,d)\le h\le n-2\quad\Longrightarrow\quad
+                       \boxed{2n+8d\le5h+8}.
+\end{equation}
+\end{lemma}
+
+\clearpage
+\subsection{Reduction to three populations per count}
+
+We prove Lemma~\ref{lem:linear} by strong induction on the
+population. The auxiliary case $d=0$ is immediate since $n\le2$.
+For $d\ge1$ we use the implication from~\cite[Section 2]{critical}
+\begin{equation}\label{eq:short}
+ M(n,d)\le h\le n-2\quad\Longrightarrow\quad
+ M(n-1,d-1)\le h-2 .
+\end{equation}
+The expression $2n+8d-5h$ is invariant under \eqref{eq:short}.
+Thus if $n<4d$, then $n-1\le4(d-1)+2$ and the induction
+hypothesis proves the claim. It remains to consider
+\begin{equation}\label{eq:three}
+             n=4d+t,\qquad t\in\{0,1,2\}.
+\end{equation}
+
+For $d\ge47$ we claim
+\begin{equation}\label{eq:power}
+      2^{16d+2t}<2^9\binom{4d+t}{d}^{\!5}.
+\end{equation}
+Indeed $2^{752}<2^9\binom{188}{47}^{5}$ by integer comparison.
+For $d\ge16$,
+\[
+ \frac{\binom{4d+4}{d+1}}{\binom{4d}{d}}
+   =4\prod_{j=1}^3\frac{4d+j}{3d+j}
+   \ge\frac{4\cdot65\cdot66\cdot67}{49\cdot50\cdot51}>2^{16/5}.
+\]
+This proves \eqref{eq:power} for $t=0$. For $j=1,2$,
+increasing the population from $4d+j-1$ to $4d+j$ multiplies
+the count by $(4d+j)/(3d+j)\ge33/25>2^{2/5}$, proving the
+other cases. Since a tree has at least $\binom{4d+t}{d}$ leaves,
+\eqref{eq:power} implies $16d+2t<5h+9$.
+
+\subsection{Counting after positive tests}
+
+For each of the remaining $138$ pairs in \eqref{eq:three} with
+$1\le d\le46$, we exclude height
+\[
+            H=\fl{\frac{16d+2t-9}{5}} .
+\]
+An exact tree on $d<n$ defectives with upward-closed prior
+information permits recovery on all layers $d,d-2,d-4,\ldots$
+at the same height~\cite[Theorem 1.1 and Corollary 1.2]{layers}.
+Requiring prescribed pools to be positive is upward closed. Let
+$Q_d(v;\ell)$ count inputs on these layers meeting disjoint
+positive pools of sizes $\ell$. By subtraction,
+\begin{align*}
+ Q_d(v;\varnothing)&=\sum_{j=0}^{\lfloor d/2\rfloor}\binom{v}{d-2j},\\
+ Q_d(v;(a,\ell))&=Q_d(v;\ell)-Q_d(v-a;\ell).
+\end{align*}
+A pool of size zero makes the count zero. Write $T_m(v,d)$ for
+$Q_d(v;\ell)$ with $m$ entries all equal to three.
+
+\clearpage
+\subsection{The finite recursion}\label{sec:finite}
+
+Keep the original population $N$ fixed. A state $(n,d,m,h)$ asks
+whether we can exclude height $h$ for $d$ defectives on $n$ items
+with $m$ disjoint positive triples. The initial state is $(N,d,0,H)$.
+Assume $d<n$. Two tests of impossibility are immediate.
+\begin{enumerate}
+\item If $T_m(n,d)>2^h$, the tree has too few leaves.
+\item If $m=0$, $n<N$, $n\le4d+2$, $h\le n-2$ and
+$2n+8d>5h+8$, use the induction hypothesis on population.
+\end{enumerate}
+Otherwise we try the following steps only when $d\ge1$, $h\ge2$,
+$m\le3$ and $n\ge3m+4$. Write $T=T_m(n,d)$ and $K=2^{h-1}$.
+Each possible first test must have an impossible branch. In a
+positive branch we may require the input to hit any nonempty
+subset of the test. If this subset has size $a$ and omitting
+it leaves mark sizes $\ell$, the restricted positive family has
+parity count $T-Q_d(n-a;\ell)$. The simultaneous counting result
+is applied to the restricted family on all $n$ items.
+
+\paragraph{Tests involving a marked item.}
+If the test contains at least two marked items, select two of
+them. If it contains at least three items including a marked one,
+we can also select such a triple. The checker requires the
+following inequalities for all $\ell\in\{0,1,2,3\}^m$.
+\begin{align*}
+ T-Q_d(n-2;\ell)&>K &&\text{if }\sum\ell_i=3m-2,\\
+ T-Q_d(n-3;\ell)&>K &&\text{if }\sum\ell_i<3m .
+\end{align*}
+The conditions include every possible selection of the indicated
+type. This excludes both kinds of tests. With exactly one marked
+item and at most one free item, take a negative answer and require
+one marked and one free item good. If necessary add a free item
+outside the test. The hit triple becomes a positive pair. Compressing
+it by~\cite[Lemma 2.1]{critical} gives the required child
+$(n-3,d-1,m-1,h-2)$ when $m>0$.
+
+\paragraph{Tests on free items.}
+For at most two items, take a negative answer and remove two free
+items, giving $(n-2,d,m,h-1)$. For at least three, first try to
+exclude $(n,d,m+1,h-1)$ by restricting a positive answer to a
+triple. If that fails, require $T-T_m(n-4,d)>K$ and exclude
+$(n-3,d,m,h-1)$. This rules out tests of size at least four by
+a positive subset and size three by a negative answer.
+
+\paragraph{Termination.}
+Each child has one less unit of recursion depth. At depth zero
+only the two immediate tests are used. Every successful check
+is sound by induction on depth. An inconclusive check makes
+no assertion. A successful recursive step requires
+$m\le d<n-2$. Indeed, the free negative child needs $d<n-2$,
+and for $d<m$ successive free negative children can never reach
+either immediate test. Thus the marked pair compression above
+has a nonempty input family and at least one good item.
+
+\clearpage
+For all $138$ initial states, depth eight succeeds. The least
+sufficient depths for this recursion have the following distribution.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Depth & 0&1&2&3&4&5&6&7&8\\
+\midrule
+Number of states & 91&30&4&4&3&3&1&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+This completes the induction and proves Lemma~\ref{lem:linear}.
+
+\section{Transfer to the critical budget}
+
+\begin{proof}[Proof of \eqref{eq:room}]
+We strengthen the projection step of~\cite[Lemma 2.3]{critical}.
+Suppose $1\le i<N$, $M(N,i)\le H\le N-2$ and
+$J=N+3i-2H$ satisfies $2J\ge i+7$. Then
+\begin{equation}\label{eq:proj}
+                           H\ge3i-1 .
+\end{equation}
+Indeed, for $N\le4i+2$, Lemma~\ref{lem:linear} gives
+$H\ge2J+2i-8\ge3i-1$. For $N>4i+2$, the count
+$\binom{4i+1}{i}>2^{3i-1}$ of~\cite[Lemma 2.2]{critical}
+suffices.
+
+Suppose height $h<L(v)$ is feasible and set $J_0=v+m+3D-2h$.
+The hypothesis of \eqref{eq:room} gives
+\[
+ 2J_0>2\,\frac{v-w+m+2D+G_D}{D+1}\ge D+6 .
+\]
+Thus $2J_0\ge D+7$. Since $w\ge2m$ and
+$4G_D\le D^2-D$ by~\cite[Lemma 2.2]{critical},
+$2(v-m)\ge5D$. Together these give $h\le v-2$ and $v>m+D$.
+
+Consider the restricted states of~\cite[Lemma 3.1]{critical}.
+Write $v',m',i,T$ for the current population, mark count, excess
+defective count and remaining height. Restricting each mark to
+a positive pair and compressing it gives height $H=T-m'$ on
+$N=v'-m'$ items with $i$ defectives. While $i\ge1$, we maintain
+$J=N+3i-2H\ge J_0$, $H\le N-2$ and $i\le D$. Thus $2J\ge i+7$.
+By \eqref{eq:proj},
+\[
+     H\ge3i-1,\qquad N-H\ge J-1\ge3,\qquad
+     J\ge\gamma_i+4,
+\]
+where the last inequality uses $2\gamma_i\le i-1$.
+
+These are the inequalities needed in the proof of
+\cite[Lemma 3.1]{critical}. Large tests can only use free items
+and must contain at least $J_0-1-\gamma_i$ of them. A positive
+answer marks the tested pool and reduces $i$ by one. A singleton
+or pair admits an answer losing at most two units of marked size
+and preserving the score bound. The gap $N-H\ge3$ allows the
+removal of up to two items on this answer. The same accounting
+therefore gives
+\[
+  2h\ge2D+w+\sum_{i=1}^D(J_0-1-\gamma_i)
+     =w+D(J_0+1)-G_D .
+\]
+Substituting $J_0$ gives $h\ge L(v)$, a contradiction.
+\end{proof}
+
+\clearpage
+\section{Two defectives at every population size}\label{sec:two}
+
+For two defectives the entire exceptional set can be determined.
+Recall that $L_2(n)=\lceil(n+7)/3\rceil$ since $G_2=0$.
+
+\begin{theorem}\label{thm:two}
+With exactly two defectives and at most two large tests per path,
+for every $n\ge3$,
+\begin{equation}\label{eq:two}
+ \boxed{M_2(n,2)=\min\{n-1,L_2(n)\}
+                         +\mathbf 1_{\{8,11,14\}}(n).}
+\end{equation}
+\end{theorem}
+
+For $n\ge15$ this is~\cite[Theorem 1.1]{critical}, which also
+gives $M_2(14,2)=8$. The values needed below that range are
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+$n$ &3&4&5&6&7&8&9&10&11&12&13&14\\
+\midrule
+$M_2(n,2)$ &2&3&4&5&5&6&6&6&7&7&7&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The three exceptions}
+
+For $n=3,4$ the input counts $3,6$ force heights two and three.
+For $n\ge5$, Proposition 1.3 of~\cite{critical} gives
+$M_2(n,2)\ge L_2(n)$. In particular, $M_2(6,2)\ge5$.
+A height-five strategy at $n=8$ would have to test at least
+three items first, since otherwise a negative answer leaves at
+least six items with four tests remaining. A positive answer
+then allows at least $\binom82-\binom52=18$ pairs, exceeding
+the $16$ available leaves. Thus $M_2(8,2)\ge6$.
+
+Similarly a height-six strategy at $n=11$ would have to test
+at least four items first. Its positive branch contains at least
+$\binom{11}2-\binom72=34$ pairs, exceeding the $32$ available
+leaves. Thus $M_2(11,2)\ge7$. These arguments work after
+restricting a negative branch to any smaller population by fixing
+the other items good. The fourteen-item obstruction is different.
+For a first test of five items the positive count is
+$\binom{14}2-\binom92=55\le64$. The proof in~\cite[Section 6]{critical}
+uses the remaining allowance after a positive answer.
+
+\subsection{A small marked instance}
+
+We need an upper bound when no large tests remain. With one
+defective among $r\ge2$ items, successive disjoint pair tests and
+one singleton on a hit use at most $\lceil r/2\rceil$ tests.
+With a final pair remaining, test a singleton directly.
+
+\begin{lemma}\label{lem:smallmark}
+Among $2m+1$ items with two defectives let a specified $m$-set
+$A$ be positive, where $m\ge2$. Singletons and pairs suffice
+to finish within $m+1$ tests.
+\end{lemma}
+
+\clearpage
+\begin{proof}
+If $m=2$, test one endpoint of $A$. On either answer one defective
+is located, and the other lies among at most four items. Two more
+tests suffice.
+
+Let $m\ge3$ and choose $x,z\in A$ distinct and $y\notin A$.
+Test $\{x,y\}$. A negative leaves $2(m-1)+1$ items and the
+positive $(m-1)$-set $A\setminus\{x\}$. Apply induction.
+On a positive answer test $\{y,z\}$.
+\begin{itemize}
+\item A negative fixes $x$ defective and leaves $2m-2$ possible
+locations for the other defective. They take at most $m-1$ tests.
+\item A positive prompts a singleton test of $x$. If $x$ is
+defective, the second defective is one of $y,z$. Otherwise $y$
+is defective and the second lies in $A\setminus\{x\}$. Both
+searches fit in $m-2$ tests since $m-1\le2(m-2)$.
+\end{itemize}
+Every branch uses at most $m+1$ tests.
+\end{proof}
+
+\subsection{Matching strategies}
+
+Individual testing handles $3\le n\le6$. From the subcritical
+formula in~\cite[Section 1]{critical}, with one permitted large
+test and two defectives,
+\[
+             M_1(2m+1,2)=m+2\qquad(m\ge2).
+\]
+This gives the desired height five at $n=7$. It remains to give
+height six at $n=10$ and height seven at $n=13$. These cover
+the intervals $8$--$10$ and $11$--$13$ by padding.
+
+In both cases put $n=3m+1$, with $m=3,4$ respectively. Test an
+$m$-set. A negative leaves $2m+1$ items, so $m+2$ further tests
+suffice by the displayed formula. After a positive answer, test a second
+disjoint $m$-set. If that test is negative, the remaining
+$2m+1$ items carry a known positive $m$-set. Apply
+Lemma~\ref{lem:smallmark}. Two positives leave exactly one
+defective in each tested pool. Separate searches take
+$2\lceil m/2\rceil\le m+1$ tests. The total height is at most
+$m+3$ in either instance. This proves Theorem~\ref{thm:two}.
+
+\clearpage
+\section{Three defectives at every population size}\label{sec:three}
+
+The next case also has exactly three exceptions. The last of these
+involves a pair meeting two different positive sets.
+
+\begin{theorem}\label{thm:three}
+For every $n\ge4$,
+\begin{equation}\label{eq:threecost}
+ \boxed{M_3(n,3)=\min\left\{n-1,\fracpart{\frac{3(n+10)}{8}}\right\}
+                        +\mathbf 1_{\{11,14,22\}}(n).}
+\end{equation}
+\end{theorem}
+
+Since $G_3=0$, \eqref{eq:parity} gives the result for $n\ge25$.
+For $n\le9$ use $B_3(3)=9$. From $n=10$ onward the ceiling is a
+lower bound by~\cite[Proposition 1.3]{critical}. At $n=10$ the
+subcritical formula gives a matching height eight. We must exclude
+one height at each of the three exceptional populations and construct
+strategies at five upper endpoints, given in Section~\ref{sec:upper3}.
+
+\subsection{Marked sets and their counts}
+
+Write $H_b(v,t)$ for the optimum with two defectives on $v$ items
+and a specified positive $t$-set. For $v\ge3$ and $2\le t\le v$,
+\begin{equation}\label{eq:hs}
+ H_0(v,t)\ge\fl{v/2}+1,\qquad
+ H_1(v,t)\ge\min\left\{\fl{v/2}+1,\fracpart{\frac{v+t+5}4}\right\}.
+\end{equation}
+The first follows by restricting to a positive pair and compressing
+it. A single defective on $v-1$ items requires $\lceil(v-1)/2\rceil$
+tests without a large pool~\cite[Theorem 1.1]{terminal}.
+For the second, a height $h\le\lfloor v/2\rfloor$ is short with
+$J=v+4-2h\ge4$. Thus~\cite[Lemma 3.1]{critical} gives
+$2h\ge t+J+1$.
+
+We also need $H_0(9,5)>5$. In general $H_0(2m+1,m+1)>m+1$
+for $m\ge2$. At $m=2$ count nine inputs. A pair of marked items
+can be answered positively, requiring $m+1$ more tests by compression.
+Otherwise take a negative answer, remove two items and retain a
+positive $m$-set to apply induction. For a singleton choose an extra
+free item to remove.
+
+For three defectives on $v$ items let $Q_b(v;s,t)$ be the optimum
+with disjoint positive sets $A,B$ of sizes $s,t$. Choose
+$x\in A$ and $y\in B$, called anchors. Write $P_b(v;s,t)$ for the
+optimum with the additional condition that $\{x,y\}$ is positive.
+The corresponding input counts are
+\begin{align}
+ q(v;s,t)&=st\left(v-1-\frac{s+t}2\right),\label{eq:qmass}\\
+ p(v;s,t)&=2\binom{v-1}2-\binom{v-1-s}2-\binom{v-1-t}2-(v-2).
+ \label{eq:pmass}
+\end{align}
+For the second count, add the cases with $x$ or $y$ defective and
+subtract those with both. When shrinking a mark by restriction we
+retain its anchor if present.
+
+\clearpage
+\subsection{The first two exceptions}
+
+At $n=11$ suppose height eight suffices. A first singleton or pair
+leaves at least nine items on a negative answer, impossible in seven
+tests. Take a positive answer to a large test and require a fixed
+triple inside it to be positive. For the next test there are four
+possibilities.
+\begin{itemize}
+\item A pair inside the triple may be answered positively. Compression
+would give $M_2(10,2)\le5$, contrary to Theorem~\ref{thm:two}.
+\item For any other small test take a negative answer, retain nine
+items and compress a marked pair. This gives $M_2(8,2)\le5$.
+\item A large test touching the mark permits fixing a tested marked
+member defective, giving $M_1(10,2)\le6$. The subcritical cost is seven.
+\item A disjoint large test permits $Q_1(11;3,3)$ on a hit, with
+six tests left. The $63$ inputs must split as $31+32$.
+If the next test misses, let $i,j\le3$ and $f\le5$ be the surviving
+mark sizes and free count. The negative count is
+$ij(i+j-2+2f)/2$. For $ij\le4$ it is at most $24$. Otherwise it
+is $9+6f$ or $18+9f$. Neither $31$ nor $32$ is possible.
+\end{itemize}
+
+For $(n,h,k)=(14,9,4)$ or $(22,12,6)$ the score $J=n+9-2h=k+1$
+satisfies $2h=3(J+1)$. Equality holds throughout the accounting
+argument of~\cite[Lemma 3.1]{critical}. Along the answers prescribed
+there, every large test must be disjoint from earlier marks and
+have size exactly $k$. Every small test must remove two units of
+marked size. In particular, while all marks have size at least
+three, the only possible small tests are pairs of marked items.
+
+The first test is therefore large. After a positive answer, a
+pair in the mark could be answered positively and compressed,
+giving $M_2(n-1,2)\le h-3$. This fails since $M_2(13,2)=7$ and
+$M_2(21,2)=10$. The next test is also large. Two positives give
+$Q_1(n;k,k)$ at height $h-2$.
+
+At $n=14$ a pair inside either mark could be answered positively
+and compressed, giving $H_1(13,4)\le5$ contrary to \eqref{eq:hs}.
+A pair across the marks leaves $Q_1(12;3,3)$ on a miss, with
+$72$ inputs. A disjoint large test of size four leaves
+$Q_0(10;4,4)$ on a miss, with $80$ inputs. Neither fits in
+the remaining six tests.
+
+\subsection{The obstruction at twenty-two}
+
+After two positives, take negative answers to small tests.
+The population $v$ is even, the remaining height is $v/2-1$ and
+$s+t=v-10$. A pair inside $A$ requires
+$H_1(v-1,t)\le v/2-3$ on a hit by compression. Thus
+\eqref{eq:hs} gives $t\le v-16$ and $s\ge6$.
+
+\clearpage
+Up to interchanging marks, the only states down to $v=18$ are
+\[
+ (22;6,6),\quad (20;4,6),\ (20;5,5),\quad
+ (18;3,5),\ (18;4,4).
+\]
+The next lemma excludes a disjoint six-item test at each state by
+its negative branch. At $v=18$ only a pair across the marks remains.
+Lemma~\ref{lem:anchor1} below excludes that pair by its positive branch.
+
+\begin{lemma}\label{lem:neg22}
+For $(v;s,t)=(16;6,6),(14;4,6),(14;5,5),(12;3,5),(12;4,4)$,
+\[
+                          Q_0(v;s,t)>v/2+1 .
+\]
+\end{lemma}
+\begin{proof}
+Testing two members of $A$ would leave, upon a hit and compression,
+$H_0(v-1,t)\ge v/2$ with $v/2-1$ tests available. Similarly for $B$.
+At $v\ge14$ answer any other test negatively, remove two items and
+shrink each mark by one to reach a listed smaller state. At $v=12$
+a test meeting at most one mark can be answered negatively to leave
+$Q_0(10;3,4)$ or $Q_0(10;2,5)$ at height six. The former has
+$66$ inputs. The latter costs at least $1+H_0(9,5)>6$ by compression.
+
+A pair across the marks at $v=12$ gives $P_0(12;s,t)$ on a hit,
+with six tests left. Its first test cannot touch an anchor, since
+fixing that anchor defective leaves $H_0(11,t)\ge6$ for the opposite
+mark. Nor can it test two nonanchors in one mark, since fixing
+the opposite anchor defective and requiring this pair positive costs
+$H_0(11,2)\ge6$. A negative answer now permits removing two items
+and shrinking both marks by one, giving $P_0(10;2,4)$ or
+$P_0(10;3,3)$. Their counts $33,34$ exceed $2^5$.
+\end{proof}
+
+\begin{lemma}\label{lem:anchor0}
+We have $P_0(9;2,5)>5$ and $P_0(11;3,5)>6$.
+\end{lemma}
+\begin{proof}
+First, suppose that on an odd population $v\ge5$ three defectives
+contain one of two prescribed disjoint pairs. Height $(v-1)/2$
+without large tests is impossible. At $v=5$ there are six possibilities.
+Testing any of the four special items permits fixing its pair defective,
+leaving a single defective among $v-2$ items, which still costs
+$(v-1)/2$. If the test avoids all four, answer negatively and remove
+two items to apply induction.
+
+For the asserted inequalities, neither an anchor nor two nonanchors
+in one mark may be tested, as in Lemma~\ref{lem:neg22}.
+Testing $a\in A\setminus\{x\}$ with $b\in B\setminus\{y\}$ allows
+a positive answer with the preceding condition for pairs $\{x,b\}$
+and $\{a,y\}$. Thus any remaining test involves at most one marked
+item. At $v=9$ a miss leaves $P_0(7;2,4)$, with $18$ inputs, or
+$P_0(7;1,5)$. In the latter, $x$ is defective and the other two
+are arbitrary among six items, costing five tests. Neither fits
+in four. At $v=11$ a miss leaves $P_0(9;3,4)$, with $33$ inputs,
+or the excluded $P_0(9;2,5)$. Neither fits in five.
+\end{proof}
+
+\clearpage
+\begin{lemma}\label{lem:anchor1}
+For $(v;s,t)=(16;2,4),(16;3,3),(18;3,5),(18;4,4)$,
+\[
+                         P_1(v;s,t)>v/2-2 .
+\]
+\end{lemma}
+\begin{proof}
+Suppose the displayed height suffices. A test hitting an anchor is
+impossible by fixing it defective and applying \eqref{eq:hs} to
+the opposite mark. A large test meeting a mark allows fixing a
+tested member and the opposite anchor defective. A single defective
+among $v-2$ items costs $(v-2)/2$ further small tests, too many.
+
+First take $v=16$. The two input counts are $63$ and $64$.
+A small test avoiding the anchors permits a negative answer
+leaving fourteen items with mark sizes summing to at least four.
+Restricting to sizes $(1,3)$ or $(2,2)$ gives at least $33$
+inputs by \eqref{eq:pmass}, more than half the leaf capacity.
+A disjoint large test of size $u$ has exactly $(s+t-1)u=5u$
+positive inputs. Indeed there must be one defective per group,
+and at least one anchor defective. Neither required branch size,
+$31$ or $32$, is a multiple of five.
+
+Now let $v=18$. For a small test avoiding the anchors take a
+negative answer and remove two items. If one mark becomes a singleton
+its member is defective and the other mark has size at least five.
+This requires $H_1(15,5)\ge7$ tests with six remaining. Otherwise
+shrink to one of the two excluded $v=16$ cases.
+
+For a disjoint large test of size $u\le6$, a miss permits
+$P_0(12;s,t)$ at height six, excluded in Lemma~\ref{lem:neg22}.
+For $(s,t)=(3,5)$ and $u=7$ a miss leaves the impossible
+$P_0(11;3,5)$ of Lemma~\ref{lem:anchor0}. If $u\ge8$, a hit with
+$x$ defective leaves independent groups of sizes $5,u$, costing at
+least $\lceil(5+u)/2\rceil>6$ by~\cite[Theorem 1.1]{terminal}.
+
+Finally for $(s,t)=(4,4)$ and $u\ge7$, restrict a hit to a fixed
+seven-item subset. A first small test touching an anchor permits
+fixing that anchor defective and leaves groups of sizes $4,7$,
+requiring six further tests. If the test avoids both anchors and
+uses $i$ items of $A\cup B$, its negative leaves at least
+$(7-i)(7-(2-i))\ge35$ possibilities. Neither fits in height five.
+\end{proof}
+
+\subsection{Five matching strategies}\label{sec:upper3}
+
+The next estimates use no large tests. For $m\ge2$, Lemma~\ref{lem:smallmark}
+and restriction to fewer marked items give
+\begin{equation}\label{eq:hplus}
+ H_0(2m+1,t)\le m+1\quad(2\le t\le m),\qquad
+ H_0(2m,t)\le m+1\quad(2\le t\le m+1).
+\end{equation}
+For the even case it suffices to treat $t=m+1$. At $m=2$ use
+individual testing. For $m\ge3$ test a marked item with a free
+one. A miss gives the preceding even case. After a hit test the
+free item. A positive leaves one defective in the mark, a negative
+one among $2m-2$ items. Both fit in $m-1$ tests.
+
+\clearpage
+\begin{lemma}\label{lem:qplus}
+For $2\le t$ the following three bounds hold.
+\begin{align*}
+ Q_0(2m;3,t)&\le m+1 &&(m\ge5,\ t\le m-2),\\
+ Q_0(2m;4,t)&\le m+1 &&(m\ge6,\ t\le m-3),\\
+ Q_0(2m+1;3,t)&\le m+2 &&(m\ge4,\ t\le m).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Let $v,s,t$ denote the parameters of a row and $r$ its height
+bound. Test $a\in A$ with a free item $c$. After a miss the first
+mark has size $s-1$. If $s=3$, compress the remaining pair.
+This requires $1+H_0(v-3,t)\le r-1$ more tests by \eqref{eq:hplus}.
+If $s=4$, apply the first row at $m-1$.
+
+After a hit test $c$ with $a'\in A\setminus\{a\}$. A miss fixes
+$a$ defective, reducing the problem to $H_0(v-3,t)$. A hit prompts
+a singleton test of $a$. If $a$ is defective the remaining groups
+have sizes $2,t$. Otherwise $c$ is defective and they have sizes
+$s-1,t$. Separate searches take at most
+$\lceil(s-1)/2\rceil+\lceil t/2\rceil\le r-3$ tests in all rows.
+\end{proof}
+
+The table specifies a strategy at each endpoint. Test a $k$-set,
+then a disjoint $k$-set if the first was positive. The third test
+uses a fresh set of size $j$ after a hit followed by a miss, or
+size $u$ after two hits. The row with a dash uses an intermediate
+pair after two hits.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $h$ & $k$ & $j$ & $u$\\
+\midrule
+13 & 9  & 3 & 3 & 4\\
+16 & 10 & 4 & 3 & 5\\
+19 & 11 & 5 & 3 & --\\
+21 & 12 & 5 & 4 & 7\\
+24 & 13 & 6 & 4 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{A miss on either of the first two tests.}
+Since $n-k=2h-8$, a first miss leaves subcritical cost $h-1$.
+A first hit and second miss leave one positive $k$-set. A hit
+on the $j$-set then gives $Q_0(2h-8;j,k)\le h-3$ by
+Lemma~\ref{lem:qplus}. A miss for $j=4$ leaves $2h-12$ items,
+handled in $h-3$ tests by the subcritical formula ignoring the
+mark. For $j=3$ it leaves $7,9,11$ items respectively, with
+marked size $3,4,5$. Test free pairs until a hit or until seven
+items remain. In the latter case use individual testing. A hit on
+a free pair with $v$ current items leaves, by compression, cost
+$1+H_0(v-1,k)$. Here $v=9,11$ and $k\le(v+1)/2$, so
+\eqref{eq:hplus} suffices.
+
+\clearpage
+\paragraph{Two hits with a specified $u$.}
+If the $u$-set is positive, each of the three groups contains
+one defective. For $(3,3,4)$ use separate searches. For the
+other rows the sizes are at least four, and
+$\lceil(2k+u)/2\rceil$ tests suffice~\cite[Lemma 4.1]{critical}.
+These costs fit in $h-3$.
+
+On a miss the four required bounds are
+\begin{align*}
+ Q_0(9;3,3)&\le6,& Q_0(11;4,4)&\le7,\\
+ Q_0(14;5,5)&\le9,& Q_0(16;6,6)&\le10 .
+\end{align*}
+The first follows from Lemma~\ref{lem:qplus}. For the second,
+test a member of $A$ with a free item. A miss leaves
+$Q_0(9;3,4)\le6$ by the same lemma. On a hit test the free
+item. A positive leaves two groups of size four, and a negative
+leaves $H_0(9,4)\le5$.
+
+For $Q_0(14;5,5)$ test a pair inside $A$ and on a miss a pair
+inside $B$. A first hit costs $2+H_0(13,5)\le9$ including the
+test and compression. A miss followed by a hit costs
+$3+H_0(11,3)\le9$. Two misses leave $Q_0(10;3,3)\le6$ by
+Lemma~\ref{lem:qplus}.
+
+For $Q_0(16;6,6)$ instead take both pairs inside $A$. The costs
+with a hit are at most $2+H_0(15,6)\le10$ and
+$3+H_0(13,6)\le10$. Two misses leave a positive pair.
+Compress it and use $H_0(11,6)\le M_0(11,2)=7$, giving a
+total of at most ten.
+
+\paragraph{Two hits at nineteen.}
+We need $Q_1(19;5,5)\le9$. Test a pair in $A$. On a hit compress
+it, leaving $H_1(18,5)$ with seven tests available. Test a disjoint
+seven-item set. A miss leaves $H_0(11,5)\le6$. A hit gives two
+groups of sizes $5,7$ costing six tests.
+
+If the internal pair misses, the marks have sizes $3,5$ on
+seventeen items. Test a fresh six-item set. A miss leaves
+$Q_0(11;3,5)\le7$ by Lemma~\ref{lem:qplus}. A hit gives groups
+of sizes $3,5,6$. The first two cost four tests together and the
+third costs three~\cite[Theorem 1.1]{terminal}. This proves the
+last required upper bound.
+
+Each strategy works at every smaller population after padding.
+The five endpoints and the three exceptional lower bounds prove
+Theorem~\ref{thm:three}.
+
+\clearpage
+\section{Verification}
+
+The \repo{} contains the Lean modules \code{Budget.Affine},
+\code{Budget.TwoTwo} and \code{Budget.Three}. Their namespaces
+are \code{Affine}, \code{TwoTwo} and \code{Three} under
+\code{HHW.Budget.Equal}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean theorem \\
+\midrule
+Theorem~\ref{thm:budget}, lower bound and equality
+     & \code{eight\_lower}, \code{extend\_iff} \\
+Theorem~\ref{thm:marked}, lower bound and equality
+     & \code{eight\_marked\_lower}, \code{extend\_marked\_iff} \\
+Lemma~\ref{lem:linear} & \code{eight\_plain} \\
+Soundness of the finite recursion & \code{check\_sound} \\
+All $138$ checks at depth eight & \code{verified} \\
+\midrule
+Theorem~\ref{thm:two}, abstract and Boolean trees
+   & \code{two\_iff}, \code{two\_tree\_iff} \\
+Explicit strategies at $10$ and $13$ & \code{ten}, \code{thirteen} \\
+\midrule
+Theorem~\ref{thm:three}, abstract and Boolean trees
+   & \code{three\_iff}, \code{three\_tree\_iff} \\
+Lower bounds at $11,14,22$ & \code{lower11}, \code{lower14}, \code{lower22} \\
+Five explicit strategies & \code{upper13}, \code{upper16}, \code{upper19}, \code{upper21}, \code{upper24} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite cases are checked by kernel reduction. The separate
+script \code{check\_affine.py} computes the depth distribution in
+Section~\ref{sec:finite} using inclusion-exclusion on the marks and,
+for $v>0$, the equivalent Pascal sum
+$Q_d(v;\varnothing)=\sum_{i=0}^d\binom{v-1}{i}$.
+The script also checks the integer comparisons for
+\eqref{eq:power}. The Lean proofs do not depend on the script.
+
+For Theorem~\ref{thm:two} the formalization uses the general
+lower bound in \code{Budget.EqualLower}. It certifies the two small
+upper bounds directly by checking explicit trees against all pairs
+of defective labels. Lemma~\ref{lem:smallmark} is a hand proof
+explaining why the strategies exist.
+
+For Theorem~\ref{thm:three}, \code{Budget.ThreeLower} uses $60$
+certified assertions. The first-test checker in \code{Budget.EightData}
+verifies the budget changes, prior restrictions and relabelings.
+The module \code{Budget.ThreeUpper} verifies explicit trees on every
+unordered triple. These checks establish the endpoint bounds
+directly. The auxiliary lemmas in Section~\ref{sec:three} give a
+separate hand proof.
+
+To reproduce the checks from a repository checkout, run
+\code{lake build +Budget.Three} in \code{lean/} and
+\code{python3 check\_affine.py} in the supplement directory.
+
+\paragraph{Preparation.}
+AI assistants contributed to mathematical arguments, formal
+verification and writing. This is a research draft.
+
+\begin{thebibliography}{9}
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{layers}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{\emph{One adaptive group-testing tree for several defective counts}}.
+Companion paper.
+\bibitem{critical}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/critical/critical.pdf}{\emph{One large test per defective in adaptive group testing}}.
+Companion paper.
+\bibitem{terminal}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/terminal/terminal.pdf}{\emph{Exact adaptive pair testing with one defective per group}}.
+Companion paper.
+\end{thebibliography}
+\end{document}

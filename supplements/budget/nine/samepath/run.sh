@@ -12,8 +12,9 @@ build "$here/check_path" check_path
 ./check_path hints.rows
 grep '^0 ' hints.rows > boundary.rows
 grep '^1 ' hints.rows > width.rows
+grep '^2 ' hints.rows > diagonal.rows
 build "$here/replay_path" replay_path
-./replay_path boundary.rows width.rows
+./replay_path boundary.rows width.rows diagonal.rows
 python3 "$here/count.py" "$here/../independent/forward.cpp"
 build counts counts
 gzip -dc "$here/../combined.tree.gz" > combined.tree

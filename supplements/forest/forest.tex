@@ -1,0 +1,872 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Positive pools linked by a forest in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Sharp bounds for pair tests and a one-test allowance},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Positive pools linked by a forest}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Positive pools linked by a forest\\[2pt] in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.65em}
+\begin{abstract}
+Suppose each of $k$ disjoint triples is known to contain a defective,
+there are $f$ further items, and the total number of defectives is
+$k+1$. Using only singletons and pairs, the exact worst-case cost
+for $k\ge2$ and $f\ge1$ is $2k+\max\{2,\lceil f/2\rceil\}$.
+The lower bound comes from tracking a forest of positive pairs
+between disjoint pools. Closing a cycle forces an additional test.
+We extend the lower bound to several extra defectives and to
+pools of unequal sizes. We also give a family of conditional problems
+on $3d-2$ items for which allowing just one larger test per path
+reduces the maximum cost, including the prior positive tests,
+from $3d-1$ to $3d-2$ for every $d\ge8$.
+\end{abstract}
+
+\section{The model and the forest bound}\label{sec:main}
+An unknown set of exactly $d$ defectives lies in a population of
+$n$ items. A test of a nonempty subset is positive precisely when
+it meets the defective set. Tests are noiseless and adaptive.
+Write $T_b(\A)$ for the least worst-case number of tests identifying
+each input in $\A$ without error, with at most $b$ tests of size at
+least three on each feasible path. We call these tests \emph{large}.
+We allow $b=\infty$ and put
+\[
+ M_b(n,d)=T_b\left(\tbinom{[n]}d\right),\qquad M=M_\infty .
+\]
+Known positive pools restrict $\A$ and cost nothing unless explicitly
+included in a sum. We use the pair-test formula from~\cite{budget},
+valid for $1\le d<n$,
+\begin{equation}\label{eq:pairformula}
+ M_0(n,d)=\min\left\{n-1,\floor{\frac{n+3d}{2}}-1\right\}.
+\end{equation}
+
+Start with $k\ge1$ disjoint positive pools of size at least two,
+called \emph{blocks}. A \emph{link} is an additional positive pair
+joining two blocks. No item is an endpoint of two links. Suppose
+the graph on the blocks with these links as edges is a forest
+with $c$ components, counting isolated blocks. Call an item of a
+block \emph{private} if it is not a link endpoint. There are $f$
+more items, called \emph{free}. Write
+\[
+             d=k+e,\qquad S=n-k,\qquad 0\le e<S.
+\]
+Thus $e$ counts the defectives in excess of the minimum of one per
+block. A minimum configuration exists by rooting each tree and
+choosing the child endpoint of each link and one item in each root.
+Write $T_b$ for the cost with this prior information.
+
+\begin{theorem}\label{thm:forest}
+For every allowance, including no restriction on pool sizes,
+\begin{equation}\label{eq:base}
+                    T_b\ge c+M_b(S,e).
+\end{equation}
+Suppose there is no isolated block of size two, $e\ge1$, and
+\begin{equation}\label{eq:range}
+    S\ge3e+1,\qquad f\le e+\ind_{\{S+3e\text{ odd}\}} .
+\end{equation}
+Then for singletons and pairs one has the strict improvement
+\begin{equation}\label{eq:strict}
+              T_0\ge c+M_0(S,e)+1
+                   =c+\floor{\frac{S+3e}{2}} .
+\end{equation}
+\end{theorem}
+
+For $k$ disjoint positive triples with no links this gives
+$T_0\ge 2k+\lfloor(f+3e)/2\rfloor$ whenever $e\ge1$,
+$2k+f\ge3e+1$ and $f\le e+1$. The most basic case is sharp.
+
+\begin{theorem}\label{thm:G}
+Let $G(k,f)$ denote the pair-test cost for $k$ disjoint positive
+triples, $f$ free items and $k+1$ defectives. For $k\ge2$,
+\begin{align}
+ G(k,f)&=2k+\max\{2,\ceil{f/2}\} &&(f\ge1),\label{eq:gpos}\\
+ G(k,0)&=2k+1+\ind_{\{3\le k\le5\}}.\label{eq:gzero}
+\end{align}
+\end{theorem}
+
+The proofs of Theorem~\ref{thm:forest} and~\eqref{eq:gpos} use no
+computation. We use finite trees and a small exhaustive search
+for~\eqref{eq:gzero}. Section~\ref{sec:row} gives the change in cost
+when the allowance increases from zero to one.
+Section~\ref{sec:strictHHW} connects the same family of problems
+to the strict individual-testing boundary of Hu, Hwang and
+Wang~\cite{hhw}. Section~\ref{sec:cycles} gives a restriction on
+cycles in a positive test history without a pool-size restriction.
+
+\section{Rooting the trees and closing a cycle}\label{sec:root}
+
+We recall two facts about known positive pairs. The first is the
+isolated-pair identity of Leu~\cite[Lemma 2.8]{leu}, with outside
+conditions as in~\cite{pairs}. The second is its one-sided form.
+We give the argument to make the effect on the allowance explicit.
+
+\begin{lemma}\label{lem:delete}
+Let $xy$ be a known positive pair. Suppose the remaining positive
+conditions $\mathcal R$ avoid $y$ but may use $x$. With $d<n$
+defectives the cost is at least one plus the cost on the other
+$n-1$ items with $d-1$ defectives and the conditions $\mathcal R$,
+provided the smaller problem is feasible. The allowance stays the
+same. If $x$ also lies outside $\mathcal R$, equality holds.
+\end{lemma}
+\begin{proof}
+Simulate the given tree on a smaller input $D$. Until a test
+touches $x$ or $y$, use the original tests. At the first such test
+declare one tested endpoint defective, skip the test and take the
+positive branch. The other endpoint now represents $x$. If the
+fixed endpoint is $x$, a condition originally containing $x$ is
+automatically met. This gives a valid larger input and the output
+recovers $D$.
+
+Prune tests with predetermined answers in the simulation. If a path
+without a skipped test still attained the original height, the two
+inputs $D,E$ at its last split would also have avoided $x,y$ in
+every test along their common history. In addition to $D\cup\{y\}$
+and $E\cup\{y\}$, that history admits a third larger input.
+If $x\notin D$, use $D\cup\{x\}$. Otherwise use $D\cup\{z\}$
+with $z\in E\setminus D$. This contradicts the two terminal leaves.
+For an original tree of height zero, the smaller input extends in
+at least two ways by the same construction, using any available good
+item when $x\in D$. Thus the simulation saves at least one test.
+It never enlarges a query.
+When the pair is isolated, testing $x$ first gives the reverse
+inequality. If $x$ is good, remove $y$ and retain $x$ as a known
+good item in the smaller algorithm.
+\end{proof}
+
+For the cycle argument we use the upper-shadow theorem of~\cite{shadow}.
+Given a nonempty family $\F$ of $s$-sets on $n$ labels, let $r(\F)$
+be the smallest size of a subset of a member which identifies that
+member uniquely by containment. For $0\le a<n-s$, the family of
+all $(s+a)$-sets containing some member of $\F$ has cost at least
+\begin{equation}\label{eq:shadow}
+                      r(\F)+M_b(n-s,a).
+\end{equation}
+In particular two distinct choices for a compulsory $s$-set cost
+at least one additional test. The choice of this set need not be
+recoverable from the output.
+
+\begin{proposition}\label{prop:cycle}
+The bound~\eqref{eq:base} holds. At equality no first query can
+touch a link endpoint or include two private items of the same
+tree.
+\end{proposition}
+\begin{proof}
+Root each tree and fix the child endpoint of every link as defective.
+This satisfies all links and all nonroot blocks. In each root block
+require any chosen pair to be positive. Apply Lemma~\ref{lem:delete}
+to these $c$ disjoint pairs. This removes $k$ defectives in total
+and saves $c$ tests, proving~\eqref{eq:base}. Since each tree can be
+rooted arbitrarily, any one prescribed link endpoint can be fixed as
+defective. A query touching it would then spend one test without
+reducing this lower bound.
+
+For two private items of the same tree, require their pair to be
+positive and take the positive answer. The extra edge creates a
+unique cycle in that component. Its length $v$ may be one for a
+loop or two for parallel edges. Handle the $c-1$ other trees as
+above, and orient the branches off the cycle outwards, fixing
+their child endpoints. This removes $k-v$ defectives and saves
+$c-1$ tests.
+
+In one direction around the cycle take the arrival endpoint of
+each edge, giving a set $A$ of size $v$. The reverse direction
+gives a disjoint set $B$ of the same size. Either set meets all
+remaining blocks and edges. The remaining problem contains the
+upper shadow of $\{A,B\}$ on $S+v$ items with $v+e$ defectives.
+By~\eqref{eq:shadow} the branch costs at least
+$(c-1)+1+M_b(S,e)$, before counting the query. All restrictions
+can only leave the same or a smaller allowance for that branch.
+\end{proof}
+
+A useful unrestricted consequence concerns flat intervals of the
+ordinary cost.
+\begin{corollary}\label{cor:plateau}
+Suppose no isolated block has size two, $e<S-f-1$, and
+$M_b(S-f-1,e)=M_b(S,e)$. Then $T_b\ge c+M_b(S,e)+1$.
+\end{corollary}
+\begin{proof}
+Induct on $c$. If an equality tree first queries two private items
+of different trees, require their pair to be positive. The two trees
+merge and induction gives the contradiction. By
+Proposition~\ref{prop:cycle} this leaves only tests of free items
+and at most one private item. Take a negative answer.
+A block of size at least three hit by the query shrinks by one.
+A two-item block hit at a private item must be a leaf. Its other item
+is defective, so delete the leaf and its link, freeing the incident
+endpoint in the parent block for private use. The number $c$ is
+unchanged, $e$ is unchanged, and $S$ drops by the query size.
+The resulting state is feasible by the rooted construction.
+Its basic lower bound already uses all the original height, by
+monotonicity of $M_b$ in the population size.
+\end{proof}
+
+\section{The extra test for singletons and pairs}\label{sec:proof}
+
+\begin{proof}[Proof of the strict bound in Theorem~\ref{thm:forest}]
+We induct lexicographically on $(e,S,c)$ under~\eqref{eq:range}.
+Suppose a tree of height
+\[
+                 L=c+\floor{(S+3e)/2}-1
+\]
+exists. Proposition~\ref{prop:cycle} excludes all first tests
+touching link endpoints. If the first test consists of two private
+items, they must belong to different trees. Take a positive answer,
+joining those trees by a new link. The parameter $c$ drops by one
+and all other parameters in~\eqref{eq:range} stay fixed. Induction
+rules out this case.
+
+If $e\ge2$ and the first test is a pair containing a free item,
+take a positive answer and delete that item by Lemma~\ref{lem:delete}.
+We recover the same forest with $(e,S,f)$ replaced by
+$(e-1,S-1,f-1)$. The new value of $S+3e$ is lower by four.
+The range~\eqref{eq:range} is preserved, and the first test and
+the deletion together leave height at most $L-2$, contradicting
+induction.
+
+It remains to treat singletons and, when $e=1$, pairs containing
+a free item. Take a negative answer to a test of size $a$. Delete
+the tested free items. If there was a private item, use the
+reduction in the proof of Corollary~\ref{cor:plateau}. Compress
+any newly isolated two-item block immediately by
+Lemma~\ref{lem:delete}. There is at most one. With $j\in\{0,1\}$
+such compressions, the new parameters satisfy
+\[
+ S'=S-a,\qquad c'=c-j,\qquad e'=e,\qquad
+ f'=f-\#\{\text{tested free items}\}+j .
+\]
+Indeed deleting a forced leaf removes one additional item and one
+block. The same holds for a compression. Before compressing, the
+negative answer is feasible since $S-a>e$ and each surviving tree
+admits the rooted construction. The remaining height after
+compression is at most $L-1-j$.
+
+For $a=1$ and $S+3e$ odd we have $S-1\ge3e$.
+Formula~\eqref{eq:pairformula} gives
+$M_0(S-1,e)=M_0(S,e)$, contradicting the basic lower bound.
+Here an empty forest, if encountered, means just the ordinary
+problem. For $a=1$ and $S+3e$ even we have $S-1\ge3e+1$ and
+$f'\le e+1$. Thus the strict induction hypothesis applies with
+the new odd parity. The forest cannot be empty since otherwise
+$S'=f'\le e+1$.
+
+For $a=2$ we need only consider $e=1$. We have $f'\le f$.
+If $S\ge6$, the parity of $S+3e$ is unchanged and the new
+parameters satisfy~\eqref{eq:range}. Again the forest is nonempty
+and induction applies. In both induction steps the basic bound
+in the new state equals $L-1-j$, so its strict improvement is enough.
+
+\paragraph{The two ends of the induction.}
+We are left with $S=4$ and $1\le f\le2$, or $S=5$ and $f=1$.
+Each tree contributes at least two to
+$S-f=\sum_i(s_i-1)$, where $s_i$ are the block sizes.
+For $S=4$ there is just one tree. For $S=5$ there are at most
+two. No tree here branches, as a vertex with three neighbours
+would contribute at least two and the neighbours at least three
+in total. The following table gives the counts $a_0,a_1$ in
+one tree with the minimum number of defectives and one more,
+respectively. Block sizes are in path order.
+\begin{center}
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}\toprule
+Sizes & $a_0$ & $a_1$ & Sizes & $a_0$ & $a_1$\\\midrule
+$3$ &3&3 & $5$ &5&10\\
+$2,2$ &3&4 & $4,2$ &5&13\\
+$4$ &4&6 & $3,3$ &5&14\\
+$3,2$ &4&8 & $3,2,2$ &5&17\\
+$2,2,2$ &4&10 & $2,3,2$ &5&16\\
+&&& $2,2,2,2$ &5&20\\\bottomrule
+\end{tabular}
+\end{center}
+For example, mark a left and a right item in each block for
+the incident links, using an arbitrary spare item at a path end.
+For fixed statuses $i,j\in\{0,1\}$ of the two marked items in a
+block of size $s$, its counting polynomial is
+\[
+             X^{i+j}\big((1+X)^{s-2}-\ind_{\{i=j=0\}}\big).
+\]
+Multiply over the path, sum over endpoint statuses with the two
+ends of every link having sum at least one, and take the
+coefficients at the number of blocks and one higher.
+
+A single tree gives $a_1+fa_0$ inputs. For $S=4$ this is at
+least nine, exceeding $2^3$. For $S=5$ it exceeds $2^4$ except
+for a single five-item block and one free item. Then the block
+is automatically positive, and $M_0(6,2)=5>4$.
+
+Two trees require $S=5,f=1$, and each has sizes $3$ or $2,2$.
+The height is $L=5$. The first pair must contain the free item
+and a private item in one tree. Take a positive answer instead.
+Including the free item in the selected tree now gives counts
+$1,5$ for size $3$ or $1,6$ for sizes $2,2$. The other tree has
+both counts at least three. Thus the positive branch has at least
+$1\cdot3+5\cdot3=18>2^4$ inputs. This finishes the induction.
+\end{proof}
+
+\section{Disjoint triples with one extra defective}\label{sec:triples}
+
+Write $J(t,u,f)$ for the problem with $t$ ordinary positive triples,
+$u$ disjoint four-item components, and $f$ free items, all disjoint.
+Each four-item component has positive pools $abc$ and $ax$.
+There are $t+u+1$ defectives. At its minimum a four-item component
+has only $a$ defective. With two defectives it has the five choices
+\begin{equation}\label{eq:five}
+                         ab,\ ac,\ ax,\ bx,\ cx.
+\end{equation}
+In particular, precisely one component or free item accounts for
+an extra defective.
+
+\begin{lemma}\label{lem:J}
+If $u+f\ge3$, singletons and pairs suffice to solve $J(t,u,f)$
+in at most $2t+\lceil(3u+f)/2\rceil$ tests.
+\end{lemma}
+\begin{proof}
+For $t=0$ test each $bc$ pair in turn. A positive answer locates
+the extra defective in that component. Testing $a$ and $b$
+distinguishes the four remaining possibilities in~\eqref{eq:five}.
+If all answers are negative, find one defective among the $u$
+items $x$ and the $f$ free items. The cost is at most
+$u+\lceil(u+f)/2\rceil$ since $u+f\ge3$.
+
+Induct on $t$ and then on $u$. When $t,f>0$, test one item of
+an ordinary triple together with a free item. A positive answer
+gives $J(t-1,u+1,f-1)$ at cost one. A negative answer leaves an
+isolated positive pair, giving $J(t-1,u,f)$ at total cost two
+after compression. If $t>0,f=0$, then $u\ge3$. Test one $bc$ pair.
+A negative answer leaves $J(t,u-1,1)$. A positive answer costs
+at most $3+2t$ tests in total by the first paragraph and two
+singletons for each ordinary triple. All bounds fit.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:gpos}]
+For $k$ ordinary triples we have $S=2k+f$, $e=1$ and $c=k$.
+Apply~\eqref{eq:strict} for $f=1,2$ and~\eqref{eq:base}
+for $f\ge3$. For the upper bound use Lemma~\ref{lem:J} with
+$u=0$ and pad to three free items with known good labels if needed.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:gzero}]
+Theorem~\ref{thm:forest} gives $2k+1$ as a lower bound.
+For $k=2$ individual tests attain it. For $3\le k\le5$, suppose
+the height is $2k+1$. A first singleton leaves, on a negative
+answer, a problem of cost $1+G(k-1,1)=2k+1$ by isolated-pair
+compression. A pair in one triple leaves, on a positive answer,
+a problem of cost $1+G(k-1,2)=2k+1$. For a pair across two triples,
+the positive branch has $57,216,783$ inputs at $k=3,4,5$,
+respectively. The exhaustive check in Section~\ref{sec:checks}
+excludes height $2k$ on each of these three families.
+Padding to three free items attains $2k+2$.
+
+Explicit trees in Section~\ref{sec:checks} give $G(6,0)\le13$
+and solve $J(4,1,1)$ in ten tests. For $t\ge4$ the latter extends
+to bounds $2t+2$ on $J(t,1,1)$ and $2t+3$ on $J(t,2,0)$.
+Indeed given the first bound, test one $bc$ pair in $J(t,2,0)$.
+A negative leads to $J(t,1,1)$ and a positive costs at most
+$3+2t$ in all. To advance to $J(t+1,1,1)$, use the ordinary
+triple and free item step of Lemma~\ref{lem:J}.
+
+For $k\ge7$, take two triples $abc,xyz$ and test $ax$.
+A negative answer costs $3+G(k-2,2)=2k+1$ in all, by two pair
+compressions. On a positive answer test $bc$. If negative,
+$a$ is defective and induction gives total cost
+$2+G(k-1,0)=2k+1$. If positive, compress $bc$ to reach
+$J(k-2,1,1)$ at total cost three so far. The result again
+fits $2k+1$ tests.
+\end{proof}
+
+\section{One large test reduces the maximum by one}\label{sec:row}
+
+Fix $d\ge2$ and $n=3d-2$. On these $n$ items take $k$ disjoint
+positive triples. Write the first as $abc$, put $x_0=a$, and
+adjoin $m$ new items $x_1,\ldots,x_m$ with each $x_{i-1}x_i$
+known positive. All other items are free. Let $T_d^{(b)}(k,m)$
+be the cost with allowance $b$. We include the unconstrained
+case $(k,m)=(0,0)$. Count the given positive pools in the total
+height, but count only future large tests against the allowance.
+Define
+\[
+ w_d^{(b)}(k,m)=k+m+T_d^{(b)}(k,m),\qquad
+ W_d^{(b)}=\max_{k,m} w_d^{(b)}(k,m).
+\]
+We call the collection for one fixed $d$ a row. Apart from $(0,0)$
+its feasible parameters are exactly
+\begin{equation}\label{eq:params}
+ 1\le k\le d-1,\qquad
+ 0\le m\le\min\{3(d-k)-2,\,2(d-k)+1\}.
+\end{equation}
+Indeed at least $k+\lfloor m/2\rfloor$ defectives are required
+by the disjoint triples and the pairs
+$x_1x_2,x_3x_4,\ldots$. Equality is possible by making $a$ and
+every even-indexed path item defective, with one defective in each
+other triple. The other restriction is the population size.
+
+\begin{theorem}\label{thm:row}
+The maxima satisfy
+\begin{align}
+ W_d^{(0)}&=3d-1 &&(d\ge2),\label{eq:row0}\\
+ W_d^{(b)}&=3d-2 &&(d\ge8,\ 1\le b\le8),\label{eq:row1}\\
+ W_7^{(b)}&=19 &&(2\le b\le\infty).\label{eq:row7}
+\end{align}
+In particular the minimum allowance making the whole row cost
+at most $3d-2$ is one for every $d\ge8$.
+\end{theorem}
+
+\subsection{Extending the path}
+Suppose $k\ge1$ and some free item $y$ remains. Test $x_m y$.
+A positive answer increases $m$ by one. On a negative answer use
+one of the following reductions.
+\begin{itemize}
+\item For $m\ge2$, the item $x_{m-1}$ is defective. Delete it
+together with $x_m,y$. This leaves $(d-1,k,m-2)$, where the first
+coordinate identifies the row.
+\item For $m=1$, the item $a$ is defective. Delete it and the two
+good items, leaving $(d-1,k-1,0)$.
+\item For $m=0$, the pair $bc$ is positive. Spend one further
+singleton to compress it, again leaving $(d-1,k-1,0)$.
+\end{itemize}
+Thus with $b$ unchanged the positive branch costs at most the
+next $w$ in the row, and the negative branch costs at most the
+indicated $w$ in row $d-1$ plus three. These comparisons include
+the new tests and all prior positive pools. Infeasible branches
+are omitted. At $(0,0)$ use individual tests.
+
+If there is no free item, put $l=d-k$. Equation~\eqref{eq:params}
+gives $m=3l-2\le2l+1$, so only
+\[
+                        (l,m)=(1,1),(2,4),(3,7)
+\]
+can occur. For $m=1$ the problem is $J(k-1,1,0)$. For $m=4,7$
+all blocks have their minimum number of defectives, and the
+component with the path has five possibilities and one possibility,
+respectively. To check these counts, let $u,v$ count assignments
+by number of defectives with the last vertex good and defective.
+Start at $a$ with
+\[
+      (u,v)=(2X+X^2,\ X+2X^2+X^3)
+\]
+and use $(u,v)\mapsto(v,X(u+v))$ at each step. The lowest terms
+of $u+v$ at four and seven steps are $5X^3$ and $X^4$.
+At four steps, testing $a$ gives two or three possibilities.
+At most two further singletons distinguish them.
+
+\subsection{Three ordinary triples in five tests}
+Three triples, each with exactly one defective, can be resolved by
+five singletons or pairs in total. We give the details for later
+use. Label them $abc,def,ghi$. Test $ad$. A negative leaves two
+pairs and a triple. On a positive answer test $bg$.
+If negative, resolve $hi$ by one singleton. For the first two
+triples the possibilities are
+\begin{equation}\label{eq:quad}
+                         ad,\ ae,\ af,\ cd .
+\end{equation}
+Test $d$ and then $a$ or $e$ as appropriate. If both $ad$ and $bg$
+were positive, test $b$. If it is defective, $d$ is defective
+and just the last triple remains. Otherwise $g$ is defective
+and~\eqref{eq:quad} applies again. Whenever a single triple is
+left, test its first item and then its second if necessary.
+For $t$ ordinary triples this gives $\lceil 5t/3\rceil$ tests
+by grouping in threes and allowing two tests per remaining triple.
+
+\subsection{Proof of the row theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:row}]
+For~\eqref{eq:row0} the lower bound at $d\ge3$ is the state
+$(k,m)=(d-1,0)$, which has cost $G(k,1)$ in addition to its $k$
+prior tests. At $d=2$, $(1,1)$ has the five possibilities
+in~\eqref{eq:five}, requiring at least three tests in addition
+to two prior tests.
+
+For the upper bound induct on $d$, and within each row on the
+number of free items. At $d=1$ the unconstrained one-item
+problem is trivial. Path extension covers the nonterminal cases.
+At a terminal state the available height after the prior tests
+is $2k+1$. For $m=4,7$ use at most three singletons on the
+component with the path, and at most two per other triple.
+For $m=1$ pad $J(k-1,1,0)$ with two known good items and use
+Lemma~\ref{lem:J}. This proves~\eqref{eq:row0} without any
+finite search.
+
+For the lower bounds in~\eqref{eq:row1} and~\eqref{eq:row7},
+the single positive triple gives
+\begin{equation}\label{eq:middle}
+    w_d^{(b)}(1,0)\ge 2+M_b(3(d-1),d-1)=3d-2 .
+\end{equation}
+The inequality restricts the triple to a positive pair and
+compresses it. The equality uses the ordinary boundary and the
+nine-test allowance result in~\cite{budget,main}. In particular
+$M_b(3a,a)=3a-1$ for all $a\ge1$ if $b\le8$, and for all
+allowances if $a\le8$.
+
+It suffices to attain the upper bound at allowance two in row seven
+and at allowance one thereafter. Section~\ref{sec:checks} supplies
+trees for all 51 nontrivial states in row seven. Only the tree for
+$(6,0)$ is allowed more than one large test on a path. The only
+nonterminal predecessors of that exception in row eight are
+$(6,2)$ and $(7,0)$. Both have separate trees with allowance one.
+The state $(7,1)$ is terminal.
+
+From row eight on, terminal states have remaining height $2k$.
+For $m=4$ the bound $3+\lceil5(k-1)/3\rceil\le2k$ holds since
+$k\ge6$. For $m=7$ the component with the path is determined.
+For $m=1$ pad to $J(k-1,1,1)$ and use the pair-test upper bound
+proved in the proof of~\eqref{eq:gzero}, valid for $k-1\ge4$.
+Path extension now proves the remaining upper bounds.
+\end{proof}
+
+There are many individual states attaining the maximum.
+For $d\ge8$, $1\le b\le8$ and $k\ge1$, put
+$p=\lfloor m/2\rfloor$ and $r=k+p$. If $d-r>b$, then
+\begin{equation}\label{eq:each}
+                    T_d^{(b)}(k,m)=3d-2-k-m .
+\end{equation}
+For $m=2p$ fix all odd-indexed path items defective and compress
+a designated pair in each triple. For $m=2p+1$ fix $a$ and
+$x_2,x_4,\ldots,x_{2p}$ defective and compress pairs in the other
+$k-1$ triples. These give the lower bound
+\[
+    k-(m\bmod 2)+ M_b(n-r,d-r).
+\]
+By~\cite{budget}, $M_b(N,a)=M_0(N,a)$ for $a>b$ and $b\le8$.
+As $n-r-3(d-r)=2r-2\ge0$, the last term is $3d-2-2r$.
+The upper bound follows from Theorem~\ref{thm:row}.
+
+\section{A test for a saving in the strict region}\label{sec:strictHHW}
+
+This section has no pool-size or allowance restriction.
+Write $w_d=w_d^{(\infty)}$ and $W_d=W_d^{(\infty)}$.
+Individual testing always suffices in $N-1$ tests for $N$ items
+and a known defective count. The equality proposed at $N=3d$
+in~\cite{hhw} fails for $d\ge9$~\cite{main}. Whether individual
+testing is optimal throughout $d<N<3d$ remains open.
+
+\begin{proposition}\label{prop:strict}
+For $d\ge17$, if $w_d(k,0)\le3d-3$ for every $0\le k\le d-1$,
+then
+\begin{equation}\label{eq:drop}
+              M(3d+1,d)\le3d-2,\qquad M(3d+2,d+1)\le3d .
+\end{equation}
+The nonnegative integers $\max\{0,W_d-(3d-3)\}$ are at most
+one and are nonincreasing for $d\ge17$. In particular, one
+complete row with $W_d\le3d-3$ at such a count implies
+\eqref{eq:drop} at every subsequent count.
+\end{proposition}
+
+\begin{proof}
+On $3d+1$ items test disjoint fresh triples up to and including
+the first negative answer. After $k$ positives and a negative,
+the remaining $3d-2$ items are in state $(k,0)$, so the height
+is at most $k+1+3d-3-k=3d-2$. After $d$ positives the last item
+is good and the triples each contain one defective. They cost
+at most $\lceil5d/3\rceil\le2d-2$ further tests. This proves the
+first inequality. For the second, start with a pair. A negative
+leaves $3d$ items. A positive reduces to the first inequality at
+a total overhead of two by pair compression.
+
+For monotonicity, path extension shows it is enough to check the
+three terminals at remaining height $2k-1$. The cases $m=4,7$
+follow from the constructions above since $k\ge14$. For $m=1$
+we give an explicit procedure with no finite search.
+Write $k-1=3t+r$ with $0\le r\le2$. Predict the defective in each
+ordinary triple by the five-test procedure on each group of three,
+and by two singletons on each leftover triple. At any single
+triple ask its first item, then the second if needed, predicting
+one defective. Predict just $a$ in the component $abc,ax$.
+
+Exactly one of these $t+r+1$ units has an extra defective.
+A unit with no extra defective was predicted correctly. A unit
+with an extra defective has at least one actual defective among
+its predicted good items. Testing the union of such items over
+a collection of units detects whether it contains the exceptional
+unit. It can therefore be found in $\lceil\log_2(t+r+1)\rceil$
+tests.
+
+Three tests suffice to repair the prediction after the unit is
+known. This is immediate for an individual triple or a four-item
+component. In a group of three triples the predicted defectives
+are all truly defective unless $ad,bg,b$ all tested positive.
+Indeed the singletons in the other cases check or force each
+prediction, even with an extra defective. With all three
+predictions correct, find the fourth defective among six items.
+
+In the exceptional history, $b$ and the predicted item in $ghi$
+are defective. Ask $ac$. If positive, the first two triples have
+one of $abd,abe,abf,bcd$. Test $d$, then $a$ or $e$.
+If negative, $d$ is defective and the remaining defective is
+among $e,f$ and the two unselected items of $ghi$. These
+four possibilities take at most two tests. This proves the
+three-test repair bound.
+
+Since $t\ge5$, we have
+$\lceil\log_2(t+r+1)\rceil+3\le t+1$.
+The total cost is at most $5t+2r+t+1=2k-1$. This proves the
+required terminal bound, and Theorem~\ref{thm:row} gives the
+claimed ceiling of one on the excess.
+\end{proof}
+
+\subsection{Necessary states if there is no strict saving}
+
+Call a state \emph{tight} when $w_d(k,m)=3d-2$. If individual
+testing is optimal everywhere in the strict region, then for each
+$d\ge17$ at least one state $(k,0)$ with $k\ge1$ is tight.
+There must also exist tight states $(k_d,m_d)$, one in each row
+from $d=17$ onwards, satisfying for every $d>17$ one of
+\begin{align*}
+ k_d&=k_{d-1},     & m_d&\le m_{d-1}+2,\\
+ k_d&=k_{d-1}+1,   & m_{d-1}&=0,\quad m_d\le1 .
+\end{align*}
+To see this, start at any tight state and extend the path in its
+row until the negative branch can lead to a tight state in the
+preceding row. If this never happened, the positive branch would
+remain tight up to a terminal state, contrary to the proof of
+Proposition~\ref{prop:strict}. Reading the negative transitions
+backwards gives the two alternatives. This yields arbitrarily
+long finite chains through finite rows, and hence an infinite
+chain by finite branching.
+
+The number
+\[
+                 e_d=d-k_d-\lfloor m_d/2\rfloor
+\]
+is nondecreasing on such a chain. It must also grow at least
+linearly, as follows.
+
+\begin{proposition}\label{prop:sparse}
+For a feasible state $(k,m)$ with $k\ge1$, write $m=2p+\delta$,
+$\delta\in\{0,1\}$ and $e=d-k-p$. If $d\ge38e+40$, then
+$w_d(k,m)\le3d-3$. In particular $38e_d>d-40$ on any tight chain.
+\end{proposition}
+\begin{proof}
+Ignore the link from $a$ and, when $\delta=1$, also the last
+edge. This leaves $k$ ordinary triples, a chain of $p$ consecutive
+positive pairs with positive links between neighbours, and
+$3e+p-2$ free items. Write $e_1,e_2,e_3$ for the numbers of extra
+defectives in these parts. Their sum is $e$ and none needs to be
+known by the algorithm.
+
+Predict the triples as in Proposition~\ref{prop:strict}, treating
+the last one or two as a single unit. An exceptional unit has a
+defective among the predicted good items. Check four units at a
+time. A positive answer locates one exceptional unit in at most
+two more tests, after which the others in the batch can be checked
+again. Resolve each exceptional unit with at most nine singletons.
+The total is at most
+$\lceil5k/3\rceil+\lceil k/12\rceil+12e_1$.
+
+Divide the chain into segments of at most seven pairs. In one
+segment find the first pair whose left item is defective, including
+the possibility of no such pair. Prefix tests on the left items
+take at most three steps. All earlier pairs have only the right
+item defective. If a defective left item exists, test the right items from
+that position onwards together. A negative resolves the segment.
+For a positive, find the first defective right item there in at
+most three more tests. Its pair has both items defective, since
+it either starts the interval or follows a pair with only its left
+item defective. Recurse on the remaining suffix. Thus a segment
+costs at most four plus seven per doubly defective pair, or
+$4\lceil p/7\rceil+7e_2$ over the chain.
+
+Check the free items sixteen at a time. After a positive find one
+defective in four further tests and repeat on the remaining items
+of that batch. The cost is at most $\lceil(3e+p-2)/16\rceil+5e_3$.
+The sum of these bounds is less than
+\[
+               \tfrac74 k+\tfrac{71}{112}p+\tfrac{195}{16}e+6 .
+\]
+Subtracting this from $3d-3-k-m=2k+p+3e-3-\delta$ gives at least
+$d/4+13p/112-151e/16-10$, nonnegative in the stated range.
+\end{proof}
+
+\section{Cycles in positive test histories}\label{sec:cycles}
+
+We return to unrestricted problems without prior information.
+An all-positive history has a cycle of length $l\ge2$ if it has
+$l$ distinct tests and $l$ distinct items in cyclic order, with
+each test containing the items immediately before and after it.
+Length two means two tests share two items. The graph-rank argument
+in~\cite[Section 4]{pairs} excludes cycles when a lower bound
+persists through $j-1$ reductions for a history of $j$ positive
+tests. A cycle of length $l$ requires fewer reductions when $l\ge4$.
+
+\begin{theorem}\label{thm:cycles}
+Suppose an ordinary problem on $N$ items with $d<N$ defectives has
+a tree of height at most $h$. Fix $j\ge l\ge2$ and set
+$s=j-\lfloor l/2\rfloor$. If
+\begin{equation}\label{eq:cyclehyp}
+         s\le d,\qquad M(N-i,d-i)\ge h-2i
+                       \quad(0\le i\le s),
+\end{equation}
+no feasible history of $j$ positive tests of size at least two
+and no other tests can have a cycle of length $l$.
+\end{theorem}
+\begin{proof}
+In each test choose a pair, using the cycle items in the designated
+$l$ tests. Restrict the problem by requiring all these pairs
+positive. They form a multigraph with $j$ edges on $N$ items.
+We construct restrictions that guarantee feasibility as well as
+the lower bound.
+
+While any vertex outside the designated cycle is incident to an
+edge, remove such a vertex. At degree one apply
+Lemma~\ref{lem:delete}. At degree at least two fix the vertex
+defective and discard all its edges. Say this removes $a$ vertices,
+including $u$ of degree one at their removal. The height saving
+is $u$. On the cycle vertices there remain the $l$ cycle edges
+and $q$ further edges, with multiplicity. Then
+\[
+           a\le j-l-q,\qquad 2a-u\le j-l-q .
+\]
+
+We claim that these $l+q$ edges admit a family $\F$ of covers
+of a common size $z$ with
+\begin{equation}\label{eq:cover}
+ z\le\lceil l/2\rceil+q,\qquad 2z-r(\F)<l+q.
+\end{equation}
+A cover is a set meeting every edge. With $q=0$, take the two
+alternating covers of an even cycle, or all $l$ minimum covers
+of an odd cycle. The former have isolation number one. In an odd
+cycle of length $2v+1$ every vertex belongs to $v+1$ minimum covers,
+so the isolation number is at least two. These choices prove the
+claim in this case.
+
+For an even cycle with $q>0$, choose the alternating cover that
+misses fewer of the extra edges, either one in a tie. It misses
+at most $q/2$ edges. Add an endpoint of each missed edge.
+Whenever $2z<l+q$, one resulting cover suffices. In the equality
+case the two alternating covers each missed exactly $q/2$ edges.
+These lie inside their respective complements. Starting with
+either alternating cover gives the same size unless a smaller
+cover is possible by repeated choices. If no smaller cover is
+possible, choosing the other endpoint on one missed edge gives
+a second cover of this size, and $r(\F)\ge1$.
+
+For $l=2v+1$ and $q>0$, a uniformly chosen minimum cycle cover
+omits each vertex with probability $v/(2v+1)$. It therefore misses
+fewer than $q/2$ extra edges on average. Take one missing $b<q/2$
+edges and again add an endpoint of each such edge. Now
+$2z\le l+1+2b\le l+q$. Equality with $b>0$ is treated by varying
+one endpoint as above. If equality holds with $b=0$, then $q=1$
+and at least two minimum covers contain a specified endpoint of
+the one extra edge. This proves~\eqref{eq:cover}.
+
+We have $a+z\le s\le d$. Hence the cover family with arbitrary
+$d-a-z$ additional defectives is nonempty and validates all the
+preceding reductions in reverse order. By~\eqref{eq:shadow} and
+\eqref{eq:cyclehyp} the total height is at least
+\[
+ j+u+r(\F)+M(N-a-z,d-a-z)
+ \ \ge\ h+j+u+r(\F)-2a-2z\ >\ h ,
+\]
+a contradiction.
+\end{proof}
+
+For example, in a history of six positive tests forming a six-cycle,
+Theorem~\ref{thm:cycles} only needs the bounds through three
+reductions. The same proof works with any allowance $b$ if $M$
+in~\eqref{eq:cyclehyp} is replaced by $M_b$ and the tree has
+allowance $b$. The remaining allowance after the history is at
+most $b$.
+
+\section{Finite checks and scope}\label{sec:checks}
+
+The accompanying files are \code{verify\_forest.py} and
+\code{forest.xz}. With Python 3.10 or newer, in their directory run
+\begin{verbatim}
+python3 verify_forest.py
+\end{verbatim}
+The checker needs only the standard library, with assertions
+enabled. It carries out the following independent calculations.
+
+\paragraph{Exclusions in~\eqref{eq:gzero}.}
+For $k=3,4,5$ the checker generates the sets with exactly one
+double-defective triple and one defective in each other triple.
+Require a positive pair joining the first items of the first two
+triples. By symmetry this covers every first pair in different
+triples. A state is the bit mask of surviving inputs together with
+the remaining height. Enumerate every singleton and pair using
+their hit masks. A split has to leave two nonempty families with
+at most $2^{h-1}$ members each at height $h$. Try both branches
+recursively for each possible split, caching results for identical
+states. More than $2^h$ inputs are impossible, and at most $h+1$
+inputs always suffice for feasibility by separating two distinct
+inputs with a singleton at each step. Each of the three starting
+families fails at height $2k$. This calculation uses no stored
+tree or external lower bound.
+
+\paragraph{Upper bounds.}
+The compressed file contains two pair-test trees on $4,374$ and
+$810$ inputs for $G(6,0)$ and $J(4,1,1)$, followed by 53 trees
+on $326,469$ inputs in total for the row calculation.
+Every node is an unsigned four-byte little-endian test mask.
+Zero represents a leaf and each internal node precedes its negative
+then its positive subtree. The checker generates every input and
+follows the actual OR outcomes. It verifies the label range, depth,
+large-test allowance on both branches, unique input at each leaf
+and exhaustion of the file. It does not use the search procedure
+that generated the trees.
+
+For the two initial trees the triples are successive three-bit
+blocks starting at the low end. In $J(4,1,1)$ the first triple
+is linked by its first item to the next item after the triples.
+The last item is free. The row trees are ordered lexicographically
+by $(d,k,m)$ with $d=7$ and then $(8,6,2),(8,7,0)$.
+Triples come first, then $x_1,\ldots,x_m$, then the free items.
+The low bit of the first triple is $x_0$.
+
+The bounds in Sections~\ref{sec:proof} and~\ref{sec:cycles} are
+mathematical arguments. The finite checks above concern the stated
+special cases and constructions. Proposition~\ref{prop:strict}
+gives a sufficient condition for a saving. No row satisfying that
+condition is asserted here.
+
+AI assistants contributed to the arguments, code and writing.
+This research draft makes no priority claim.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for
+group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the
+Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/paper/main.pdf}{\emph{A formally verified counterexample to the
+Hu--Hwang--Wang conjecture in adaptive group testing}}.
+Companion paper.
+\bibitem{budget}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{\emph{Adaptive group testing with a budget of large pools}}.
+Companion paper.
+\bibitem{pairs}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for
+individual testing with known positive pairs}}. Companion paper.
+\bibitem{shadow}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/shadow/shadow.pdf}{\emph{An additive lower bound for upper shadows in adaptive group
+testing}}. Companion paper in the \repo{}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1800 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor,tikz}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Sharp criteria for two graph bounds in adaptive pair testing},
+ pdfauthor={pphy96826-coder},pdfsubject={Equality criteria and exact costs through 238 items},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Sharp criteria for two graph bounds in adaptive pair testing}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\source}{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\E}{\mathcal E}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Sharp criteria for two graph bounds in adaptive pair testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+An adaptive pair test reports whether at least one of two distinct
+items is defective. The numbers of good and defective items are
+known. Two lower bounds arise from the graph of tested pairs at
+different points on a path of positive answers. We give a necessary
+and sufficient condition for equality in each bound. A family of
+stronger inequalities shows that the optimum can exceed their
+maximum by an arbitrarily large amount. We obtain exact costs in
+several ranges, including every population of at most 238 items.
+The argument tracks the positive answers in both chronological
+and reverse order.
+\end{abstract}
+
+\section{Two sharp criteria}
+
+Among $n=g+d$ items exactly $d\ge1$ are defective and $g\ge1$ are
+good. Each test uses two distinct items from the population. A negative
+answer means both items are good. Tests may depend on earlier answers
+and items may be reused. Write $F(n,d)$ for the least worst-case depth
+of a decision tree that always recovers the defective set. This is
+$M^{[2]}(d,n)$ in the notation of Cariolaro, Shen and Zhang~\cite{csz}.
+If $g=1$ every answer is positive and $F(n,d)=\infty$.
+Henceforth $g\ge2$.
+
+Put $c(u)=\binom u2$ and $\ell=\lfloor g/2\rfloor-1$. For $m\ge1$
+let $S(v,m)$ minimize $\sum_{i=1}^m c(u_i)$ over nonnegative integers
+of sum $v$. Moving a unit between parts differing by at least two,
+from the larger to the smaller, proves that the minimizers are
+balanced. In particular
+\begin{equation}\label{S}
+ S(v,m)=pv-mc(p+1)\qquad(mp\le v\le m(p+1)).
+\end{equation}
+Two graph bounds from~\cite{pairs} give $F(g+d,d)\ge L(g,d)$, where
+\begin{equation}\label{L}
+ T=2d+S(d,g-1),\qquad R=2d+\ell+S(d-1,g),\qquad L=\max\{T,R\}.
+\end{equation}
+
+For $g=2$ there is a unique good pair. Testing all pairs except
+one in the worst case is necessary and sufficient, so
+$F=T=\binom{d+2}2-1$. For $g\ge3$ let $x\ge z$ be the two
+largest parts in a balanced partition of $d$ into $g-1$ parts,
+and let $a\le b\le c_0$ be the three smallest parts in a
+balanced partition of $d-1$ into $g$ parts. Write $u_+=\max(u,0)$.
+
+\begin{theorem}\label{criterion}
+For $g\ge3$ and $d\ge1$ the terminal graph bound satisfies
+\begin{equation}\label{graph}
+ F(g+d,d)=T\quad\Longleftrightarrow\quad
+ \ell\le\lfloor x^2/4\rfloor+(z-1)_+ .
+\end{equation}
+For $g\ge4$ and $d\ge1$ the earlier graph bound satisfies
+\begin{equation}\label{shadow}
+ F(g+d,d)=R\quad\Longleftrightarrow\quad \ell\ge ab+c_0 .
+\end{equation}
+\end{theorem}
+
+For $g=3$ we always have $F=T$. For $g\ge4$ the maximum $L$
+is sharp precisely when at least one of the displayed inequalities
+holds. The two thresholds come from splitting or enlarging parts
+of the balanced partitions in a grouping strategy. Necessity
+applies to every adaptive decision tree.
+
+\subsection{Stronger lower bounds}
+
+For an integer $q\ge0$ write
+\begin{equation}\label{support}
+ D_q=(q+2)d-(g-1)c(q+1),\qquad
+ D'_q=D_q+\ell-q(q+3)/2 .
+\end{equation}
+These are supporting lines for $T$ and $R$, respectively. By
+\eqref{S}, $T=\max_{q\ge0}D_q$ and $R=\max_{q\ge0}D'_q$.
+
+\begin{theorem}\label{layers}
+For $g\ge3$, $d\ge1$ and all integers $q\ge s+2$, $s\ge0$,
+\begin{equation}\label{layerlines}
+ F(g+d,d)\ge\Lambda_{q,s}:=
+ \min\{D_q+c(q-s),\ D'_q+s+1\}.
+\end{equation}
+\end{theorem}
+
+We also use a separate bound at slope five, proved in
+Appendix~\ref{qfive}.
+\begin{equation}\label{middle}
+          F(g+d,d)\ge M_5:=\min\{D_5+2,D'_5+4\}.
+\end{equation}
+
+Set $\widehat T=T$ if the inequality in~\eqref{graph} holds and
+$\widehat T=T+1$ otherwise. Put
+\begin{equation}\label{formula}
+ \mathcal L=\max\bigl(\{\widehat T,R,M_5\}\cup
+            \{\Lambda_{q,s}:q\ge s+2,\ s\ge0\}\bigr).
+\end{equation}
+Only finitely many terms matter. For $q\ge d$,
+$R-D'_q\ge gc(q+1)-q(d-1)\ge q$, so $\Lambda_{q,s}\le R$.
+The preceding bounds give $F\ge\mathcal L$ for all $g\ge3$.
+
+\begin{theorem}\label{main}
+Suppose $g\ge3$ and $d\ge1$. Then $F(g+d,d)=\mathcal L$ whenever
+at least one of the following conditions holds.
+\begin{enumerate}
+\item $g\le39$, $42\le g\le47$ or $g\in\{54,55\}$.
+\item $d\le5g-2$.
+\item For some integer $q\ge4$, $g\ge2q(q-1)+2$ and $d\le(q+1)g-4$.
+\end{enumerate}
+\end{theorem}
+
+Together with the elementary cases, this covers all $n\le238$.
+Indeed for $g\ge40$ we have $238-g\le5g-2$. At $(37,25)$ the
+two bounds $T,R$ give 67 and the optimum is 68. At $(151,121)$,
+$T=R=D_4=D'_4=436$ and $\Lambda_{4,1}=438$ is sharp.
+At $(201,161)$ the same comparison at $(q,s)=(4,0)$ gives
+$\Lambda_{4,0}=582$, improving $R=581$ by one.
+
+\paragraph{Proof organization.}
+Section~\ref{upper} proves the upper bounds and deduces the
+earlier graph criterion from Theorem~\ref{layers}. Sections
+\ref{graphs} and~\ref{color} give the common tools for the lower
+bounds. Appendix~\ref{appendix} proves Theorem~\ref{layers}
+by reversing a prefix of tests. Appendix~\ref{tail} proves
+necessity in~\eqref{graph} independently and
+Appendix~\ref{threshold} gives the first $d$ attaining $T$.
+
+\section{Grouping strategies and exact costs}\label{upper}
+
+We recall the grouping strategy of~\cite[Section~5]{pairs}.
+For $g\ge3$ take any nonnegative integers $u_1,\ldots,u_g$
+with sum $d$ and $u_g\ge1$, and write $W=\sum_i c(u_i)$.
+Then
+\begin{equation}\label{groups}
+ F(g+d,d)\le 2d+W+\max\{u_1u_2,\ \ell+1-u_g\}.
+\end{equation}
+Here are details to fix the testing conventions.
+Form groups of sizes $u_i+1$ and test all pairs within each group
+in order, stopping on a negative. If every answer is positive, each
+group has exactly one good item. Testing all but one cross pair
+between the first two groups identifies both good items there.
+A known good item pads single-item tests in each remaining group.
+This branch uses at most $2d+W+u_1u_2$ tests.
+
+After a negative test we can use an endpoint for padding. With
+singleton and pair tests available on $N\ge2$ items with $D$ defectives,
+$P(N,D)=\lfloor(N+3D)/2\rfloor-1$ tests suffice. Indeed the cases
+$D=0,N$ need none. For $N\le3D$ test all but one item individually.
+Otherwise test a pair. A negative leaves $(N-2,D)$ after one test.
+On a positive, test an endpoint and remove one identified defective,
+leaving $(N-1,D-1)$ after two tests. The bounds follow by induction
+since $1+P(N-2,D)=2+P(N-1,D-1)=P(N,D)$.
+
+Suppose the first negative is the $j$-th test within group $i$.
+Let $s$ count its two endpoints and all items already tested against
+either one in this group. The latter items are defective. For
+each of the $u_i+1-s$ remaining items both pairs with the endpoints
+are still untested. Thus
+\[
+ c(u_i+1)-j\ge2(u_i+1-s),\qquad j+3-2s\le c(u_i-1).
+\]
+In each earlier group there is at most one good item. Test all
+but one of its items individually, keeping the good item if found
+and otherwise the untested item. This removes exactly
+$U=\sum_{h<i}u_h$ defectives at cost $U$. For $g\ge4$, setting
+aside the $s$ resolved items as well leaves at least two good items.
+The total cost is at most
+\begin{align*}
+ \sum_{h<i}c(u_h+1)+j+U+P(n-s-U,d-s+2-U)
+   &=2d+\ell+\sum_{h<i}c(u_h)+j+3-2s\\
+   &\le 2d+\ell+W+1-u_g .
+\end{align*}
+If $i=g$ we used $c(u_g)-c(u_g-1)=u_g-1$, and if $i<g$
+the omitted $c(u_g)$ alone is at least $u_g-1$.
+For $g=3$ one good item remains after the first negative. It
+can be found in at most $n-3=d$ more tests after at most $d+W$
+initial tests. This also gives~\eqref{groups}.
+
+\paragraph{An upper bound in one variable.}
+For $0\le t<d$, balance $u_1,u_2$ with sum $t$. Balance the remaining
+$g-2$ entries with sum $d-t$ and put a largest one last.
+Decreasing that last entry by one preserves balance. Hence
+\eqref{groups} becomes
+\begin{equation}\label{costs}
+\begin{split}
+ F(g+d,d)&\le2d+\max\{A(t),B(t)\},\\
+ A(t)&=c(t)+S(d-t,g-2),\\
+ B(t)&=\ell+S(t,2)+S(d-t-1,g-2).
+\end{split}
+\end{equation}
+
+For sufficiency in Theorem~\ref{criterion}, split $x$ evenly into two parts, reducing the
+binomial sum by $\lfloor x^2/4\rfloor$. Use the two smallest parts
+first and the largest last in~\eqref{groups}. The product of the
+first two is at most the reduction and the last part is at least
+$\max\{1,z\}$. This proves the upper bound $T$. Appendix~\ref{tail}
+proves necessity for arbitrary decision trees.
+
+For the other graph bound, let $a\le b\le c_0$ be the three smallest
+parts when balancing $d-1$ into $g$ parts. Increase $c_0$ by one,
+use $a,b$ first and put the increased part last. This proves sufficiency in~\eqref{shadow}.
+
+\subsection{Matching the bounds}
+
+A consequence of Theorem~\ref{criterion} is the following lower
+bound for every $d\ge1$ and every integer $q\ge1$.
+\begin{equation}\label{strictline}
+ \ell>q+\lfloor(q+1)^2/4\rfloor
+ \quad\Longrightarrow\quad
+ \widehat T\ge D_q+1 .
+\end{equation}
+Indeed if $T=D_q$ then $q(g-1)\le d\le(q+1)(g-1)$ by~\eqref{S},
+and the two largest balanced parts are at most $q+1$.
+Otherwise $T\ge D_q+1$ directly.
+
+Extend $c(u)=u(u-1)/2$ to signed integers and write
+$S(u,2)=c(\lfloor u/2\rfloor)+c(\lceil u/2\rceil)$ also for
+negative $u$. For each choice $0\le t<d$, the cost
+in~\eqref{costs} has the form
+\begin{align}
+ 2d+A(t)&=\max_{q\ge0}\{D_q+c(t-q)\},\label{au}\\
+ 2d+B(t)&=\max_{q\ge0}\{D'_q+S(t-2q,2)\}.\label{bu}
+\end{align}
+These follow by expanding~\eqref{S} for $d-t$ and $d-t-1$.
+For the second identity use $S(t-2q,2)=S(t,2)-qt+2c(q+1)$.
+
+\subsection{Deriving the earlier graph criterion}
+
+Here and throughout the matching arguments, the lower bounds
+\eqref{graph} and~\eqref{layerlines} may be taken as given.
+Their proofs in the appendices use only the general arguments of
+Sections~\ref{graphs} and~\ref{color} and the definitions.
+
+Suppose $g\ge4$ and write $d-1=qg+r$, $0\le r<g$. Then $R=D'_q$.
+The three smallest parts give
+\[
+ ab+c_0=\begin{cases}
+ q(q+1),&r\le g-3,\\
+ q(q+1)+1,&r=g-2,\\
+ (q+1)^2,&r=g-1 .
+ \end{cases}
+\]
+For $q=0$ the threshold is at most one. For $q=1$ the difference
+$S(d,g-1)-S(d-1,g)$ is at least the displayed threshold in
+each case by~\eqref{S}. The same holds for $q=2$, $r=g-2$,
+where that difference is seven. Thus in these cases $F=R$
+implies $\ell\ge ab+c_0$.
+
+For all other cases use~\eqref{layerlines} as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Remainder & Bound used & First argument of the minimum &
+Second argument\\
+\midrule
+$r\le g-3$ & $\Lambda_{q,0}$ & $D_q+c(q)$ & $R+1$\\
+$r=g-2$ & $\Lambda_{q+1,2}$ & $D_q+c(q)+1$ & $R+1$\\
+$r=g-1$ & $\Lambda_{q+1,1}$ & $D_q+c(q)+q+1$ & $R+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $D_{q+1}-D_q=d-(q+1)(g-1)$ and $D'_{q+1}-R=r-g$.
+In each row the first argument is $R+ab+c_0-\ell$.
+Thus failure of the inequality in~\eqref{shadow} implies $F>R$.
+
+\subsection{An exact range for every integer slope}\label{range}
+
+Fix $q\ge4$, $\ell\ge q(q-1)$ and $d\le(q+1)g-4$.
+This is condition 3 of Theorem~\ref{main}. For $d\le qg-2$,
+$ab+c_0\le q(q-1)$, and for $\ell\ge q(q+1)$ we may use
+$ab+c_0\le q(q+1)$ on the entire range. In both cases $F=R$.
+
+For $qg-1\le d\le(q+1)g-4$ and $q(q-1)\le\ell<q(q+1)$
+the following choices suffice.
+\begin{center}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+$\ell$ & Starting $d$ & $t$ & Exact cost & Lower bound\\
+\midrule
+$q(q-1)$ & $qg-1$ & $2q-2$ & $D_q+c(q-2)$ & $\Lambda_{q,2}$\\
+$q(q-1)+1$ to $q^2-1$ & $qg$ & $2q-2$ & $D'_q+2$ & $\Lambda_{q,1}$\\
+$q^2$ to $q(q+1)-1$ & $qg+1$ & $2q-1$ & $D'_q+1$ & $\Lambda_{q,0}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Before the indicated starting counts use~\eqref{shadow}, since the
+thresholds at $d=qg-1$ and $d=qg$ are $q(q-1)+1$ and $q^2$.
+In each row $d-t$ and $d-t-1$ lie between $q(g-2)$ and
+$(q+1)(g-2)$, so only slope $q$ is needed in~\eqref{au} and
+\eqref{bu}. For $t=2q-2$ the two costs are $D_q+c(q-2)$ and
+$D'_q+2$. For $t=2q-1$ they are $D_q+c(q-1)$ and $D'_q+1$.
+Their maxima agree with the listed lower bounds by~\eqref{support}.
+This proves condition 3.
+
+For example, taking $q$ to be the largest integer with
+$q(q-1)\le\ell$ gives an exact range extending to
+$d=(q+1)g-4$ for all $g\ge26$. Its endpoint is
+$g^{3/2}/\sqrt 2+O(g)$ as $g$ increases.
+
+\subsection{Remaining exact ranges}
+
+This table proves the remaining conditions 1 and 2 of
+Theorem~\ref{main}. It covers the intervals in which neither
+\eqref{graph} nor~\eqref{shadow} directly gives the exact cost
+for those conditions. Each entry in the last column is an
+upper bound obtained from~\eqref{au} and~\eqref{bu}. A list of
+terms denotes their maximum.
+\begin{center}
+\small
+\begin{tabular}{@{}ccclcl@{}}
+\toprule
+$g$ & $\ell$ & Interval for $d$ & $t$ & Slopes $q$ & Cost \\
+\midrule
+$12,13$ & 5 & $2g+1$ to $3g-3$ & 4 & 2 & $D_2+1$ \\
+$18,19$ & 8 & $3g$ to $4g-4$ & 4 & 3 & $D_3+1$ \\
+$20,21$ & 9 & $3g+1$ to $4g-4$ & 5 & 3 & $D_3+1$ \\
+$22,23$ & 10 & $3g+1$ to $4g-3$ & 5 & 3 & $D_3+2$ \\
+$24,25$ & 11 & $3g+1$ to $5g-5$ & 6 & 3, 4 & $D_3+3,\ D_4+1$ \\
+$26,27$ & 12 & $4g-1$ to $5g-5$ & 6 & 4 & $D_4+1$ \\
+$28,29$ & 13 & $4g$ to $5g-5$ & 6 & 4 & $D_4+1$ \\
+$30,31$ & 14 & $4g$ to $5g-4$ & 6 & 4 & $D_4+2$ \\
+$32,33$ & 15 & $4g$ to $6g-6$ & 6 & 4, 5 & $D_4+3,\ D_5+1$ \\
+$34,35$ & 16 & $4g+1$ to $6g-6$ & 7 & 4, 5 & $D_4+3,\ D_5+1$ \\
+$36,37$ & 17 & $4g+1$ to $6g-6$ & 7 & 4, 5 & $D_4+4,\ D_5+1$ \\
+$38,39$ & 18 & $4g+1$ to $6g-5$ & 7 & 4, 5 & $D_4+5,\ D_5+2$ \\
+$40,41$ & 19 & $4g+1$ to $5g-2$ & 7 & 4 & $D_4+6$ \\
+$42,43$ & 20 & $5g-1$ to $7g-7$ & 8 & 5, 6 & $D_5+3,\ D_6+1$ \\
+$44,45$ & 21 & $5g$ to $7g-7$ & 8 & 5, 6 & $D_5+3,\ D_6+1$ \\
+$46,47$ & 22 & $5g$ to $7g-7$ & 8 & 5, 6 & $D_5+4,\ D_6+1$ \\
+$54,55$ & 26 & $5g+1$ to $8g-8$ & 9 & 5, 6, 7 & $D_5+7,\ D_6+3,\ D_7+1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To check a row let $i,j$ be the smallest and largest listed
+slopes. Except at $g=40,41$, $d=5g-2$, substitution gives
+\[
+ i(g-2)\le d-t-1<d-t\le(j+1)(g-2).
+\]
+At the exceptional endpoint $d-t=5(g-2)+1$. Only~\eqref{au}
+needs the additional slope five, which contributes
+$D_5+1=D_4+4<D_4+6$. Thus the larger of the two maxima can always
+be evaluated using the listed slopes. For each such $q$ the
+entry gives $D_q$ plus
+\[
+        \max\{c(t-q),\ \ell-q(q+3)/2+S(t-2q,2)\}.
+\]
+For instance $t=6$, $\ell=15$ gives
+$\max\{1,1+2\}=3$ at $q=4$ and
+$\max\{0,-5+6\}=1$ at $q=5$.
+
+Each term $D_q+1$ is a lower bound by~\eqref{strictline}.
+To check the larger corrections, substitute the indicated
+$(q,s)$ in~\eqref{layerlines}.
+\begin{center}
+\small
+\begin{tabular}{@{}ccc@{\qquad}ccc@{}}
+\toprule
+$q$ & $\ell$ & Bound & $q$ & $\ell$ & Bound\\
+\midrule
+3 & 10, 11 & $\Lambda_{3,0}$ & 5 & 20 & $\Lambda_{5,2}$\\
+4 & 14, 15 & $\Lambda_{4,1}$ & 5 & 21, 22 & $\Lambda_{5,1}$\\
+4 & 16--19 & $\Lambda_{4,0}$ & 5 & 26 & $\Lambda_{5,0}$\\
+5 & 18 & $M_5$ & 6 & 26 & $\Lambda_{6,3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $M_5$ is the extra term in~\eqref{middle}. Thus every row
+gives equality with~\eqref{formula}.
+
+\paragraph{Outside the table.}
+For a listed $g$, smaller $d$ satisfy~\eqref{shadow}, and larger
+$d$ within conditions 1 and 2 satisfy~\eqref{graph}. Here are
+the endpoint checks. In table order the values of $ab+c_0$ one
+step before the intervals are
+\[
+ 4,\ 7,\ 9,\ 9,\ 9,\ 12,\ 13,\ 13,\ 13,\ 16,\ 16,\ 16,\ 16,\
+ 20,\ 21,\ 21,\ 25 .
+\]
+Each is at most the corresponding $\ell$. One step after each
+interval except the truncated row $g=40,41$, the values of
+$\lfloor x^2/4\rfloor+(z-1)_+$ are, in order,
+\[
+ 6,\ 9,\ 9,\ 10,\ 13,\ 13,\ 13,\ 14,\ 17,\ 17,\ 17,\ 18,\
+ 22,\ 22,\ 22,\ 27 .
+\]
+Each ordered part is nondecreasing with the total, proving both
+extensions. For $g=40,41$ the table already reaches the end
+of the asserted domain.
+
+For $g=3$ use~\eqref{graph}. For $4\le g\le11$ one has
+$1\le\ell\le4$. If $d\le g$, then $ab+c_0\le1$.
+For $g<d\le2g-2$ one has $ab+c_0\le2$ and $x,z\ge2$.
+For $d=2g-1$ the two thresholds equal three. For $d\ge2g$ one
+has $x,z\ge3$. These cases give~\eqref{graph} or~\eqref{shadow}.
+For $14\le g\le17$ use $ab+c_0\le6$ through $d=3g-2$
+and $\lfloor x^2/4\rfloor+(z-1)_+\ge7$ from $d=3g-1$.
+For all remaining $g\ge48$ we have $ab+c_0\le20$ through
+$d=5g-2$. This completes the proof of Theorem~\ref{main},
+subject to the lower bounds.
+
+\section{Two graphs on one positive path}\label{graphs}
+
+For a graph $J$ let $\alpha(J)$ be its independence number and
+$\e(J)$ its edge count. Write $\N_J(W)$ for the vertices adjacent
+to some member of $W$. We need the equality case of Tur\'an's
+theorem and a bound on the effect of deleting vertices.
+
+\begin{lemma}\label{near}
+Suppose $\alpha(J)\le m$ with $m\ge1$, and put $v=|V(J)|$.
+Then $\e(J)\ge S(v,m)$, with equality precisely for a disjoint
+union of balanced cliques, allowing empty parts. For an integer
+$q\ge2$ let $\delta=\e(J)-qv+mc(q+1)\ge0$.
+\begin{enumerate}
+\item If $\delta+|W|<q$, there is an independent $m$-set avoiding $W$.
+\item If $\delta\le q-2$, there is a partition into $m$ cliques of
+sizes $t_i\ge q-\delta$, with
+\[
+ \delta=\sum_i c(t_i-q)+
+              \#\{\text{edges between different cliques}\}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first lower bound is immediate for $m=1$ or $v=0$.
+Otherwise take the closed neighborhood $I$ of a minimum-degree
+vertex and write $a=|I|$, $J_0=J-I$. If $b$ pairs are missing
+inside $I$, at least $a(a-1)-\e(J[I])=c(a)+b$ edges are incident
+to it. Since $\alpha(J_0)\le m-1$, induction and
+$c(a)+S(v-a,m-1)\ge S(v,m)$ give the bound. Equality forces
+$I$ to be an isolated clique and the remaining graph to attain
+its bound, with the full list of sizes balanced.
+
+We prove both further assertions by induction, allowing $m=0$
+with the empty graph. For $m>0$ the hypotheses each imply $v>0$.
+Let $\delta_0$ be defined on $J_0$ with $m-1$ in place of $m$.
+For $Y\subseteq I$ write $b(Y)$ for the number of missing pairs
+in $Y$ and $\e(Y,J_0)$ for the number of edges from $Y$ to $J_0$.
+Then
+\[
+ \begin{aligned}
+ \delta-\delta_0-c(a-q)&=\e(I,J_0)-b\ge0,\\
+ \e(Y,J_0)&\le\delta-\delta_0-c(a-q)+b(Y).
+ \end{aligned}
+\]
+Indeed each vertex of $I$ has at least as many neighbors outside
+$I$ as nonneighbors inside it, excluding itself. The vertices
+in $I\setminus Y$ therefore account for at least $b-b(Y)$ edges
+to $J_0$.
+
+For the first assertion, $a\ge q-\delta>|W|$ since
+$c(a-q)\ge q-a$. Choose $u\in I\setminus W$. The second inequality
+with $Y=\{u\}$ gives
+$\delta_0+|(W\cup\N_J(u))\cap V(J_0)|<q$.
+Apply induction on $J_0$ and adjoin $u$.
+For the second assertion a missing pair $u,v'$ in $I$ would have
+at most $\delta-\delta_0+1$ neighbors in $J_0$. By the first
+assertion they could be adjoined to an independent $(m-1)$-set
+there, impossible. Thus $I$ is a clique. Apply induction to $J_0$
+and sum $c(t)=qt-c(q+1)+c(t-q)$ over the partition. The stated
+size bounds follow from $c(t-q)\ge q-t$.
+\end{proof}
+
+Prune tests with an answer already forced and follow positive answers
+in a tree of height $h$. At each step record the tested pair as an
+edge. No edge repeats. The remaining possible good sets are exactly
+the independent $g$-sets. In the final graph $K$ there is a unique such
+set $A$. Put $B=V\setminus A$, where $V$ is the item set.
+Every vertex in $B$ has at least two neighbors in $A$, for otherwise
+it could replace an item of $A$. Also $\alpha(K[B])\le g-1$. Hence
+\begin{equation}\label{terminal}
+ h\ge \e(K)\ge2d+\e(K[B])\ge T .
+\end{equation}
+
+Adding one edge reduces the independence number by at most one.
+Write $G$ for the graph just before the edge $xy$ first lowers
+it to $g$, and $H=G+xy$. Then $\alpha(G)=g+1$ and every maximum
+independent set in $G$ contains $x,y$. Call a vertex with this
+last property \emph{mandatory}. The following version of the
+omission argument in~\cite[Lemma~4.2]{pairs} allows an arbitrary
+subfamily.
+
+\begin{lemma}\label{omit}
+Let $J$ be the graph at any prefix of the positive path and $\U$
+any nonempty family of independent $(g+1)$-sets in $J$.
+Let $r(\U)$ be the fewest vertices whose deletion leaves exactly
+one member of $\U$ intact. Then
+\[
+ h-\e(J)\ \ge\ r(\U)+\lceil(g+1)/2\rceil .
+\]
+\end{lemma}
+\begin{proof}
+Restrict the candidate good sets to $Z\setminus\{u\}$ for
+$Z\in\U$ and $u\in Z$. Keep all members avoiding deleted vertices,
+with a nonempty set of possible omissions for each. A vertex common
+to all retained members stays common as the family shrinks.
+A test of a previously deleted vertex is positive. If a test
+contains a vertex that is not common, answer positively and delete
+that vertex. This leaves a nonempty subfamily and preserves every
+omission of every surviving member.
+
+For a test of common vertices alone, a positive answer means that
+the omission is in the test. Until the first such positive answer
+the omission candidates in each member are its vertices minus a
+shared set of previously tested common vertices. After that answer
+the candidate sets are identical. Thus their sizes $k$ and their
+intersection sizes with the test agree throughout. On a nonconstant
+test answer negatively if $k\ge4$. At $k=3$ keep the larger part.
+At $k=2$ answer positively to keep the tested candidate. Use the
+forced answer on constant tests.
+
+The quantity $\lceil k/2\rceil$ for $k\ge2$, set to zero at $k=1$,
+decreases by at most one per test on common vertices and stays fixed
+on the deletion steps. At a leaf each member has just one possible
+omission. The answer at $k=2$ made this omitted item common, so
+distinct surviving members would give distinct good sets. There
+must therefore have been at least $r(\U)$ deletions in addition
+to the $\lceil(g+1)/2\rceil$ tests on common vertices.
+\end{proof}
+
+Take $r$ to be the deletion cost of the full family, fix a minimizing
+deletion set, and let $X$ be the surviving independent $(g+1)$-set.
+Put $Y=V\setminus X$. Then $|Y|=d-1$ and $\alpha(G[Y])\le g$ since
+any independent set there survives the addition of $xy$. Each vertex
+of $Y$ has a neighbor in $X$. Those outside the deletion set have
+at least two by uniqueness after deletion. We conclude
+\begin{align}
+ \e(G)&\ge 2(d-1)-r+\e(G[Y]),\label{before}\\
+ h&\ge 2d+\ell+\e(G[Y])\ge R .\label{earlier}
+\end{align}
+The second line uses Lemma~\ref{omit} and
+$\lceil(g+1)/2\rceil=\ell+2$.
+
+\section{Colored trees and private vertices}\label{color}
+
+The two positive graphs will give two edge colorings on different
+label sets. We use a result of Hoffman, Horn, Johnson and
+Owens~\cite[Section~2 and Theorem~2]{jl}. We include an exchange
+proof of the form required here.
+
+\begin{lemma}\label{binary}
+Suppose edges on $k$ labels come in $k-1$ nonempty colors, and
+every choice of one edge of each color forms a spanning tree.
+There exists a full rooted binary tree whose leaves are the labels
+and whose internal nodes correspond bijectively to the colors.
+Every edge of a color has its endpoints in the two different child
+subtrees of that color's node. Repeated edges of the same color
+are allowed.
+\end{lemma}
+\begin{proof}
+Fix a transversal tree with edges $e_i$ indexed by colors.
+The path between the endpoints of any edge of color $i$ must
+contain $e_i$, since replacing $e_i$ alone gives a tree. Draw an
+arc $i\to j$, for $i\ne j$, when one such path uses $e_j$.
+On a shortest directed cycle choose a witnessing edge for each
+arc. Among cycle colors its path uses just its own and the next
+tree edge. Any additional arc would shorten the cycle.
+
+Replace all cycle colors by their witnessing edges. Over $\mathbb F_2$
+the incidence vector of an edge is the sum of the incidence vectors
+of its path edges. Summing over the replacements cancels every
+cycle color twice, giving a dependence with the unchanged edges.
+This is impossible for a tree, as any nonempty forest has a vertex
+of degree one. Thus the directed graph is acyclic.
+
+Choose a source color. Removing its tree edge gives two components.
+All edges of this color cross the cut and no other color crosses.
+Each other color is confined to the component containing its tree edge.
+Every transversal on a component extends to a full transversal, so
+its restriction is a spanning tree there. Recurse down to singletons.
+\end{proof}
+
+\subsection{Deletion cost in a union of cliques}
+
+Use the following setting also for induced subgraphs. Let $X$ be
+a maximum independent set, with a mandatory label $x\in X$.
+Assume all vertices outside $X$ induce $|X|-1$ disjoint cliques
+$Y_i$ of size at least two, called colors. Each such vertex has
+one or two neighbors in $X$. Call one with a single neighbor
+\emph{private} and its neighbor its attachment. Represent each
+vertex with two neighbors by the edge joining them, colored by
+its clique. Assume these edges have no cycle of distinct colors,
+called a rainbow cycle. This last assumption holds if $X$ is
+unique after deleting all private vertices. Indeed exchanging the
+labels of a rainbow cycle for the corresponding vertices would
+give a second maximum independent set after these deletions.
+
+\begin{lemma}\label{private}
+In this setting represent a private vertex with attachment $u$ by
+an edge $xu$ of its color. A binary tree as in Lemma~\ref{binary}
+exists. For each color with $b_i>0$ private vertices, let $Q_i$
+be its child subtree away from $x$. There is a family of maximum
+independent sets whose deletion cost is the sum, over these
+colors, of the following quantities.
+\[
+ \begin{cases}
+ b_i,& Q_i\text{ has one leaf},\\
+ b_i-1+\displaystyle\sum_{j\ {\rm internal\ to}\ Q_i}(|Y_j|-1),
+      & Q_i\text{ has two or more leaves}.
+ \end{cases}
+\]
+Each quantity is at least $b_i$. For a singleton $Q_i$, every
+member of color $i$ is adjacent to the unique label of $Q_i$.
+\end{lemma}
+\begin{proof}
+A private vertex can replace $u$ in $X$, so $u\ne x$. For a
+partial transversal $W$ of the colors,
+\[
+           |\N_G(W)\cap(X\setminus\{x\})|\ge |W| .
+\]
+A violation would give an independent set of size at least
+$|X|$ avoiding $x$. This inequality excludes rainbow cycles
+through $x$, while the others are excluded by hypothesis.
+It also excludes a parallel pair of different colors through $x$.
+Each full transversal therefore gives a tree on $X$.
+
+Apply Lemma~\ref{binary}. The colors with private vertices lie
+on the path to $x$, so their $Q_i$ are pairwise disjoint. Every
+vertex of color $i$ has an actual neighbor in $Q_i$ since $x$
+is on the other side. All internal colors of $Q_i$ have no private
+vertex and both endpoints of each edge in $Q_i$.
+
+Vary the independent set locally in each $Q_i$, keeping all other
+labels fixed. For a singleton retain its label or substitute any
+private vertex of color $i$. This gives $b_i+1$ choices. Otherwise
+replace all labels by one private vertex of color $i$ and one
+arbitrary vertex in each internal color. This preserves the size.
+The choices combine freely by disjointness of their supports and
+absence of edges between the colors. Their deletion costs add,
+since a unique survivor of a Cartesian product requires exactly one
+survivor in each factor. Each choice among $m$ single vertices costs
+$m-1$ deletions. The claimed sum follows.
+\end{proof}
+
+\subsection{Matching and exchange in the terminal graph}\label{saturation}
+
+For later use put $P=A\cap X$, $D=B\cap X$, $Z=A\cap Y$,
+$C=B\cap Y$. A set of $g$ independent representatives in $C$ in
+$G$ is independent in $H$ as $xy$ has both ends in $X$. It matches
+bijectively to $A$ along $G$-edges. Indeed any subset with fewer
+neighbors in $A$ could replace them in $H$, contradicting
+$\alpha(H)=g$. Hall's theorem gives the matching.
+
+If $K[B]$ consists of $g-1$ disjoint cliques and every vertex in
+$B$ has exactly two neighbors in $A$, we have another binary tree.
+Give each terminal clique its own color and represent each member
+by the edge between its two $A$-neighbors. A rainbow cycle would
+give a second independent $g$-set in $K$ by exchanging its labels
+for the corresponding members of $B$. Thus every transversal is
+a tree and Lemma~\ref{binary} applies, with leaf set $A$.
+
+In $G$, every independent $W\subseteq Y$ satisfies
+$|\N_G(W)\cap X|\ge|W|$ by maximality. If the neighbors are all
+in a set $V'\subseteq X$ of size $|W|$, then
+$(X\setminus V')\cup W$ is a maximum independent set. No label
+in $V'$ can be mandatory. We will use such equalities to exclude
+every member of $D$ from being mandatory. This is a contradiction
+since the mandatory pair $x,y$ cannot both belong to $A$.
+
+\section{The size of the gap and verification}
+
+\begin{corollary}\label{infinite}
+For $q\ge2$ let
+\[
+ g\in\{q(q+3)+2,q(q+3)+3\},\qquad qg+1\le d\le(q+1)(g-1).
+\]
+Then $T=R=L$ and for every $2\le j\le q$,
+\[
+             F(g+d,d)-L\ \ge\ \min\{c(j),q-j+1\}.
+\]
+In particular the gap is unbounded.
+\end{corollary}
+\begin{proof}
+By~\eqref{S}, $T=D_q$ and $R=D'_q$. Here $\ell=q(q+3)/2$,
+so the two coincide. Apply~\eqref{layerlines} with $s=q-j$.
+For any $k\ge1$ take $q=2k+1$ and $j=k+2$. Both arguments
+of the minimum are at least $k$.
+\end{proof}
+
+Taking $j=\min\{q,\lceil\sqrt{2q}\rceil+1\}$ gives a lower bound
+of $q-\lceil\sqrt{2q}\rceil$ on the gap. At the small end of
+the family, $q=2$ gives the first discrepancy at $F(37,25)=68$.
+The two graph bounds give 67 because the eleven terminal parts
+are eight pairs and three triples. The threshold in~\eqref{graph}
+is four, below $\ell=5$.
+
+For a second numerical example, take $g=38$, $d=189$. Both
+$T$ and $R$ are 768. The bound $M_5$ gives 770 and the grouping
+estimate with $t=7$ attains it. At $g=40$, $d=199$, the same
+choice of $t$ gives the upper bound in
+$810\le F(239,199)\le811$, where the lower bound comes from
+\eqref{formula}.
+
+\clearpage
+\subsection{Formal verification and arithmetic checks}
+The \href{\source/tree/main/lean/Budget}{Lean sources} accompanying
+\cite{pairs} prove the baseline lower bound~\eqref{L}, the grouping
+bounds~\eqref{groups} and~\eqref{costs}, and the upper-bound
+directions of~\eqref{graph} and~\eqref{shadow}. Relevant results in
+\code{HHW.ExactPairs} include \code{joint\_bound},
+\code{Group.grouped\_sizes}, \code{line\_upper}, \code{graph\_exact}
+and \code{shadow\_exact}. The theorem \code{first\_line\_gap}
+gives $67\le F(37,25)\le68$ and optimizes that grouping estimate.
+
+In \code{Budget.RainbowResult}, \code{no\_67} excludes height $67$
+and \code{exact\_37\_25} proves $F(37,25)=68$. The Lean proof
+uses independent-set exchanges to obtain capacity inequalities
+directly. The module \code{Budget.RainbowFormula} proves $F\ge4d-3g+4$
+for $g\ge12$ as \code{third\_line}. It proves the exact values at $q=2$
+in Corollary~\ref{infinite} in \code{first\_transition} and the
+exact costs for $g\le17$, $d<3g$, or $n\le71$ in
+\code{up\_to\_17}, \code{through\_three} and \code{through\_71},
+respectively, with $g\ge2$ and $d\ge1$ throughout.
+
+The modules \code{Budget.RainbowBroadFormula} and
+\code{Budget.RainbowNearFormula} extend the exact coverage to
+$g\le23$, $d\le3g$, or $n\le96$ in \code{up\_to\_23},
+\code{through\_thrice} and \code{through\_96}. For $q\ge3$
+they also prove $F\ge D_q+1$ at $g\ge q(q+3)$ and $F\ge D_q+2$
+at $g\ge q(q+3)+4$ as \code{near\_line} and \code{plus\_two\_line}.
+
+The module \code{Budget.RainbowJointFormula} proves the unbounded
+gap at $q=2k+1$, $g=q(q+3)+2$, $d=gq+1$ as \code{unbounded\_gap}.
+
+In \code{Budget.RainbowTerminal}, the theorem
+\code{graph\_exact\_iff} proves both directions of~\eqref{graph}
+and includes the separate case $g=2$. The same module proves
+\eqref{strictline} as \code{terminal\_line}. The graph partition in Lemma~\ref{near}
+is covered by \code{Budget.RainbowStability}.
+
+Further results in \code{Budget.RainbowQuadratic} and
+\code{Budget.RainbowLinearGap} include \code{two\_slope\_bound},
+\code{quadratic\_gap}, \code{linear\_gap} and \code{linear\_gap\_32}.
+In particular, for every $g\ge16\,384$ there exists $d\ge1$
+with $g/32\le F(g+d,d)-L\le\lfloor g/2\rfloor-1$.
+This strengthens the growth estimate from Corollary~\ref{infinite}
+using an independent formal argument.
+
+The necessity in~\eqref{shadow}, the full statements of
+Theorems~\ref{layers} and~\ref{main}, and~\eqref{middle} are
+paper proofs.
+The accompanying \code{check.py} checks the displayed arithmetic
+for the $27\,966$ pairs with $g\ge2$, $d\ge1$, $n\le238$.
+Among them, $27\,087$ satisfy $F=L$, $753$ satisfy $F=L+1$ and
+$126$ satisfy $F=L+2$. The script checks every row of the
+finite table, including the rows with $F=L+3$ beyond this size,
+and both thresholds in Appendix~\ref{threshold} up to $g=100\,000$.
+It also samples the general formulas and the inequalities in the
+proofs. It does not enumerate decision trees.
+
+All these results concern tests on exactly two distinct items.
+They leave open the boundary for unrestricted group testing.
+
+\clearpage
+\appendix
+\section{Lower bounds from reversing a prefix}\label{appendix}
+
+We prove Theorem~\ref{layers}. For $q=s+2$ the bound follows from
+the terminal criterion, which is proved independently in
+Appendix~\ref{tail}. In fact the first argument of the minimum
+is $D_q+1$. If~\eqref{strictline} does not apply, then
+\[
+ D'_q+s+1-D_q
+ \le q-1-\lfloor q^2/4\rfloor\le0 .
+\]
+We may therefore suppose $q\ge s+3$ and put $j=q-s\ge3$.
+
+Take the positive path and sets of Sections~\ref{graphs} and
+\ref{saturation} in a correct tree of height $h$. Let $b$ be the
+number of private vertices in $Y$, defined by having one neighbor
+in $X$. Write $\gamma=\sum_{v\in Y}(|\N_G(v)\cap X|-2)_+$ and
+$r_*=\max_{\U}r(\U)$ over nonempty subfamilies of maximum independent
+sets in $G$. The $r$ chosen deletions isolating $X$ include all
+private vertices, so $r_*\ge r\ge b$. Put
+\[
+ e_0=\e(G[Y])-q(d-1)+gc(q+1),\qquad
+ e_1=e_0+\gamma+r_*-b .
+\]
+By Lemmas~\ref{near} and~\ref{omit},
+\[
+                 e_1\ge e_0\ge0,\qquad h\ge D'_q+e_1 .
+\]
+Indeed $\e(G)=\e(G[Y])+2(d-1)-b+\gamma$. Suppose for a
+contradiction that~\eqref{layerlines} fails. By integrality
+\begin{equation}\label{atmost}
+       h\le D_q+c(j)-1,\qquad e_1\le s .
+\end{equation}
+
+By Lemma~\ref{near}, $G[Y]$ partitions into $g$ cliques $Y_i$
+of sizes $t_i\ge q-s=j$, called colors. Let $l$ count the
+crossing edges between colors and put $m=l+\gamma+r_*-b$. Then
+\begin{equation}\label{allow}
+             \sum_i c(t_i-q)+m=e_1\le s .
+\end{equation}
+A color is split when it contains a vertex $z_i\in A$ and intact
+otherwise. Since $A$ is independent, there is at most one such
+vertex in a color. Write $C_i=Y_i\cap B$ and $w_i=|C_i|\ge j-1$.
+
+\subsection{A common neighbor of a private color}
+
+We first give the argument used when $m=0$. The colors induce
+disjoint cliques of size at least three. Each vertex of $Y$ has
+one or two neighbors in $X$. Deleting all private vertices makes
+$X$ unique and
+\begin{equation}\label{budget}
+             r(\U)\le b
+ \qquad\text{for every nonempty family of maximum independent sets.}
+\end{equation}
+During the reductions below it suffices to have one mandatory label
+in $X$ and the absence of rainbow cycles among the edges representing
+vertices with two neighbors, in place of uniqueness after deletion.
+
+\begin{lemma}\label{cascade}
+Under these conditions, if a private vertex of color $i$ has
+attachment $a\in X$, every vertex in $Y_i$ is adjacent to $a$.
+At most one vertex in the other colors is adjacent to $a$. The
+conditions persist after removing $Y_i$ and $a$, with the new
+private count in~\eqref{budget}.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{private} each $Q_i$ of a private color is a singleton,
+since an internal color of size at least three would force a deletion
+cost above $b$. Its label is therefore a common neighbor of the color.
+
+Remove $Y_i$ and $a$. The label $a$ cannot be mandatory since a
+private vertex can replace it. Any independent set in the remaining
+graph can be augmented by any of the $b_i$ private vertices of $Y_i$.
+Thus $X\setminus\{a\}$ is maximum and any mandatory label persists.
+Every remaining vertex outside the labels still has a neighbor
+among them, and no new double-neighbor edge has appeared. If $a$
+has $m_i$ neighbors in other colors the private count becomes
+$b'=b-b_i+m_i$. Any family of maximum independent sets here can be
+multiplied by the $b_i$ choices of a removed private vertex. This
+costs another $b_i-1$ deletions, so each such family costs at most
+$b-b_i+1$. By Lemma~\ref{private} some family costs at least $b'$.
+Hence $m_i\le1$ and the bound holds with $b'$ when $m_i=1$.
+When $m_i=0$ the removed label $a$ itself is also an option. This
+raises the added cost to $b_i$, giving the bound with $b'$ again.
+\end{proof}
+
+\begin{lemma}\label{witness}
+When $m=0$, no split color has a private member in $C_i$
+with attachment in $P$. When $m=1$ and all color sizes are at
+least four, at most one split color has this property.
+\end{lemma}
+\begin{proof}
+For $m=0$ a shared label in $P$ would meet $z_i\in A$, which
+is impossible since $A$ is independent. For $m=1$ suppose two such
+colors exist and choose a witness in each. If there is a crossing
+edge, remove one endpoint, outside the two colors if possible.
+If there is a vertex with at least three neighbors in $X$, remove
+it. If the deletion set isolating $X$ contains a nonprivate vertex,
+remove that vertex. The cases are mutually exclusive, and one
+may also have no discard.
+
+The remaining colors induce disjoint cliques of size at least three,
+and each vertex in the colors has one or two neighbors in $X$.
+Deleting the remaining private vertices makes $X$ unique. Write
+$b'$ for their number. We have $r_*-b'\le1$, since a discard of a
+private vertex is possible only for a crossing edge and then $r_*=b$.
+All families of remaining maximum independent sets are still
+families in $G$.
+
+Each color retaining its witness and $z_i$ has a nonsingleton $Q_i$.
+The witness attaches in $P$ while $z_i$ attaches only in $D$.
+Each such subtree costs at least one extra deletion over the private
+count by Lemma~\ref{private}. Thus one witness or one $z_i$ was
+discarded, and the other color gives exactly one extra deletion.
+Its subtree has two leaves and an internal color of size three.
+This can only be the thinned color. If $z_i$ was discarded, that
+color still has a private witness, impossible for an internal color.
+If the witness was discarded, the thinned color contains $z_i$,
+which cannot meet the label in $P$ of the two-leaf subtree.
+\end{proof}
+
+\subsection{A configuration excluded by earlier prefixes}
+
+The following step uses the order of the tests. A graph satisfying
+the edge and independence counts at $G$ must arise from a path
+whose earlier prefixes also obey the omission bound.
+
+\begin{lemma}\label{reverse}
+Suppose $m=0$, $s\le2$ and the color sizes equal $q$ or $q+1$
+except for $s$ colors of size $q-1$. Suppose also that
+$h-\e(G)=b+\lceil(g+1)/2\rceil$. Two different split colors
+cannot have representatives $v_1\in C_1,v_2\in C_2$ with
+\[
+         \N_G(v_1)\cap D=\N_G(v_2)\cap D=\{d_0\}.
+\]
+\end{lemma}
+\begin{proof}
+Assume the configuration exists. For the graph $G_k$ obtained
+by removing the last $k$ edges of $G$ in reverse test order,
+Lemma~\ref{omit} gives
+\begin{equation}\label{reversebudget}
+ r(\U)\le b+k\quad\text{for every nonempty family of independent
+ $(g+1)$-sets of $G_k$.}
+\end{equation}
+Indeed the prefix length is $\e(G)-k$. The members need not
+be maximum in $G_k$.
+
+We will prove by induction that at every step the color cliques
+are unchanged, each vertex of $Y$ has one or two neighbors in $X$
+and exactly $b+k$ vertices are private. Also $X$ is maximum with
+at least one mandatory label, and the edges representing two
+neighbors have no rainbow cycle. These assertions hold at $G_0=G$,
+the last one by uniqueness after deleting the private vertices.
+
+\paragraph{Removing colors at a fixed prefix.}
+At the current stage, \eqref{reversebudget} and the induction
+hypotheses give the conditions of Lemma~\ref{cascade}. Repeatedly
+remove a color with private vertices together with its common
+label until there are no such colors. This analysis takes place
+within $G_k$, without changing the order in which actual test
+edges are removed.
+
+Both specified colors survive. While both remain, $v_1,v_2$
+must still see $d_0$. Indeed each has at least one neighbor among
+the surviving labels. Without $d_0$, it can have at most one and
+that neighbor would be in $P$, which its $z_i$ cannot share.
+Neither can be private at $d_0$. Two private vertices of different
+colors at one label would increase the maximum size by replacing
+the label by both. If just one were private there, removing its
+color and $d_0$ would make the other private at a label in $P$.
+More generally, a private vertex anywhere in either color would
+force a common label adjacent to both $z_i$ and $v_i$. It has to
+be $d_0$, and removing it gives the same contradiction.
+
+Let the remaining $k_0$ colors have label set $S_0$ of size
+$k_0+1$. Every vertex in those colors has two neighbors in $S_0$,
+hence none among the removed labels. The edges of $v_1,v_2$
+both touch $d_0$ and have distinct other endpoints in $P$, since
+a parallel pair would be a rainbow cycle. The distinct edges of
+$z_1,z_2$ lie in $D$ and together use at least three labels. Thus
+$|S_0|\ge5$, so $k_0\ge4$. The set $S_0$ is the unique maximum
+independent set in this remaining graph. A nonempty choice from
+distinct colors gives a forest, with more incident labels than
+chosen vertices.
+
+\paragraph{The removed blocks.}
+Index the removed colors locally by order of removal, and let $t_i'$
+be the label removed with color $i$. Let $b_i$ count its private
+vertices at removal and $m_i\in\{0,1\}$ count the neighbors of $t_i'$
+in later colors then. Each block $Y_i\cup\{t_i'\}$ is a clique in
+$G_k$ by Lemma~\ref{cascade}. Offer a set $W_i$ of options consisting
+of these $b_i$ private vertices, and also $t_i'$ if $m_i=0$.
+Then $1\le|W_i|\le q+2$ and
+\begin{equation}\label{options}
+        \sum_i(|W_i|-1)=\sum_i(b_i-m_i)=b+k ,
+\end{equation}
+by summing the decreases in the private count.
+
+One option per block can be combined with any independent set of
+the remaining graph. An offered vertex private at removal has no
+later label as a neighbor, and an offered label has no neighbor
+in a later color. Different colors have no edges between them.
+The options alone therefore give the product cost~\eqref{options}.
+
+\paragraph{The next edge in reverse order.}
+Let $e$ be the actual next edge to remove. If both endpoints lie
+in one remaining color, choose both in $G_{k+1}$, one arbitrary
+vertex from each other remaining color and one option per removed
+block. This gives independent $(g+1)$-sets with deletion cost at
+least $b+k+2(k_0-1)>b+k+1$ since every color has size at least
+three. This violates~\eqref{reversebudget} at $k+1$.
+
+Now suppose $e$ lies within a removed block $i$. Choose both
+endpoints and one arbitrary vertex per remaining color. We show
+that one can keep one option from each other removed block with
+at most two exclusions in total, allowing a singleton set of
+options to be replaced by another singleton.
+
+If both endpoints are in $Y_i$, each meets at most one label other
+than $t_i'$. Exclude these labels if offered, retaining at least
+one private option in each affected block.
+
+If the endpoints are $t_i'$ and $v\in Y_i$, the possible other
+label neighbor of $v$ costs at most one exclusion. The label $t_i'$
+has no earlier private option as a neighbor and meets at most
+one later option. If it meets one and another option is available
+in that block, exclude the conflicting option. Otherwise, if
+the original option set there was a singleton, say in block $j$,
+then $b_j=m_j=1$. Use $t_j'$ instead. This replacement can in
+turn forbid one later option. Continue in strictly increasing
+order of indices. Each singleton replacement costs nothing and
+there is at most one final exclusion.
+
+To see that this process cannot collide with the exclusion required
+by $v$, note that every forbidden private option was originally
+adjacent in $G_k$ to the preceding label and to its own label.
+These vertices give a path on labels from $t_i'$ with distinct
+colors different from $i$. Reaching the other label neighbor of
+$v$ would close a rainbow cycle with the edge of $v$. This also
+rules out exhausting a two-option block by the two exclusions.
+No new label meets any earlier private option or a vertex of a
+remaining color.
+
+These choices again give independent $(g+1)$-sets. The removed block
+$i$ costs at most $q+1$ lost deletions, while the remaining colors
+contribute at least $k_0(q-1)-s$. Hence the cost is at least
+\[
+ b+k-(q+1)-2+4(q-1)-s>b+k+1,
+\]
+since $q\ge s+3$. This is another contradiction.
+
+\paragraph{The surviving type of edge.}
+The only remaining possibility is that $e$ joins a vertex of $Y$
+to a label outside its block. The vertex loses one of two neighbors,
+so the private count increases by one. The double-neighbor edges
+still have no rainbow cycle. All removed blocks remain cliques.
+If the vertex is in a removed block, the graph on $S_0$ and its
+colors is unchanged, so $X$ is still maximum and all labels of
+$S_0$ are mandatory.
+
+If the vertex is in a remaining color, call the lost label $u$
+and the retained label $v$. In the graph on $S_0$ and its colors,
+any nonempty choice of double-neighbor vertices of distinct colors
+gives a forest. A choice from these colors can replace as many
+labels as vertices chosen only if it includes the new private
+vertex and the remaining chosen edges form a single tree incident
+to $v$, allowing the tree with just $v$. Indeed each tree component
+requires one more label than its edge count. The tree cannot contain
+$u$, since its path from $v$ to $u$ would close a rainbow cycle with
+the old double-neighbor edge of the new private vertex. Thus $S_0$
+remains maximum and $u$ is mandatory. The removed cliques permit
+at most one vertex each, so $X$ remains maximum with $u$ mandatory
+in the whole graph.
+
+This completes the induction. It would reach the empty graph
+with all the original color cliques still present, a contradiction.
+\end{proof}
+
+\subsection{Selecting representatives in the terminal graph}
+
+Choose $v_i\in C_i$ for each $i$. In $K$ replace each $C_i$ by a
+clique of $w_i$ copies of $v_i$, copying its adjacency to all
+vertices outside the classes. Put all edges between two classes
+if their representatives were adjacent, and none otherwise.
+Call the new graph $J$. Any independent set in $J$ maps to an
+independent set of the same size in $K$ by mapping chosen copies to
+their representatives. Thus $A$ is still the unique independent
+$g$-set. With independent uniform choices of representatives the
+expected edge count of $J$ is $\e(K)$, by counting each pair of
+classes and each class against the outside vertices. Fix choices
+with $\e(J)\le\e(K)$. On the representatives and all vertices
+outside the classes we still have $G\subseteq H\subseteq J$.
+All references to private vertices and their propagation use the
+original graph $G$.
+
+Each $B$-vertex has at least two neighbors in $A$ in $J$, and
+$\alpha(J[B])\le g-1$. Define
+\[
+ \eta=\sum_{v\in B}(|\N_J(v)\cap A|-2).
+\]
+Since $\e(J)\le\e(K)\le h$, \eqref{atmost} gives
+\begin{equation}\label{edgeaccount}
+        \e(J[B])+\eta-qd+(g-1)c(q+1)\le c(j)-1 .
+\end{equation}
+Some two classes must be adjacent, else all representatives give
+an independent $g$-set in $J[B]$. Call the classes $C_1,C_2$ and
+put $a=w_1+w_2$. Their union is a clique. Let $h_i$ be the number
+of neighbors of $v_i$ in $B$ outside it, with $h_1\le h_2$ after
+interchanging the indices if necessary. Remove the clique and the
+$h_1$ outside neighbors of $v_1$. The remaining graph $J_0$ on
+$d-a-h_1$ vertices has independence number at most $g-2$, since an
+independent set there extends by $v_1$ in $J[B]$. Write
+\[
+           \delta_0=\e(J_0)-q|V(J_0)|+(g-2)c(q+1)\ge0 .
+\]
+Adding the $c(a)$ internal edges, $w_1h_1+w_2h_2$ edges leaving
+the clique, and $\e(J_0)$ yields
+\begin{equation}\label{fivecharge}
+ c(j)-1\ \ge\
+ c(a-q)+(a-q)h_1+w_2(h_2-h_1)+\eta+\delta_0 .
+\end{equation}
+Let $l_0$ count the split colors among the two. By~\eqref{allow}
+\[
+ s-m\ge c(t_1-q)+c(t_2-q)\ge2q-a-l_0 .
+\]
+Thus $a\ge q+j-2$ while~\eqref{fivecharge} excludes $a\ge q+j$.
+
+\paragraph{Case $a=q+j-1$.}
+At least one color is split. Since $w_i\ge j-1$,
+\eqref{fivecharge} forces $h_1=h_2=0$ and $\eta\le j-2$.
+Both representatives have exactly two neighbors in $A$, as any
+excess would occur in all their copies. A split representative
+already meets $z_i$, and has no neighbor in $D$. It is therefore
+private at a label in $P$. This contradicts Lemma~\ref{witness}
+when $m=0$.
+
+Otherwise the size bound forces $m=1$, $l_0=2$ and
+$c(t_1-q)+c(t_2-q)=s-1=2q-t_1-t_2$.
+In particular $t_1,t_2$ equal $q-1$ or $q$ and every other size
+is $q$ or $q+1$. All are at least four, since for $q=4$ the
+condition $q\ge s+3$ forces $s=1$, and for $q=3$ it forces $s=0$.
+There are now two witnesses contrary to Lemma~\ref{witness}.
+
+\paragraph{Case $a=q+j-2$.}
+Both colors are split, $m=0$, $e_0=e_1=s$, and
+$c(t_1-q)+c(t_2-q)=s=2q-t_1-t_2$. Thus $s\le2$ and exactly
+$s$ of the two sizes are $q-1$, the rest being $q$.
+Every other size is $q$ or $q+1$.
+
+If a split representative has no $G$-neighbor in $D$, its copies
+contribute at least $w_i$ to $\eta$. Indeed if it has exactly
+two $A$-neighbors in $J$, one is $z_i$ and it would be private
+at a label of $P$ in $G$, contrary to Lemma~\ref{witness}.
+The remaining allowance in~\eqref{fivecharge} after its first
+term is $c(j)-1-c(j-2)=2j-4$. If $h_1=0$, the second-degree
+term $w_2 h_2$ and $\eta$ together cost at least
+$w_1+w_2\ge2j-2$. If $h_2>h_1\ge1$, the two degree terms cost
+at least $(j-2)+(j-1)=2j-3$. Hence $h_1=h_2\in\{1,2\}$.
+
+The value two forces equality throughout~\eqref{fivecharge}.
+The two removed neighbors have no edge between them or to $J_0$,
+since such edges were uncounted. With $\delta_0=0$,
+Lemma~\ref{near} gives an independent $(g-2)$-set in $J_0$.
+Adding both removed neighbors contradicts $\alpha(J[B])\le g-1$.
+
+Thus $h_1=h_2=1$. The sole outside neighbors $d_0,d_1$ of
+$v_1,v_2$ belong to $D$, since all other classes have at least
+two members and their copies have identical outside neighbors.
+Keeping the previously uncounted edges from $d_0$ to $J_0$ gives
+\begin{equation}\label{residual}
+         \delta_0+|\N_J(d_0)\cap V(J_0)|+\eta\le j-2 .
+\end{equation}
+In particular $\eta< w_i$ for both colors, and each representative
+must see its indicated neighbor in $G$. If $d_0\ne d_1$, put
+$W=(\N_J(d_0)\cap V(J_0))\cup\{d_1\}$. Then
+$\delta_0+|W|\le j-1<q$. By Lemma~\ref{near}, an independent
+$(g-2)$-set in $J_0$ avoids $W$. Adding $d_0$ and $v_2$ gives
+an independent $g$-set in $J[B]$, impossible.
+
+We have $d_0=d_1$, the configuration of Lemma~\ref{reverse}.
+To check its final hypothesis, the upper bound $h\le D'_q+s$
+follows from the assumed failure of~\eqref{layerlines}. Since
+$e_0=s$ and $\gamma=0$, subtraction gives
+$h-\e(G)\le b+\lceil(g+1)/2\rceil$, with equality by
+Lemma~\ref{omit}. Lemma~\ref{reverse} now supplies the contradiction,
+proving Theorem~\ref{layers}.\hfill$\square$
+
+\clearpage
+\section{Necessity of the terminal criterion}\label{tail}
+
+This appendix proves the converse in Theorem~\ref{criterion}. The
+argument uses two different trees. Tightness at the terminal graph
+gives a tree on $A$. At the earlier graph we first delete a bounded
+number of vertices to obtain disjoint cliques. A tree on $X$ then
+gives a family of maximum independent sets whose deletion cost
+exceeds what the test budget allows.
+
+The case $g=3$ is immediate since $\ell=0$. Take $g\ge4$ and
+suppose $F=T$. Write $a_1\ge a_2$ for the two largest parts
+in balancing $d$ over $g-1$ places. If $d\le g-1$ then $R>T$.
+If $g\le d\le2(g-1)$ then
+\[
+ S(d,g-1)=d-g+1,\qquad S(d-1,g)=(d-g-1)_+ .
+\]
+The difference is one for $d=g$ and two otherwise. These are
+exactly the corresponding values of
+$\lfloor a_1^2/4\rfloor+(a_2-1)_+$, so $T\ge R$ suffices.
+
+For the rest of the proof write
+\[
+ d=q(g-1)+s,\qquad 1\le s\le g-1,\qquad q\ge2,\qquad
+ \rho=\mathbf 1_{\{s=1\}}.
+\]
+Then $(a_1,a_2)=(q+1,q+1-\rho)$. Suppose for a contradiction that
+\begin{equation}\label{failed}
+             \ell>q+\lfloor(q+1)^2/4\rfloor-\rho .
+\end{equation}
+
+\subsection{Counting the edges of the earlier graph}
+
+Use the path and sets $G,H,K,X,Y,A,B$ of Section~\ref{graphs} in
+a tree of height $T$. Define
+\[
+ P=A\cap X,\quad D=B\cap X,\quad Z=A\cap Y,\quad C=B\cap Y,
+ \qquad p=|Z|,\quad |D|=p+1 .
+\]
+Equality in~\eqref{terminal} makes $K[B]$ the disjoint union
+of $g-1$ cliques of sizes $q$ and $q+1$. Each vertex of $B$ has
+exactly two neighbors in $A$ in $K$. As in Section~\ref{saturation},
+this gives a binary tree on $A$ with these cliques as its internal
+nodes. The two neighbors of each member of a node lie on opposite
+sides below that node.
+
+Call a vertex of $Y$ private if it has one neighbor in $X$ in $G$.
+Let $b$ count these vertices, set
+$\gamma=\sum_{v\in Y}(|\N_G(v)\cap X|-2)_+$ and put
+$r_*=\max_{\U}r(\U)$ over all nonempty families of maximum
+independent sets of $G$. The $r$ deletions isolating $X$ include
+all the private vertices, so $r_*\ge r\ge b$. Define
+\[
+ E=\e(G[Y])-q(d-1)+gc(q+1),\qquad
+ U=S(q+1,2)=\lfloor q^2/4\rfloor,\qquad k=\lfloor q/2\rfloor .
+\]
+We have $\e(G)=\e(G[Y])+2(d-1)-b+\gamma$. Comparing the bound
+of Lemma~\ref{omit} with $T=2d+qd-(g-1)c(q+1)$ and
+using~\eqref{failed} gives
+\begin{equation}\label{earlybudget}
+ E+\gamma+r_*-b\ \le\ q(q+3)/2-\ell\ \le\ U-1+\rho .
+\end{equation}
+For signed arguments use $c(u)=u(u-1)/2$, so that
+$c(u)=qu-c(q+1)+c(u-q)$ and $c(u)\ge0$ for every integer $u$.
+
+\paragraph{A maximum independent set in $C$.}
+We claim $\alpha(G[C])=g$. The upper bound holds in $H$, which
+agrees with $G$ on $Y$. Suppose $\alpha(G[C])\le g-1$.
+Call a vertex covered if it has a neighbor in $Z$. In the current
+induced subgraph of $C$, take a vertex $v$ minimizing its degree
+plus the indicator of being covered. Delete its closed neighborhood
+of size $a$ and repeat until no vertices remain. If $v$ has
+indicator $b_v$, each of the $a$ vertices has degree plus indicator
+at least $a-1+b_v$. Subtract at most $c(a)$ for double-counted
+edges. The number of edges removed plus the number of covered
+vertices removed is at least
+\[
+                a(a-1+b_v)-c(a)=c(a+b_v).
+\]
+
+The chosen vertices form an independent set, of size $m'\le g-1$.
+At most $g-p$ of them are uncovered, since those can be adjoined
+to $Z$. Take the $m'$ parts $a+b_v$ and add $g-m'$ parts of
+size one. Their total is at least
+$|C|+m'-(g-p)+g-m'=d-1$. Their binomial sum is at most
+$\e(G[Y])$, since the covered vertices each contribute an edge
+to $Z$. There is at least one singleton part. Using the identity
+for $c$ in the preceding paragraph gives $E\ge c(1-q)$.
+This exceeds $U$ for $q\ge3$ and equals $U$ for $q=2$. The latter
+case requires $\rho=1$, hence $d=2g-1$. Now~\eqref{failed} gives
+$\ell\ge4$, whereas $S(d,g-1)-S(d-1,g)=3$. This contradicts
+$T\ge R$ and proves the claim.
+
+\paragraph{The unique exceptional node.}
+For each terminal node $j$ write $C_j=j\cap C$. Each class $C_j$
+is nonempty. Otherwise a member of that node lies in $D$ and can
+be added in $H$ to an independent $g$-set in $C$, since $xy$
+has both ends in $X$ and the terminal cliques are disjoint.
+There are no $G$-edges between classes. Their independence numbers
+sum to $g$, so precisely one node $M$ has $\alpha(G[C_M])=2$.
+The other nodes, called ordinary, give cliques in $G[C]$.
+
+Set $m=|C_M|\le q+1$, $e_M=\e(G[C_M])$, let $f_M$ count the
+$G$-edges from $C_M$ to $Z$, and put
+\[
+ w=2-\alpha(G[C_M\setminus\N_G(Z)])\in\{0,1,2\}.
+\]
+Mark all ordinary classes that are entirely covered in $G$, and
+let $o$ count them. Define $u_j$ to be $|C_j|$ plus one for a
+marked class and $|C_j|$ otherwise. Adding to $Z$ a maximum
+independent set of uncovered vertices from each class gives
+$a=o+w-p\ge0$. Let $D_0=\sum_{j\ne M}c(u_j-q)$ and let
+$\varepsilon$ count the ordinary edges to $Z$ beyond one per
+vertex in each marked class. Since $\sum_{j\ne M}u_j+m+w=d-1+a$,
+we obtain
+\begin{equation}\label{decomp}
+ E=qa+D_0+\varepsilon+E_M,\qquad
+ E_M=e_M+f_M-q(m+w)+2c(q+1).
+\end{equation}
+
+In all cases $e_M+f_M\ge S(m+w,2)$. For $w=0$ this follows from
+Lemma~\ref{near}. For $w=2$ use $f_M\ge m$ and
+$S(m+2,2)=S(m,2)+m$. For $w=1$ adjoin a vertex adjacent exactly
+to the covered vertices of $C_M$. The uncovered vertices form a
+clique, so the enlarged graph has independence number at most two.
+For $J(t)=S(t,2)-qt+2c(q+1)$ we have
+$J(t+1)-J(t)=\lfloor t/2\rfloor-q$, whence $J$ is nonincreasing
+through $q+3$ and
+\[
+ J(q+1)=U,\qquad J(q+2)=U-k,\qquad J(q+3)=U-q+1 .
+\]
+By~\eqref{earlybudget} and~\eqref{decomp}, $a=0$.
+Also $m+w\ge q+2$. Smaller values give $J(m+w)>U$ except at
+$q+1$, where equality would require $\rho=1$ and $D_0=0$.
+But then $\sum_{j\ne M}u_j=q(g-2)-1$, impossible.
+
+Thus $p=o+w$ and $M$ contains at most one member of $D$.
+When $\rho=1$ we have
+\begin{equation}\label{deficit}
+ \sum_{j\ne M}(q-u_j)=m+w-q\ge2,\qquad D_0\ge2 .
+\end{equation}
+Every marked class has a representative with exactly one neighbor
+in $Z$. Otherwise the class alone contributes at least
+$c(u_j-q)+u_j-1\ge q-1$ to $D_0+\varepsilon$, while
+\eqref{earlybudget} and~\eqref{decomp} allow at most $q-2+\rho$.
+Equality requires $\rho=1$, $u_j\in\{q-1,q\}$ and every other
+ordinary size in $\{q,q+1\}$, contradicting~\eqref{deficit}.
+Choose such a representative at each marked node and an uncovered
+representative at each unmarked ordinary node.
+
+\subsection{Matching leaves and counting available neighbors}\label{matching}
+
+Choose two nonadjacent representatives in $G[C_M]$. Together
+with the ordinary representatives they give an independent
+$g$-set in $H$. They match bijectively to $A$ along $G$-edges.
+Indeed Hall's condition follows by replacing neighbors in $A$
+by the corresponding representatives in $H$, and $xy$ is
+disjoint from $C$. Each matched leaf descends from the node
+of its representative. All leaves below $M$ must be used within
+that subtree, and each child subtree has just one more leaf than
+its own representatives. The two at $M$ therefore match on opposite
+sides, and no representative outside this subtree uses a leaf there.
+
+Let $I,J$ be the child subtrees of $M$. For $T'\in\{I,J\}$ let
+$r_{T'}$ count its internal nodes and $s_{T'}$ be the total
+number of labels in $X$ at its nodes and leaves minus $r_{T'}$.
+Write $O$ for the nodes outside the subtree of $M$, $z_O$ for the
+number of $Z$-leaves outside and $s_O$ for the number of members
+of $D$ at nodes of $O$ minus $z_O$. Finally let $s_M=|D\cap M|$.
+Using $|D|=p+1$ gives
+\begin{equation}\label{slots}
+             s_I+s_J+s_O+s_M=3,\qquad s_M\le1 .
+\end{equation}
+
+All representatives at or below $M$ have their $X$-neighbors
+in that subtree. Their number $r_I+r_J+2$ cannot exceed
+$r_I+s_I+r_J+s_J+s_M$ by maximality of $X$. Hence $s_O\le1$.
+Equality excludes every label there from being mandatory, by
+substitution into $X$ as in Section~\ref{saturation}.
+
+We also use sets comprising all representatives in one child
+subtree $T'$, all $z_O$ outside $Z$-leaves, and $j_0$ further
+vertices from $C_M$ or $Z$ specified below. In each application
+the set is independent in $G$ and its neighbors in $X$ are confined
+to the $r_{T'}+s_{T'}$ labels in $T'$, the $s_M$ members of $D$
+at $M$ and the $z_O+s_O$ members of $D$ in $O$. In particular a
+leaf in $T'$ cannot meet a member of $D$ in the other child subtree.
+The same substitution therefore gives
+\begin{equation}\label{sidecount}
+ s_{T'}+s_M+s_O\ge j_0,\qquad s_{\text{other side}}\le3-j_0 .
+\end{equation}
+Equality excludes mandatory vertices from the stated region.
+As before, any two equalities among these two side bounds and
+$s_O\le1$ exclude every member of $D$ from being mandatory.
+This would force $x,y\in P$, contradicting $xy\in E(K)$.
+
+\paragraph{Eliminating $w=2$.}
+In this case both representatives at $M$ can be chosen with just
+one neighbor each in $Z$. If $m=q+1$, then $s_M=0$. Each vertex
+has a neighbor in $X$, necessarily in $P$, and hence at most one
+in $Z$. If $m=q$, call a vertex exceptional when it has more
+than one neighbor in $Z$. If every nonedge meets an exceptional
+vertex, adjoin a vertex adjacent to the exceptional vertices alone.
+The nonexceptional vertices form a clique, so the new graph has
+independence number at most two. Then $e_M+f_M-m\ge S(q+1,2)=U$,
+giving $E_M\ge U$. This violates~\eqref{earlybudget}, using
+\eqref{deficit} when $\rho=1$.
+
+Exactly $o+2=p$ representatives now meet $Z$, each in one
+neighbor. The matching forces these neighbors to be distinct
+and to be their matched leaves. For each side $T'$, take the
+$Z$-leaf matched at $M$ on that side and the representative
+at $M$ matched on the other side as the two extra vertices.
+No ordinary representative meets the added leaf. The added
+representative has its other $A$-neighbor in $T'$, and cannot
+meet any outside $Z$-leaf. Thus~\eqref{sidecount} applies with
+$j_0=2$ on both sides, giving $s_I,s_J\le1$. By~\eqref{slots}
+at least two of $s_I,s_J,s_O$ reach their upper bounds of one,
+a contradiction.
+
+\subsection{The two cliques at the exceptional node}
+
+Only $w=1$ and $m=q+1$ remain. Now $s_M=0$ and every member of
+$C_M$ has a neighbor in $P$ and at most one in $Z$. Adjoin a formal
+vertex adjacent to the covered vertices as before. The graph has
+$q+2$ vertices, independence number at most two and precisely
+$e_M+f_M$ edges. By~\eqref{earlybudget}, \eqref{decomp} and
+\eqref{deficit}, its excess over $S(q+2,2)$ is at most
+$k-1+\rho-D_0\le k-1$.
+
+\paragraph{A partition into two cliques.}
+Its complement is triangle-free. A triangle-free graph on $v$
+vertices containing a shortest odd cycle of length $2j+1\ge5$
+has at most
+\[
+ (v-2j-1)^2/4+j(v-2j-1)+2j+1
+ \ \le\ (v-1)^2/4+1
+\]
+edges. Indeed the cycle has no chord, every outside vertex has at
+most $j$ neighbors on it, and the remaining graph has at most
+$(v-2j-1)^2/4$ edges by Lemma~\ref{near} applied to its complement.
+For $v=q+2$ this gives a deficit of at least
+$\lfloor v/2\rfloor-1=k$ from $\lfloor v^2/4\rfloor$ after rounding
+down. The complement must therefore be bipartite.
+
+Let $a_0,b_0$ be the sizes of the resulting two cliques, with
+the formal vertex in the first, and let $f$ count edges crossing
+between them. Put
+\[
+ \delta=c(a_0)+c(b_0)-S(q+2,2),\qquad
+ B_0=k-1+\rho-D_0-\delta .
+\]
+We have
+\begin{align}
+ f+\varepsilon+\gamma+r_*-b&\le B_0\le k-1,\label{spare}\\
+ a_0,b_0&\ge B_0+2,\qquad
+ u_j\ge B_0+k+1\quad(j\ne M).\label{sizes}
+\end{align}
+For the first size bound, a smaller part $k+1-t$ below the
+balanced minimum costs at least $t$ units of $\delta$, and
+$D_0\ge\rho$. For the second put $t=q-u_j$. Then $D_0\ge t+\rho$.
+For $\rho=0$ use $c(-t)\ge t$. For $\rho=1$ use~\eqref{deficit}
+when $t\le1$ and $c(-t)\ge t+1$ when $t\ge2$. Now use $q\ge2k$.
+
+\paragraph{Which vertices meet $Z$?}
+The $a_0-1$ vertices of the first clique other than the formal
+vertex are covered. Call them split representatives. Each can
+be paired with an uncovered nonneighbor from the second clique.
+Indeed the edges to that clique from the formal vertex and the
+given representative together number at most $f<b_0$. In such a
+choice exactly $o+1=p$ representatives have a neighbor in $Z$,
+each just one. The matching forces them to use these distinct
+leaves. Varying only the choice at $M$ therefore shows that
+all split representatives have the same unique neighbor
+$z\in Z$. Likewise every marked class has a prescribed leaf,
+shared by all representatives of that class having exactly one
+neighbor in $Z$.
+
+Take $z$ on side $I$. Each split representative has a single
+$X$-neighbor, in $P$ on side $J$. We claim that every vertex $v$
+of the second clique has a neighbor in $P$ on both sides in $G$.
+Choose a nonadjacent split representative $u$ using $f<a_0-1$.
+All $X$-neighbors of $v$ are in $P$ below $M$.
+
+If they are all on side $J$, take $u,v$ as the extra vertices
+in~\eqref{sidecount} for $J$ and take $z$ alone for $I$.
+Any $Z$-neighbor of $v$ is below $M$ and so is absent from the
+outside leaves. No ordinary representative meets $z$. Thus the
+two independent sets give $s_I\le1$ and $s_J\le2$.
+If all the $X$-neighbors of $v$ are on side $I$, it cannot meet
+$z$ since its two $A$-neighbors in $K$ are on opposite sides.
+Take $z,v$ for $I$ and $u$ alone for $J$, giving $s_J\le1$
+and $s_I\le2$. In both cases the three bounds including $s_O\le1$
+sum to four. The actual sum is three, so at least two are tight.
+This is the same contradiction as before. Thus each vertex of
+the second clique meets $P$ on both sides and none meets $Z$.
+Call this the intact clique at $M$.
+
+\subsection{Reduction to disjoint cliques}
+
+Partition $Y$ into $g$ colors. At $M$ the split representatives
+and $z$ form color $i$, and the intact clique forms another color.
+Each ordinary class is a color, augmented by its prescribed
+$Z$-leaf if marked. Call an ordinary color intact if unmarked.
+Discard the following vertices from $Y$.
+\begin{enumerate}
+\item For each of the $f$ crossing edges at $M$, discard its
+endpoint in the intact clique. Such a vertex has two neighbors in $X$.
+\item In marked ordinary classes discard the vertices with more
+than one neighbor in $Z$. In unmarked ordinary classes discard those
+with any neighbor in $Z$. This takes at most $\varepsilon$ discards.
+\item Discard all vertices with at least three neighbors in $X$
+and the $r-b$ nonprivate vertices among the deletions isolating $X$.
+\end{enumerate}
+Their union has size at most $B_0$ by~\eqref{spare}. The remaining
+colors $Y_j'$ induce disjoint cliques. Color $i$ retains all
+$a_0-1$ private split representatives. If it loses $z$, then
+$B_0\ge1$ and $a_0-1\ge2$. The intact clique at $M$ retains at least
+two vertices and each ordinary color at least $k+1$ by~\eqref{sizes}.
+
+The set $X$ remains maximum and $x,y$ remain mandatory. Each
+surviving vertex in the colors has one or two neighbors in $X$.
+After deleting all surviving private vertices, $X$ is unique,
+since these and the preceding discards include the chosen $r$
+deletions. Thus the edges between the labels of vertices with
+two neighbors have no rainbow cycle, by the exchange argument of
+Lemma~\ref{private}. Let $b_j$ count the surviving private vertices
+of color $j$ and set $b'=\sum_j b_j$. Only the second group of
+discards can remove private vertices, so
+\begin{equation}\label{reduced}
+             r_*-b'\le r_*-b+\varepsilon\le B_0-f .
+\end{equation}
+Here $r_*$ is still measured in the original graph. Every family
+of surviving maximum independent sets is a family there with
+unchanged deletion cost.
+
+\paragraph{A forced neighbor in an intact color.}
+For each $u\in P$ below $M$, some intact color at or below $M$
+has all its available vertices adjacent to $u$ in $G$. For this
+assertion use the entire original intact clique at $M$, including
+its discarded members, and use the surviving vertices in the
+ordinary intact colors.
+
+Indeed we can choose any representative from the original intact
+clique and then a nonadjacent split representative. Independently
+choose any surviving $B$-representative in each ordinary color.
+Every color has one since it contains at most one leaf of $Z$.
+These representatives match to the original $A$ as before, with
+the split representatives matched to the prescribed $Z$-leaves,
+even if those leaves were discarded. All leaves below $M$ are used
+within its subtree. If every intact color there had a representative
+avoiding $u$, simultaneous choices would make this impossible.
+
+\subsection{A family exceeding the deletion budget}
+
+Apply the tree construction of Lemma~\ref{private} to the reduced
+graph on $X$ and the remaining colors.
+
+For each color $j$ with $b_j>0$, let $Q_j$ be its child subtree
+away from $x$. These subtrees are disjoint. For a singleton $Q_j$
+its label meets every member of the color and the local family
+costs $b_j$ deletions. Otherwise the family replacing all its
+labels by one private vertex and one representative of each
+internal color costs
+\[
+ b_j-1+\sum_{t\ {\rm internal\ to}\ Q_j}(|Y_t'|-1)\ \ge\ b_j .
+\]
+The costs add over the product family. In particular for color
+$i$ at $M$, \eqref{reduced} gives
+\begin{equation}\label{inside}
+ \sum_{t\ {\rm internal\ to}\ Q_i}(|Y_t'|-1)
+              \le B_0+1\le k .
+\end{equation}
+
+We need a further consequence. If $v$ of the $b_i$ private vertices
+share a label $u$, let $m_u$ count all neighbors of $u$ in the
+other remaining colors. Then
+\begin{equation}\label{secondproduct}
+              r_*\ge (v-1)+(b'-b_i)+m_u .
+\end{equation}
+Remove $u$ and color $i$. Every independent set in this smaller
+graph can be augmented by any of the $v$ private vertices, so
+$X\setminus\{u\}$ is maximum and $x,y$ remain mandatory. All
+$m_u$ neighbors become private, since each retains at least one
+neighbor by maximality. There is still one fewer color than labels
+and no rainbow cycle on double neighbors is created. Applying the
+product estimate gives at least $b'-b_i+m_u$ deletions. The
+independent choice among the $v$ removed vertices adds $v-1$.
+
+\paragraph{An ordinary color internal to $Q_i$.}
+By~\eqref{inside} there is then only one internal color, say $j$,
+and $|Y_j'|=k+1$. The subtree has two leaves. The vertex $z$ was
+not discarded, since such a discard would give
+$|Y_j'|\ge u_j-(B_0-1)\ge k+2$. Each vertex of color $i$ has an
+actual neighbor in $Q_i$, by the binary tree property with $x$
+as the artificial endpoint for private vertices. One label of
+$Q_i$ must be in $D$ because $z$ has all its neighbors there, and
+one is in $P$, say $u$, shared by the $a_0-1$ private split
+representatives. Every member of $Y_j'$ meets both labels.
+If $z$ is nonprivate, \eqref{secondproduct} with $v=b_i$ gives
+$r_*-b'\ge k$, contradicting~\eqref{reduced}.
+
+If $z$ is private, call its label $d'\in D$. All members of $Y_j'$
+lie in $B$ since they meet $u\in A$. Their ordinary terminal node
+contains $d'$ since they meet it in $G$. This puts both $u$ and
+$z$ below that node, the latter because $d'$ meets $z$. These
+leaves are on opposite sides of $M$, and $M$ contains no member
+of $D$. The ordinary node is therefore strictly above $M$.
+By the forced-neighbor observation, another intact color at or
+below $M$ contributes at least two remaining neighbors of $u$.
+Now~\eqref{secondproduct} with $v=b_i-1$ gives
+$r_*-b'\ge(k+1)+2-2>B_0$, also impossible.
+
+\paragraph{No ordinary color internal to $Q_i$.}
+The subtree is either a single label or has just the intact color
+at $M$ internally. All its labels belong to $P$. In the first
+case this follows from a split representative. In the second
+case they are the two neighbors of an intact vertex at $M$,
+one on each side. Hence $z$ was discarded and all $b_i=a_0-1$
+private split representatives share a label $u$ on side $J$.
+If an intact ordinary color supplies the forced neighbors of $u$,
+\eqref{secondproduct} gives $r_*-b'\ge k$, impossible.
+
+Thus all $b_0$ members of the original intact clique at $M$ meet
+$u$. At least $b_i-f\ge1$ private split representatives have
+no crossing edge to that entire clique. Use just these choices
+to augment independent sets in the following modification of
+\eqref{secondproduct}. Remove $u$ and color $i$, then restore
+all discarded members of the intact clique at $M$. Their crossing
+edges went only to color $i$, and they have no neighbor in $Z$.
+The colors therefore still induce disjoint cliques. Each of the
+$b_0$ vertices is now private, since it originally had two
+neighbors in $P$ including $u$. No edge representing a double
+neighbor is created.
+
+Every independent set in this smaller graph extends by any of
+the selected split representatives, preserving maximality and
+the mandatory labels as above. This time the product family lies
+directly in the original graph $G$. It gives
+\[
+ r_*\ \ge\ (b_i-f-1)+(b'-b_i)+b_0
+       \ =\ b'+b_0-f-1 .
+\]
+Since $b_0\ge B_0+2$, this contradicts~\eqref{reduced} and proves
+Theorem~\ref{criterion}.\hfill$\square$
+
+\clearpage
+\subsection{The first defective count attaining the bound}\label{threshold}
+
+The criterion gives the threshold directly, including the rounding
+at the first possible value of $d$. For $g=2$ and $g=3$ we always
+have $F=T$. Suppose $g\ge4$ and put
+\[
+ \begin{aligned}
+ H(t)&=t+\lfloor(t+1)^2/4\rfloor=\lfloor(t+3)^2/4\rfloor-2,\\
+ t_g&=\left\lceil2\sqrt{\ell+2}\right\rceil-3,\qquad
+ d_0(g)=t_g(g-1)+1+\mathbf 1_{\{\ell=H(t_g)\}} .
+ \end{aligned}
+\]
+Then for every $d\ge1$ we have
+\[
+                  F(g+d,d)=T \quad\Longleftrightarrow\quad d\ge d_0(g).
+\]
+
+Indeed $t_g$ is the least nonnegative integer $t$ with
+$H(t)\ge\ell$, and $t_g\ge1$. Up to $d=g-1$ the right side of
+the inequality in~\eqref{graph} is zero. For $t\ge1$, write
+$d=t(g-1)+s$, $1\le s\le g-1$. The two largest parts are
+$t+1,t$ if $s=1$ and $t+1,t+1$ otherwise. Thus the available
+quantity in~\eqref{graph} is $H(t)-1$ on the first step of each
+interval and $H(t)$ thereafter. These values are nondecreasing,
+giving the formula.
+
+For example, $g=48$ gives $\ell=23$ and $t_g=7$. Since
+$H(7)=23$, the first count is $d_0(48)=331$. At $d=330$
+the two largest parts are eight and seven, giving only $16+6=22$.
+At $d=331$ two parts have size eight, giving $16+7=23$.
+In particular the threshold holds for arbitrary populations,
+including values beyond Theorem~\ref{main}.
+
+\paragraph{The last count attaining the earlier bound.}
+Let $p$ be the unique positive integer satisfying
+$p(p-1)\le\ell<p(p+1)$. Inverting~\eqref{shadow} gives
+\[
+ \begin{aligned}
+ d_1(g)&=pg-2+\mathbf 1_{\{\ell>p(p-1)\}}+\mathbf 1_{\{\ell\ge p^2\}},\\
+ F(g+d,d)&=R\quad\Longleftrightarrow\quad d\le d_1(g).
+ \end{aligned}
+\]
+Indeed the thresholds $ab+c_0$ at the four consecutive counts
+$pg-2,pg-1,pg,pg+1$ are $p(p-1)$, $p(p-1)+1$, $p^2$ and
+$p(p+1)$, respectively. Monotonicity in $d$ gives the formula.
+
+In particular the gap above $L$ is positive exactly on the integer
+interval
+\[
+                      d_1(g)<d<d_0(g).
+\]
+This interval may be empty. At $g=48$ we have $p=5$ and
+$d_1(48)=239$, so it consists of $240\le d\le330$. The two
+thresholds determine that interval without evaluating a single
+decision tree.
+
+\clearpage
+\section{A further bound at slope five}\label{qfive}
+
+We prove~\eqref{middle}. Use $q=5$ in the notation of
+Appendix~\ref{appendix}. A tree of height $h\le\min\{D_5+1,D'_5+3\}$
+would give
+\[
+ \sum_i c(t_i-5)+m=e_1\le3,\qquad
+ \e(K[B])-5d+15(g-1)+\eta\le1 ,
+\]
+where now $\eta=\sum_{v\in B}(|\N_K(v)\cap A|-2)$ is counted in the
+original terminal graph. By Lemma~\ref{near}, the $g$ early cliques
+have sizes $t_i\ge3$, any two of sum at least eight. Sum eight
+requires sizes $3,5$ or $4,4$ in some order. Also $w_i\ge t_i-1>l$,
+where $l$ counts the earlier crossing edges, since
+$t_i\ge5-(3-l)=2+l$. Thus each $C_i$ has a representative
+avoiding all crossing edges of $G[Y]$. The $g-1$ terminal cliques
+have sizes at most seven. In the presence of a crossing edge in
+$K[B]$ or a unit of $\eta$, all terminal sizes are five or six.
+
+\paragraph{A class in two terminal cliques.}
+Suppose some $C_i$ is divided between terminal cliques. The
+single possible crossing edge forces $|C_i|=2$ and $t_i=3$.
+Hence $m=0$, $e_0=3$ and all other colors have size five or six.
+Every other class has at least four members and lies in one
+terminal clique. No two such classes fit together, so each
+terminal clique contains one. We have $\eta=0$.
+
+Each member of $C_i$ must meet $D$ in $G$. Otherwise it is private
+at a label of $P$, contrary to Lemma~\ref{witness}. It meets $D$
+in its own terminal clique, since the lone crossing edge is already
+used. This leaves at most four places for the accompanying class,
+so that class has size four and is also split. Its members too must
+meet the same unique member of $D$ in their terminal clique.
+
+This gives the forbidden configuration of Lemma~\ref{reverse}.
+Here the size list differs slightly from that lemma. To verify
+its proof applies, $e_0=3$, $\gamma=0$ and $h\le D'_5+3$ give
+$h-\e(G)=b+\lceil(g+1)/2\rceil$. Color sizes are at least three.
+The $k_0\ge4$ remaining colors in the proof contribute at least
+$2+3\cdot4=14$ deletions, while the lost block and two exclusions
+cost at most $6+2=8$. These are the only size estimates needed.
+
+\paragraph{An excess edge in the terminal graph.}
+We can now assign each $C_i$ to a single terminal clique.
+Some clique $M$ receives at least two classes. If $\eta>0$
+or a terminal crossing edge is present, these classes must be
+split, of total size at least six. They fill a six-vertex clique
+and their original sizes sum to eight. At most one of their six
+members has an extra neighbor in $A$ or a neighbor in $D$ outside
+the clique. Each remaining member is private at a label in $P$.
+For sizes $3,5$ we have $m=0$, contradicting Lemma~\ref{witness}.
+For sizes $4,4$ we have $m\le1$ and all sizes at least four,
+so the same lemma rules out a witness in each class.
+
+\paragraph{A terminal graph with disjoint cliques and exact degrees.}
+Now every member of $B$ has exactly two neighbors in $A$ and the
+binary tree of Section~\ref{saturation} applies. Choose the
+representatives avoiding all earlier crossing edges. They are
+independent in $H$. A vertex of a terminal clique missing a class
+would be in $D$ and could be added to these representatives in
+$H$, impossible. Thus exactly one clique $M$ receives two
+classes, and the others receive one apiece.
+
+If both classes at $M$ split they occupy at least six of its
+at most seven places, leaving $s_M=|M\cap D|\le1$. The matching
+and counting argument of Appendix~\ref{matching} applies directly.
+Indeed each chosen representative from a split color has exactly
+its own leaf of $Z$ as a neighbor in $Z$, and the intact
+representatives have none. The two matched leaves at $M$ lie on
+opposite sides. Choosing for each side its matched leaf and the
+representative matched on the other side gives~\eqref{sidecount}
+with $j_0=2$. Together with $s_O\le1$, equation~\eqref{slots}
+forces two equalities, contradicting the mandatory pair.
+
+Thus exactly one class at $M$ is split. The two original sizes
+sum to eight and $M$ contains no member of $D$. Every member
+of the split class is private at a label of $P$. The sizes
+$3,5$ force $m=0$ and are excluded by Lemma~\ref{witness}.
+For sizes $4,4$ we have $m\le1$. Let $i$ be the split color
+at $M$ with leaf $z_i$. Perform the discard, if any, in the proof
+of Lemma~\ref{witness}. For an earlier crossing edge discard an
+endpoint outside color $i$. All three private members of $C_i$
+survive, and $r_*-b'\le1$ for the remaining private count $b'$.
+
+If $z_i$ survives, $Q_i$ contains a label in $P$ and one in $D$.
+It must have two leaves and one internal color of size three
+by Lemma~\ref{private}. Such a color requires a discard from
+another four-vertex color. The only possibility is the intact
+one at $M$, since another size four would use the last unit of
+the earlier allowance. But no vertex of this intact color can
+meet $D$, a contradiction.
+
+If $z_i$ was discarded, there were no earlier crossing edges.
+All remaining colors except $i$ have size at least four, so
+$Q_i$ must be a singleton $u\in P$. The three private members
+of $C_i$ all attach to $u$. Some intact color has every member
+adjacent to $u$. Indeed any choice of representatives matches
+to the original $A$ by Section~\ref{saturation}, with the split
+representatives using their prescribed leaves. If every intact
+color had a choice avoiding $u$, simultaneous choices would make
+this impossible. Now remove $u$ and color $i$. At least four new
+private vertices are created. The argument of~\eqref{secondproduct}
+with $v=b_i=3$ gives $r_*-b'\ge4-1=3$, impossible. This proves
+\eqref{middle}.\hfill$\square$
+
+\paragraph{Preparation.}
+AI assistants contributed to the proofs, implementation and writing.
+This research draft has not undergone journal peer review.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{csz}
+D.~Cariolaro, Z.~Shen and Y.~Zhang.
+\href{https://arxiv.org/abs/1407.3631v1}{Group testing with pools
+of fixed size}. arXiv:1407.3631v1 (2014), Section~4.
+
+\bibitem{pairs}
+pphy96826-coder.
+\href{\source/tree/main/supplements/exactpairs}{Adaptive group testing
+with exactly two items per test}. Research draft, Sections~4--6.
+
+\bibitem{jl}
+D.~Hoffman, P.~Horn, P.~Johnson and A.~Owens.
+\href{https://doi.org/10.1007/s00373-019-02102-6}{On rainbow-cycle-forbidding
+edge colorings of finite graphs}. \emph{Graphs and Combinatorics}
+\textbf{35} (2019), 1585--1596.
+\end{thebibliography}
+\end{document}

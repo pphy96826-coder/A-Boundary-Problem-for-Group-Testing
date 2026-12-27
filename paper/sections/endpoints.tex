@@ -1,0 +1,41 @@
+% Append a record after the final verified endpoint, in increasing order.
+% Each certificate has zero-based row ids and ends with the triple and root.
+% Fields: t, module suffix, theorem stem, row prefix, rows (unformatted),
+%         rows proved from earlier tables, witness count, crossing and disjoint row ids.
+% In particular, a local count such as u2136 is not a prior-table reference.
+% The instance is (3t-2,t-1) and the excluded height is 3t-5.
+% Update the verification discussion if the method or file layout changes.
+\newcommand{\EndpointData}{%
+  \EndpointRow{10}{Ten}{ten}{s}{1945}{0}{6\,454}{1942}{1911}%
+  \EndpointRow{11}{Eleven}{eleven}{w}{910}{210}{3\,772}{534}{907}%
+  \EndpointRow{12}{Twelve}{twelve}{v}{966}{166}{5\,218}{668}{963}%
+  \EndpointRow{13}{Thirteen}{thirteen}{w}{4958}{996}{27\,162}{4398}{4955}%
+  \EndpointRow{14}{Fourteen}{fourteen}{u}{5143}{1\,338}{26\,218}{4913}{5140}%
+  \EndpointRow{15}{Fifteen}{fifteen}{u}{14655}{3\,138}{80\,592}{10880}{14652}%
+}
+\begingroup
+\def\EndpointRow#1#2#3#4#5#6#7#8#9{%
+  \gdef\LastD{#1}\gdef\LastModule{#2}\gdef\LastName{#3}}
+\EndpointData
+\endgroup
+\edef\LastN{\number\numexpr3*\LastD+1\relax}
+\edef\LastRoot{\number\numexpr3*\LastD-2\relax}
+\edef\LastCost{\number\numexpr3*\LastD-4\relax}
+\edef\LastNext{\number\numexpr3*\LastD\relax}
+\edef\LastB{\number\numexpr3*\LastD-1\relax}
+\edef\NextD{\number\numexpr\LastD+1\relax}
+\edef\NextB{\number\numexpr3*\LastD+2\relax}
+\edef\BeforeD{\number\numexpr\LastD-1\relax}
+\edef\ShiftD{\number\numexpr\LastD-2\relax}
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\RowCount}{m}
+  {
+    \int_compare:nNnT {#1} > {999} {\tl_range:nnn{#1}{1}{-4}\,}
+    \tl_range:nnn{#1}{-3}{-1}
+  }
+\ExplSyntaxOff
+\newcommand{\EndpointRow}[9]{%
+  $(\number\numexpr3*#1-2\relax,\number\numexpr#1-1\relax)$ &
+  $\number\numexpr3*#1-5\relax$ & $\RowCount{#5}$ & $#6$ & $#7$ &
+  \code{#4#8} & \code{#4#9} &
+  \code{#4\number\numexpr#5-2\relax} & \code{#4\number\numexpr#5-1\relax}\\}

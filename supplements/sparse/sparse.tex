@@ -1,0 +1,436 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=26mm,top=27mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{fancyhdr,xcolor,tikz,hyperref}
+\definecolor{teal}{HTML}{075D65}
+\definecolor{slate}{HTML}{525B66}
+\hypersetup{pdftitle={Adaptive group testing with pools of at most three items},
+ pdfauthor={pphy96826-coder},
+ pdfsubject={Exact heights and pathwise limits on triple tests},
+ colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,bookmarksnumbered=true,hypertexnames=false}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}Adaptive group testing with pools of at most three items}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{slate!50}\leaders\hrule height\headrulewidth\hfill}}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cst}{M_{3;b,z}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{\bfseries\Large Adaptive group testing with pools of at most three items}
+\author{pphy96826-coder}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.7em}
+\begin{abstract}
+In noiseless adaptive OR testing, suppose exactly $d$ of $n$ items are
+defective. A path of overlapping positive pairs gives a strategy on
+$3d+4$ items using at most $3d$ tests, all of size at most three.
+We extend the construction to every population size, allowing separate
+limits on the number of triples and the number of positive triples.
+The resulting height formula is exact for $1\le d\le7$. One additional
+finite exclusion at $(26,8)$ extends this conclusion to eight defectives
+and gives the exact height for nine defectives without the two counting
+limits. The nine-defective formula uses two extra continuations on 29 items.
+\end{abstract}
+
+\section{Heights and allowances}
+A test returns one precisely when its pool contains a defective. A
+decision tree must identify the defective set on every input of the
+specified cardinality. Let $M_w(n,d)$ denote the smallest worst-case
+number of tests with pools of size at most $w$. Write $\cst(n,d)$ for
+the same cost with width three and at most $b$ triples, of which at
+most $z$ may return one, on each path. Take $1\le d<n$ and $b,z\ge0$
+integral. Define
+\[
+ A=\min\{n-1,\fl{(n+3d)/2}-1\},\qquad
+ F=2d+\fl{(n-2)/3},\qquad
+ H_b=\fl{(n+4d-b-3)/2}.
+\]
+Here $A=M_2(n,d)$ is the optimum for singletons and pairs~\cite{budget}.
+The point $n=3d$ is the diagonal of the problem posed by Hu, Hwang
+and Wang~\cite{hhw}. Our results concern the price of limiting each
+pool to three items, including populations well above that diagonal.
+The following finite exclusion is isolated throughout the argument.
+\begin{equation}\tag{E}\label{eq:E}
+                         M_3(26,8)\ge24 .
+\end{equation}
+The companion note~\cite{width} supplies a finite check. The Lean
+proof of \eqref{eq:E} appears in \code{Budget.WidthThree}.
+
+\begin{theorem}\label{thm:main}
+For all $1\le d<n$,
+\begin{equation}\label{eq:bill}
+ \cst(n,d)\ \le \begin{cases}
+ A,&\min(b,z)<d,\\
+ \min\{A,\max\{F,H_b\}\},&\min(b,z)\ge d .
+ \end{cases}
+\end{equation}
+There is equality for $d\le7$, and also for $d=8$ under~\eqref{eq:E}.
+In these cases $M_3(n,d)=\min\{A,F\}$. Under~\eqref{eq:E},
+\[
+                     M_3(n,9)=\min\{n-1,17+\fl{n/3}\}.
+\]
+\end{theorem}
+
+For example, among 29 items with nine defectives the last formula gives
+26 tests, one less than $F$. The same one-test difference recurs each
+time three items are added. Thus the equality range for~\eqref{eq:bill}
+cannot cover all nine-defective instances.
+
+\clearpage
+\section{A path of positive pairs}
+A \emph{positive} pool is a set known to contain at least one defective.
+An item outside the stated pools is called free. When a pair is positive,
+testing one endpoint identifies a defective. We can delete that defective
+and retain the other endpoint, even if we have learned that it is good.
+This last convention lets us use a strategy for a larger family of inputs.
+
+The height $A$ is attained by individual testing when $n\le3d$.
+When $n>3d$, test a pair. A negative answer permits deletion of two items.
+A positive answer costs one further test and permits deletion of one
+defective. Induction gives the bound, taking zero cost when $d=0$ or $d=n$.
+This pair construction underlies Leu's affine estimate~\cite[Proposition 3.8]{leu}.
+
+\begin{lemma}\label{lem:path}
+On $3d+1$ items, suppose $k<d$ disjoint triples are positive. For $k>0$,
+distinguish one triple $\{a,u,v\}$ and set $x_0=a$. In addition, the
+$m$ pairs $\{x_{i-1},x_i\}$, $1\le i\le m$, are positive, where
+$x_1,\ldots,x_m$ are distinct items outside the triples. Suppose
+$0\le m\le2(d-k)$, with $m=0$ when $k=0$. Then singletons and pairs
+suffice in
+\[
+                            3d-1-k-m
+\]
+further tests.
+\end{lemma}
+\begin{center}
+\begin{tikzpicture}[x=1.28cm,y=0.73cm,every node/.style={font=\small}]
+ \draw[rounded corners=7pt,fill=teal!6,draw=teal!75]
+   (-1.64,-.87) rectangle (.38,.87);
+ \node at (-1.08,.4) {$u$};
+ \node at (-1.08,-.4) {$v$};
+ \draw[line width=.85pt,color=slate] (0,0) -- (4,0);
+ \foreach \i in {1,3}
+   \draw[rounded corners=7pt,draw=teal!75,fill=teal!6]
+       (\i-.32,-.55) rectangle (\i+1.32,.55);
+ \foreach \i in {1,3}
+   \draw[line width=1.3pt,color=teal] (\i,0) -- (\i+1,0);
+ \node[fill=teal!6] at (0,0) {$a$};
+ \foreach \i in {1,...,4} \node[fill=teal!6] at (\i,0) {$x_{\i}$};
+ \node[right,color=slate] at (4.65,.28) {A saturated path with $m=4$.};
+ \node[right,color=slate] at (4.65,-.28) {Each box contains one defective.};
+\end{tikzpicture}
+\end{center}
+
+\begin{proof}
+Use induction on the displayed bound. For $k=0$ apply the pair strategy.
+For $k>0$ first consider $m=2\ell$, where $\ell=d-k$. The $k$ triples and
+the $\ell$ alternate pairs $\{x_1,x_2\},\ldots,\{x_{2\ell-1},x_{2\ell}\}$
+are disjoint and positive. Each therefore contains exactly one defective.
+The edge $\{a,x_1\}$ leaves just four possible configurations on the
+distinguished triple and the first alternate pair,
+\[
+                \{a,x_1\},\quad\{a,x_2\},\quad\{u,x_1\},\quad\{v,x_1\}.
+\]
+Test $a$, then $x_1$ if positive or $u$ if negative. Other triples cost
+two tests each and other pairs cost one each. This uses
+$2+2(k-1)+(\ell-1)=3d-1-k-m$ tests.
+
+Otherwise there are $3(d-k)+1-m$ free items. Choose one, say $y$,
+and test $\{x_m,y\}$. A positive answer extends the path by one edge
+and lowers the bound by one. A negative answer has three cases.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item If $m\ge2$, delete the good items $x_m,y$ and the forced defective
+$x_{m-1}$. The new parameters are $(d-1,k,m-2)$. Here $k<d-1$ follows
+from $2\le m<2(d-k)$.
+\item If $m=1$, then $a$ is defective. Delete $a,x_1,y$, leaving $u,v$
+free. The new parameters are $(d-1,k-1,0)$.
+\item If $m=0$, then $a,y$ are good and $\{u,v\}$ is positive.
+Spend one test to identify a defective in that pair. Delete the
+defective and $a,y$, giving $(d-1,k-1,0)$.
+\end{itemize}
+In each case the residual population has size $3(d-1)+1$. The respective
+decreases of the bound are one, one and two, which pay for the tests.
+\end{proof}
+
+\clearpage
+\section{How many triples are needed?}
+
+\begin{lemma}\label{lem:pad}
+For each $s\ge d$, on any $n\le3s+4$ items we can attain height $2d+s$
+with at most $s$ triples and at most $d$ positive triples on any path.
+\end{lemma}
+\begin{proof}
+Pad to $3s+4$ with known good items. Omit these from actual queries and
+skip any query with known answer. Test disjoint triples until either
+$d$ positives or $s-d+1$ negatives have occurred. At most $s$ triples
+are tested. In the first case each positive triple contains one
+defective, so $2d$ additional tests suffice. In the second, delete the
+negative triples. There are $3d+1$ items and $k<d$ positive triples.
+Lemma~\ref{lem:path} with $m=0$ gives total cost at most
+\[
+                 (s-d+1+k)+(3d-1-k)=2d+s .\qedhere
+\]
+\end{proof}
+
+\paragraph{Upper bound in Theorem~\ref{thm:main}.}
+Use the pair strategy whenever the right hand side of~\eqref{eq:bill}
+equals $A$. Otherwise $n\ge3d+2$ and $b,z\ge d$.
+If $n\le3b+4$, take $s=\fl{(n-2)/3}$ in Lemma~\ref{lem:pad}.
+This gives cost $F$. If $n>3b+4$, take the strategy at $3b+4$ and
+extend it at the rate of one test per two additional items. The cost is
+\[
+       2d+b+\left\lceil\frac{n-3b-4}{2}\right\rceil=H_b .
+\]
+For completeness, one can implement this extension by starting with a
+pair whenever $n>3b+4$. A negative leads to $(n-2,d)$ with the target
+$H_b-1$ and a positive leads after one singleton to $(n-1,d-1)$
+with target at most $H_b-2$. For boundary sizes $3b+3,3b+4$ the
+value of $H_b$ equals $2d+b$, as required by Lemma~\ref{lem:pad}.
+The argument terminates immediately at zero defectives.
+
+\begin{corollary}\label{cor:budget}
+Assume $d\le7$, or $d=8$ and~\eqref{eq:E}.
+A strict improvement over $A$ is possible precisely when $n=3d+4$
+or $n\ge3d+6$. On these populations the componentwise least allowances
+for a strict improvement and for attaining the full optimum $F$ are
+respectively
+\[
+        (d+((n-d)\bmod 2),d),\qquad
+        (\max\{d,n+4d-4-2F\},d).
+\]
+\end{corollary}
+\begin{proof}
+Compare $F$ with $A$ by residues modulo six. Whenever $F<A$,
+the two total allowances follow by solving $H_b\le A-1$ and
+$H_b\le F$ in~\eqref{eq:bill}, subject to $b,z\ge d$.
+\end{proof}
+
+For example, fix $d=4$. The least positive allowance stays at four.
+The least total allowance for optimal height falls from seven to six
+when the population grows from 25 to 26.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Population $n$&23&24&25&26\\
+\midrule
+Height with pairs $A$&16&17&17&18\\
+Height with triples $F$&15&15&15&16\\
+Least $b$ for a strict improvement&5&4&5&4\\
+Least $b$ for optimal height&5&6&7&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Lower bounds through eight defectives}
+
+\paragraph{Two local inputs.}
+Fix $d\le7$, or $d=8$ under~\eqref{eq:E}. We use
+\begin{equation}\label{eq:local}
+ M_3(n,d)=n-1\quad(d<n\le3d),\qquad M_3(3d+2,d)\ge3d .
+\end{equation}
+The first follows even without a width restriction from the finite
+Hu--Hwang--Wang range in~\cite{main}. The second for $d\le7$ is the
+unrestricted shifted equality in~\cite{main}, corresponding to
+Leu's Conjecture 3~\cite{leu}. Both inputs through seven and the
+first through eight are checked in Lean. At $d=8$ the second is exactly
+the extra hypothesis. At $3d+1$ the first equality gives a lower bound
+$3d-1$ by padding. This already matches $A$.
+
+\paragraph{Allowances below $d$.}
+We recall why $\min(b,z)<d$ forces the full pair cost. A positive first
+query of size at least two can be restricted to inputs hitting a fixed
+pair within it. Positive-pair compression~\cite[Lemma 2.8]{leu} then
+gives an ordinary problem on $n-1$ items with $d-1$ defectives
+and two fewer tests, including the root. The reduction preserves width
+and both remaining allowances~\cite{budget}. Briefly, contract the two
+labels to a single one. Expand it to two defectives when defective, or
+to one defective in either orientation when good. At the first query
+touching the pair choose a tested endpoint to be defective, thereby
+saving that query. If one query remains and the pair has never been
+touched, two distinct compressed candidates would give at least three
+expansions. Indeed, if both contain the contracted label, replace it in
+one by an outside defective from the other. Every preceding outside
+answer is preserved, and the new candidate has two expansions.
+
+Now use induction on population. For $n\le3d+1$ apply~\eqref{eq:local}
+and padding. Otherwise a first query of size at most two has a negative
+branch costing at least $A(n-2,d)$ by induction and padding.
+A first triple spends both allowances on its positive branch and is
+possible here only for $d\ge2$. Compression and induction give at least
+$2+A(n-1,d-1)$ tests. Both alternatives cost at least $A(n,d)$.
+
+\paragraph{The two linear inequalities.}
+For $n\ge3d+2$, every height $h$ obeys
+\begin{equation}\label{eq:lower}
+           3h+4\ge6d+n,\qquad 2h+b+4\ge4d+n\quad(b\ge d).
+\end{equation}
+For $3d+2\le n\le3d+4$ use the shifted bound in~\eqref{eq:local}.
+Otherwise follow the negative answer to the first query. It removes
+$q\le3$ items. Write $b'$ for the remaining total allowance. We have
+$b'\le b$ and $q\le2+b-b'$. Induction at $(n-q,d)$ gives the first
+inequality since $q\le3$. For the second, if $b'\ge d$, apply induction
+and $q\le2+b-b'$. When $b'<d$ the preceding paragraph yields
+$h-1\ge\fl{(n-q+3d)/2}-1$, which suffices since $q\le3$ and $b\ge d$.
+
+The integer forms of~\eqref{eq:lower} are $h\ge F$ and $h\ge H_b$.
+Together with the upper bounds they prove~\eqref{eq:bill} with equality
+in the asserted cases.
+
+\clearpage
+\section{Nine defectives}
+
+\paragraph{The lower bound.}
+Assume~\eqref{eq:E}. A 25-test strategy at $(27,9)$ would yield
+a 23-test strategy at $(26,8)$ by positive-pair compression and the
+short-tree reduction in~\cite{width}. For clarity, follow negative
+singleton answers until the first nonsingleton query. If there are
+$j$ such negatives, compress its positive branch. This gives height
+$23-j$ for eight defectives on $26-j$ items. Reintroducing the $j$
+items one at a time costs at most $j$ tests by the one-item extension
+in~\cite{budget}. The first nonsingleton must occur before reaching
+ten items. With nine defectives in ten items all pools of size
+at least two are positive, so nine further tests would be necessary,
+with only eight left. Hence $M_3(27,9)=26$.
+
+For $9<n<27$, any tree of height $n-2$ could similarly be extended
+to 27 items with height at most 25. Padding gives height at least
+26 for populations 28 and 29. For $n\ge30$, following the negative
+first answer shows $M_3(n,9)\ge1+M_3(n-3,9)$. This gives the lower
+half of the final formula of Theorem~\ref{thm:main}.
+
+\paragraph{Continuations on 29 items.}
+Suppose $k\le8$ disjoint triples have already been found positive.
+Let $h,b,z$ now denote upper bounds on the height and the two
+allowances of the remaining strategy. The first seven columns come
+from following $k$ positive answers in a single 29-item tree. Two
+additional trees provide the last two columns.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Positive triples $k$&0&1&2&3&4&5&6&7&8\\
+\midrule
+Further tests $h$&26&25&24&23&22&21&20&19&18\\
+Further triples $b$&14&13&12&11&10&9&8&7&2\\
+Further positive triples $z$&12&11&10&9&8&7&6&5&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+All columns satisfy $h\le26-k$, $b\le14-k$ and $z\le12-k$.
+The tests on the two additional trees separate $234\,738$ and
+$85\,293$ inputs respectively. The counts can be checked by
+inclusion and exclusion over the $k$ triples.
+
+\paragraph{Extension to an arbitrary population.}
+Pad to $29+3r$ items, where $r\ge0$. Test disjoint triples until
+$r$ negatives or nine positives have been seen. In the former case
+the residual population consists of 29 items, including $k\le8$
+positive triples. Use the table. In the latter case at most $r-1$
+negative tests have occurred. The nine triples can be resolved in
+18 further tests. Thus in either case the height is at most $26+r$,
+with at most $14+r$ triples and at most 12 positive triples.
+Taking $r=\fl{n/3}-9$ when $n\ge27$ gives the required upper bound.
+
+There is a converse for the initial negative answers. At $29+3r$
+with $r>0$, a query of size one or two would leave at least $27+3r$
+items after a negative. Their lower bound is already $26+r$.
+An optimal tree must therefore start with a triple. Repeating this
+argument forces $r$ consecutive triples along the negative branch.
+Every exclusion at 29 items with allowances $(b,z)$ transfers to
+$29+3r$ items with allowances $(b+r,z)$.
+
+In particular, consider the additional finite exclusion that ten triples
+per path cannot achieve height 26 on 29 items. Under this exclusion
+and~\eqref{eq:E}, the least total allowance for the optimum at $29+3r$
+is between $11+r$ and $14+r$. The two arguments use different finite
+checks. The 26-item check suffices for the height itself.
+
+\clearpage
+\section{Verification and scope}
+The accompanying \href{\repo}{repository} contains the formal proofs
+and executable audits. The uniform strategy in
+Lemma~\ref{lem:pad} does not depend on any finite search. The two
+additional trees for nine defectives are used only in the last
+upper bound. The height lower bounds use exactly the local inputs
+described in Section~4. No statement about arbitrary pool sizes at large
+defective counts is needed.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean module under \code{Budget} & Main declarations or role\\
+\midrule
+\code{WidthSparseCore} & \code{saturated}, \code{full}\\
+\code{WidthSparsePath} & \code{path}\\
+\code{WidthSparseUpper} & \code{pad}, \code{joint\_bound}\\
+\code{WidthSparse} & \code{joint\_seven}, \code{joint\_iff}, \code{exact\_of\_check}\\
+\code{WidthSparseCost} & \code{first\_saving}, \code{optimal\_charge}, \code{forced\_prefix}\\
+\code{WidthSparseNine} & \code{rowNine}, \code{nine\_upper}, \code{nine\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The relevant namespace is \code{HHW.Budget.WidthSparse}. The
+certificate modules for the last two columns are checked by the
+Lean kernel. For the first seven columns, \code{Budget.CompactTriples}
+provides the seven subtrees. The module \code{Beyond.FullWidth}
+supplies~\eqref{eq:E} in \code{joint\_eight}, \code{first\_eight},
+\code{best\_eight}, \code{ninth} and \code{ninth\_prefix}.
+
+In \code{supplements/sparse}, running \code{python3 check.py -{}-through 8}
+replays the construction of Lemma~\ref{lem:pad} at $(3d+4,d)$ for
+$1\le d\le8$ on all $3\,677\,204$ inputs. The program also audits
+small populations with varying allowances. Running
+\code{python3 verify\_nine.py} checks the $320\,031$ inputs for the
+two extra trees against the OR rule. Neither audit calls a search
+engine. The README gives the Lean commands.
+
+For the 29-item tree, run \code{bash verify.sh triples} at the
+repository root. For the additional ten-triple exclusion, run
+\code{bash verify.sh triple-lower}. The latter uses the standalone
+C++20 checker \code{triple\_count.cpp}. Its implication for larger
+populations is also formalized in \code{eleven\_of\_checks}.
+
+\paragraph{Disclosure.}
+This is a research draft and has not undergone peer review. AI assistants
+contributed to the mathematical arguments, software, formal proofs
+and writing.
+
+\begingroup
+\small
+\begin{thebibliography}{9}\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{hhw} M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu} M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the Hu--Hwang--Wang conjecture for group testing}.
+\emph{ANZIAM J.} \textbf{49} (2008), 561--571.
+\bibitem{main} pphy96826-coder.
+\href{\repo/blob/main/paper/main.pdf}{A formally verified counterexample to the Hu--Hwang--Wang conjecture in adaptive group testing}.
+Companion paper.
+\bibitem{width} pphy96826-coder.
+\href{\repo/blob/main/supplements/width/width.pdf}{One four-item test is necessary and sufficient at the first Hu--Hwang--Wang counterexample}.
+Companion note.
+\bibitem{budget} pphy96826-coder.
+\href{\repo/blob/main/supplements/budget/budget.pdf}{Adaptive group testing with a budget of large pools}.
+Companion note.
+\end{thebibliography}
+\endgroup
+\end{document}

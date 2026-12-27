@@ -17,9 +17,10 @@ using namespace std;
 using Pools = vector<int>;
 using State = tuple<int, int, int, int, int, Pools>;
 map<State, int> memo;
-int C[27][27];
+int C[30][30];
 bool boundary_proved = false;
-bool width_four = false; // final phase only
+bool width_four = false; // both finite width phases
+int phase = 0;
 FILE *hints = nullptr;
 
 int size_of(int x) { return __builtin_popcount(unsigned(x)); }
@@ -27,23 +28,29 @@ int low(int x) { return x & -x; }
 int pair_bound(int n, int d) { return min(n-1, (n+3*d)/2-1); }
 
 // Used only after verifying M(3d,d) for d = 1,...,8.
-int bound[27][9][11][2] = {};
-int basic(int n, int d, int b) {
-    if (d <= 0 || n <= d || d > 8) return 0;
-    int v = b < d ? pair_bound(n,d) : min(n-1, 3*d-1);
+int bound[30][10][11][2] = {};
+int basic(int n, int d, int b, int c) {
+    if (d <= 0 || n <= d || d > 9) return 0;
+    // Once a bound is available for c=1 at budget nine, it also
+    // applies for c=0 at budget eight since the suffix cost drops by
+    // at most one. For d=9 do not apply it at larger budgets.
+    bool eligible=(phase==2 && b<=8+c);
+    int v=0;
+    if (d<=8 || eligible) v=b<d ? pair_bound(n,d) : min(n-1,3*d-1);
+    if (d==8 && n>=26 && eligible) v=max(v,24);
     if (d <= 7 && n >= 3*d+2) v = max(v, 3*d);
     while ((1 << v) < C[n][d]) ++v;
     return v;
 }
 int lower(int n, int d, int b, int c) {
-    if (d <= 0 || n <= d || d > 8) return 0;
-    return width_four ? bound[n][d][b][c] : basic(n,d,b);
+    if (d <= 0 || n <= d || d > 9) return 0;
+    return width_four ? bound[n][d][b][c] : basic(n,d,b,c);
 }
 // Strengthen the width-four bounds by considering all three first-test
 // types. The negative branch of a charged test can lose at most four items.
 int derive(int n, int d, int b, int c) {
-    if (d <= 0 || n <= d || d > 8) return 0;
-    int v = basic(n,d,b);
+    if (d <= 0 || n <= d || d > 9) return 0;
+    int v = basic(n,d,b,c);
     if (n == d+1) return n-1;
     int ordinary = min(1+lower(n-1,d,b,c),
                        max(1+lower(n-2,d,b,c),2+lower(n-1,d-1,b,c)));
@@ -71,7 +78,7 @@ bool tiny(const Bits* columns, int n, Bits rows, int h, int b, int c, int& fuel)
         return true;
     }
     int half = 1 << (h-1), count = 0;
-    Bits distinct[26];
+    Bits distinct[29];
     for (int i=0; i<n; ++i) {
         Bits col = columns[i] & rows;
         if (col && __builtin_popcountll(col) <= half &&
@@ -253,13 +260,14 @@ bool reject(int n, int d, int h, int b, Pools pools, int level = 2, int c = 0) {
                 if (h <= need) forbidden |= fixed;
                 if (h <= after_charge) forbidden_large |= fixed;
             }
-            if (h <= 6) {
-                Bits columns[26] = {};
+            if (h<=5 || (h==6 && (phase==1 || level<2))) {
+                Bits columns[29] = {};
                 int z = int(direct.size());
                 for (int i=0; i<z; ++i)
                     for (int a=direct[i]; a; a&=a-1)
                         columns[__builtin_ctz(unsigned(a))] |= Bits(1) << i;
-                int fuel = level == 2 ? (h==6 ? 9000 : 15000) : level == 1 ? 80 : 10;
+                int full = phase == 1 ? (h==6 ? 9000 : 15000) : 900;
+                int fuel = level == 2 ? full : level == 1 ? 80 : 10;
                 bool bad = tiny(columns,n,~Bits(0)>>(64-z),h,b,c,fuel);
                 memo[key] = bad ? 3 : level;
                 return bad;
@@ -285,6 +293,11 @@ bool reject(int n, int d, int h, int b, Pools pools, int level = 2, int c = 0) {
     int z = negative(0);
     // Skip certain negative branches of an opening with disjoint triples.
     // This is an inconclusive exit. A rejection must use another branch.
+    if (d==9 && n==26 && h>=20 && h<=25 && b==h-17 && k==25-h) {
+        int seen=0;
+        for (int x:p) if (size_of(x)==3) seen|=x;
+        if (size_of(seen)==3*k) return false;
+    }
     if (width_four && d==8 && b==h-14 &&
         ((n==23 && h==22-k && k<=4) || (n==22 && h==17 && k==5))) {
         int seen = 0;
@@ -337,7 +350,8 @@ bool reject(int n, int d, int h, int b, Pools pools, int level = 2, int c = 0) {
             (positive ? hard_yes : hard_no).push_back(q);
             return true;
         };
-        bool first = boundary_proved ? 200*no < 77*z : 40*no < 17*z;
+        bool first = boundary_proved ? 200LL*no < 77LL*z : 40LL*no < 17LL*z;
+        if (n==29 && d==9 && k==6 && h==20 && w==4) first=true;
         bool bad = false;
         int start = (boundary_proved && h >= 9) ? 0 : level;
         for (int e = start; e <= level && !bad; ++e)
@@ -345,7 +359,7 @@ bool reject(int n, int d, int h, int b, Pools pools, int level = 2, int c = 0) {
         if (!bad) { memo[key] = level; return false; }
     }
     if (hints) {
-        fprintf(hints,"%d %d %d %d %d %d %zu", int(width_four),n,d,h,b,c,p.size());
+        fprintf(hints,"%d %d %d %d %d %d %zu", phase,n,d,h,b,c,p.size());
         for (int x:p) fprintf(hints," %d",x);
         for (auto *list:{&hard_yes,&hard_no}) {
             fprintf(hints," %zu",list->size());
@@ -362,23 +376,28 @@ int main(int argc,char **argv) {
         hints=fopen(argv[1],"w");
         if (!hints) return 2;
     } else if (argc!=1) return 2;
-    for (int n = 0; n <= 26; ++n) {
+    for (int n = 0; n <= 29; ++n) {
         C[n][0] = C[n][n] = 1;
         for (int d = 1; d < n; ++d) C[n][d] = C[n-1][d]+C[n-1][d-1];
     }
-    // At height h a budget of h imposes no restriction.
-    for (int d = 1; d <= 8; ++d)
+    // The budget is vacuous in phase zero.
+    for (int d=1;d<=8;++d)
         if (!reject(3*d,d,3*d-2,3*d-2,{})) return 1;
     printf("Eight unrestricted boundary checks passed (%zu cache entries).\n",memo.size());
-    memo.clear();
     boundary_proved = true;
     width_four = true;
-    for (int n=2; n<=26; ++n)
-        for (int d=1; d<=8 && d<n; ++d)
-            for (int b=0;b<=10;++b)
-                for (int c=0;c<2;c++) bound[n][d][b][c] = derive(n,d,b,c);
-    if (!reject(26,8,23,9,{},2,1)) return 1;
+    for (phase=1; phase<=2; ++phase) {
+        memo.clear();
+        int population=phase==1 ? 26:29;
+        int defects=phase==1 ? 8:9;
+        int height=population-3;
+        for (int n=2; n<=population; ++n)
+            for (int d=1; d<=defects && d<n; ++d)
+                for (int b=0;b<=10;++b)
+                    for (int c=0;c<2;c++) bound[n][d][b][c] = derive(n,d,b,c);
+        if (!reject(population,defects,height,9,{},2,1)) return 1;
+        printf("Height %d with at most nine combined charges at width <= 4 is impossible "
+               "on (%d,%d) (%zu cache entries).\n",height,population,defects,memo.size());
+    }
     if (hints && fclose(hints)!=0) return 2;
-    printf("Height 23 with at most nine combined charges at width <= 4 is impossible "
-           "on (26,8) (%zu cache entries).\n",memo.size());
 }

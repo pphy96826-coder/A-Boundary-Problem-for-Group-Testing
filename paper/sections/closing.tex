@@ -1,39 +1,34 @@
 \clearpage
 \section{Scope of the result}
 
-The preceding argument determines exactly when individual testing
-is optimal on $n=3d$ and identifies the first failure in $d<n\le3d$.
-The strict criterion for all $n\ge27$ still requires the infinite
-family of lower bounds in Corollary~\ref{cor:strict}.
-One can ask a separate asymptotic question. For every fixed $c<3$, is
-individual testing optimal for every $d<n\le cd$ once $d$ is sufficiently
-large? The recurrence permits the deficit $3d-\B(d)$ to remain bounded
-or to grow. In particular, the strict inequality~\eqref{eq:strict} is
-compatible with $\dstar(n)/n$ tending to $1/3$. This work does not
-decide that limit. For recent work on fixed ratios below three,
-see Wu and Peng~\cite{wu}.
+We classify individual optimality on $n=3d$ and identify the first
+failure in $d<n\le3d$. The strict criterion for $n\ge27$ still
+requires the infinite family of lower bounds in
+Corollary~\ref{cor:strict}. A separate question is whether, for
+each fixed $c<3$, individual testing is optimal for every
+$d<n\le cd$ once $d$ is sufficiently large. The recurrence permits
+the deficit $3d-\B(d)$ to stay bounded or to grow. The strict
+inequality~\eqref{eq:strict} is compatible with $\dstar(n)/n$
+tending to $1/3$. This work does not decide that limit. For fixed
+ratios below three, see Wu and Peng~\cite{wu}.
 
-\paragraph{A separate counting result.}
-The companion paper \emph{One adaptive group-testing tree for several
-defective counts} is available at
-\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{\code{supplements/layers/layers.pdf}}.
-For any upward-closed prior family and $d<n$, the optimal height for
-exactly $d$ defectives also suffices when the count can be any of
-$d,d-2,d-4,\ldots$ down to zero or one. More generally, the same height
-suffices for any subfamily with at most $d$ defectives in which no two
-inputs differ on just one item. In a $13$-item example with $d=11$
-and $29$ known positive pairs, the larger parity class has $64$ inputs
-but a subfamily of $65$ satisfies this separation condition. This
-improves the counting lower bound from six tests to seven. The proofs
-above are independent of this result.
+\paragraph{Counting other families.}
+The synchronization argument in~\cite{layers} builds on the reduction of
+\href{https://doi.org/10.1137/0602045}{Hwang, Song and Du} as presented by
+\href{https://publications.rwth-aachen.de/record/59084}{Allemann}.
+Section~\ref{sec:parity} uses only its parity case. In general one can
+count any family of admissible inputs of size at most $d$ in which no
+two differ on just one item. With $13$ items, $d=11$ and $29$
+positive pairs, an example in~\cite{layers} has at most $64$ inputs
+of either parity but permits $65$ such inputs, raising the lower
+bound from six to seven tests.
 
 \paragraph{Materials and disclosure.}
-The repository \repo\ contains the proof sources, decision trees and
-verification programs. From its root, \code{bash verify.sh quick}
-checks the $27$-item tree and the short lower-bound table. The Lean
-statements concern the existence and optimal height of legal trees.
-They impose no fixed numbering of items or byte encoding of the
-$27$-item tree.
+The repository \repo\ contains the proofs, trees and checkers. Run
+\code{bash verify.sh quick} at its root to check the $27$-item tree
+and the short lower-bound table. The Lean statements concern legal
+trees and their optimal heights. They leave the item numbering and
+byte encoding of the $27$-item tree unspecified.
 
 AI assistants were used in mathematical
 exploration, strategy search, programming, Lean formalization and
@@ -44,7 +39,7 @@ claim of priority for the counterexample or of journal peer review.
 \bibitem{hhw}
 M.~C. Hu, F.~K. Hwang and J.~K. Wang.
 A boundary problem for group testing.
-\emph{SIAM Journal on Algebraic Discrete Methods} \textbf{2} (1981),
+\emph{SIAM Journal on Algebraic Discrete Methods} \textbf{2}(2) (1981),
 81--87.
 \href{https://doi.org/10.1137/0602011}{DOI 10.1137/0602011}.
 
@@ -53,9 +48,14 @@ H.~C. Jung. Two boundary cases of the Hu--Hwang--Wang conjecture in
 adaptive group testing. Preprint, version 1.0.3, Zenodo, 2026.
 \href{https://doi.org/10.5281/zenodo.25531922}{DOI 10.5281/zenodo.25531922}.
 
+\bibitem{layers}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/layers/layers.pdf}{One adaptive group-testing tree for several defective counts}.
+Companion paper, Sections 1 and 2.
+
 \bibitem{leu}
 M.-G. Leu. A note on the Hu--Hwang--Wang conjecture for group testing.
-\emph{The ANZIAM Journal} \textbf{49} (2008), 561--571.
+\emph{The ANZIAM Journal} \textbf{49}(4) (2008), 561--571.
 \href{https://doi.org/10.1017/S1446181108000175}{DOI 10.1017/S1446181108000175}.
 
 \bibitem{nick}

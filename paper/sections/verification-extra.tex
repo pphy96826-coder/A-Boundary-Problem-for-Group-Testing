@@ -2,13 +2,13 @@
 The module \code{Leu} proves~\eqref{eq:shifted} and
 Theorem~\ref{thm:moving}. The modules \code{Extension}, \code{Next}
 and \code{Further} establish the implications from a known threshold.
-In \code{Beyond.Thirteen}, \code{B\_thirteen} uses the $37$-item
-certificate, and \code{through\_thirteen\_or\_40} and
-\code{dStar\_through\_40} give Theorem~\ref{thm:finite}.
-The statements \code{strict\_classification\_iff} and
-\code{first\_strict\_failure\_after} give Corollaries~\ref{cor:strict}
-and~\ref{cor:firststrict}, the latter with $r=13$. The theorem
-\code{thirteen\_positive} gives the simultaneous path bounds.
+The $\LastRoot$-item certificate proves \code{B\_\LastName} in
+\code{Beyond.\LastModule}. For Theorem~\ref{thm:finite} see
+\code{through\_\LastName\_or\_\LastN} and \code{dStar\_through\_\LastN}.
+Use \code{strict\_classification\_iff} and
+\code{first\_strict\_failure\_after} for Corollaries~\ref{cor:strict}
+and~\ref{cor:firststrict}, the latter with $r=\LastD$. The theorem
+\code{\LastName\_positive} gives the simultaneous path bounds.
 To build and replay the research proofs, run in \code{lean/}
 {\small
 \begin{verbatim}
@@ -18,6 +18,7 @@ lake env leanchecker --fresh -v Research
 }
 
 \clearpage
+\subsection{Counting one exact layer}
 \paragraph{Counting in two stages.}
 For the first two certificates in Table~\ref{tab:more}, one can expand
 inclusion--exclusion at fixed numbers of pools or handle up to eight
@@ -26,7 +27,7 @@ certificates use six-bit item labels and check injectivity of each
 relabeling. At $n=34$, $496$ rows use the ordinary checker, $304$ use
 the following two-stage count and $166$ reuse earlier results.
 
-Split the list of positive pools into a prefix $R$ and a suffix $P$.
+For the $34$- and $37$-item checks split the list of positive pools into a prefix $R$ and a suffix $P$.
 Lean checks that pools in $P$ are pairwise disjoint and disjoint
 from every pool in $R$. After removing known good items, first
 process the pools in $P$. Starting with $F_0(i)=\binom{i}{d}$,
@@ -75,4 +76,13 @@ in~\eqref{eq:diff} is nonnegative by inclusion and less than
 $2^{w-1}$. Its low $w-1$ bits are therefore exact.
 The lemmas \code{choose\_step} and \code{Dynamic.prep\_count} in
 both \code{Scale} and \code{Scale.Range} justify the column arithmetic
-and repeated updates. All query sizes remain covered.
+and repeated updates.
+
+The first two roots in Table~\ref{tab:more} are \code{Longer.ten}
+and \code{Longer.eleven}, relative to the namespace \code{HHW}.
+The larger certificates start with \code{Scale.lean} at $n=34$.
+Later filenames include the population size, as in \code{Scale43.lean}.
+There \code{HHW.Scale.notSolvable\_43\_14\_40} excludes height $40$.
+The implication~\eqref{eq:endpoint} then gives \code{HHW.B\_fifteen}.
+To check the extended classification alone, run
+\code{lake build +Beyond.\LastModule}.

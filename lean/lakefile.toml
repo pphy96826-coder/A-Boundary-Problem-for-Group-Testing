@@ -42,6 +42,9 @@ name = "Consequences"
 name = "CoreProof"
 
 [[lean_lib]]
+name = "DistinguishedPair"
+
+[[lean_lib]]
 name = "Extension"
 
 [[lean_lib]]
@@ -87,6 +90,24 @@ name = "Multi"
 name = "Next"
 
 [[lean_lib]]
+name = "Odd27"
+
+[[lean_lib]]
+name = "Odd30"
+
+[[lean_lib]]
+name = "Odd8"
+
+[[lean_lib]]
+name = "Odd9"
+
+[[lean_lib]]
+name = "OddTri"
+
+[[lean_lib]]
+name = "OmittedCore"
+
+[[lean_lib]]
 name = "PairGraph"
 
 [[lean_lib]]
@@ -114,7 +135,43 @@ name = "Scale"
 name = "Scale37"
 
 [[lean_lib]]
+name = "Scale40"
+
+[[lean_lib]]
+name = "Scale43"
+
+[[lean_lib]]
+name = "ScaleKP"
+
+[[lean_lib]]
+name = "ShrinkPool"
+
+[[lean_lib]]
 name = "Single"
+
+[[lean_lib]]
+name = "Star"
+
+[[lean_lib]]
+name = "StarChain"
+
+[[lean_lib]]
+name = "StarDescent"
+
+[[lean_lib]]
+name = "StarExact"
+
+[[lean_lib]]
+name = "StarFourth"
+
+[[lean_lib]]
+name = "StarMatching"
+
+[[lean_lib]]
+name = "StarPath"
+
+[[lean_lib]]
+name = "StarThird"
 
 [[lean_lib]]
 name = "Synchronization"
@@ -132,7 +189,16 @@ name = "ThreeGood"
 name = "Triple"
 
 [[lean_lib]]
+name = "TwoClique"
+
+[[lean_lib]]
 name = "TwoGood"
+
+[[lean_lib]]
+name = "TwoMatching"
+
+[[lean_lib]]
+name = "TwoPeel"
 
 [[lean_lib]]
 name = "Upper"

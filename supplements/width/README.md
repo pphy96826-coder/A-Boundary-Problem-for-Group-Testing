@@ -18,11 +18,22 @@ The witnesses here each have **one four-item node in the entire tree** and
 all other tests have size at most three. Exactly 142,155 inputs reach that
 node in each tree. The input count describes these witnesses only.
 
-The pool-size bounds and node counts are independent computer-assisted
-results. They are outside the Lean kernel proof of the unrestricted results
-in the companion paper. The programs in this directory are self-contained,
-deterministic and single-threaded. No network access or Lean installation
-is needed.
+The [Lean witnesses](../../lean/Budget/JointFour.lean) certify the width-four
+upper bounds. The [width-three exclusion](../../lean/Budget/WidthThree.lean) also
+has a kernel proof. The [combined result](../../lean/Beyond/FullWidth.lean)
+gives both minimum widths. The programs here separately check the
+exclusion and the exact node counts of the supplied trees.
+The programs are self-contained and need no Lean installation.
+
+## Related results
+
+At $n=3d$ with $d\ge10$, a height of $3d-2$ requires and admits width
+three. The theorem [least_width_diagonal](../../lean/Budget/TripleRange.lean)
+and the [two sets of triple trees](triples) cover these parameters.
+For $n\ge3d$ with $n-d$ even, exactly fifteen points have unrestricted
+optimum equal to the singleton-and-pair cost. See [the classification](../../lean/Budget/WidthEven.lean)
+and [independent checks](even). For the corresponding question with
+$n\ge3d+4$ at either parity, see [the six exceptions](../shift).
 
 ## Earlier unrestricted results
 

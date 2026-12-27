@@ -34,8 +34,8 @@ usual $n-1$. A successful strategy exists exactly when one can delete
 vertices down to four, each time choosing a vertex whose current link
 graph has at most two connected components in its complement.
 In particular, if a saving is possible, it can be achieved using at
-most one pooled test per path. A six-item example with four good items
-shows why the same reduction to singleton openings fails there.
+most one pooled test per path. For every good count $g\ge4$, we construct instances where a saving
+requires a nonsingleton opening.
 \end{abstract}
 
 \section{The criterion}
@@ -275,43 +275,198 @@ each of $02$ and $1345$. Test $0$ to locate the first, then $35$
 and $45$ to locate the second.
 \end{proof}
 
+\section{A distinguished pair}
+
+Write $M(n,d)$ for the ordinary cost with exactly $d$ defectives.
+For $d\ge1$ let $B(d)$ be the last $n>d$ with $M(n,d)=n-1$.
+We use the boundary facts in~\cite{main}. Individual testing is
+optimal precisely for $d<n\le B(d)$ in the nontrivial range,
+$B(1)=3$, $B(d+1)-B(d)\in\{2,3\}$, and
+$M(B(d)+1,d)=B(d)-1$.
+
+Fix two labels $a,b$. Let $J(n,k)$ be the cost with $k$ defectives
+and the promise that $a$ or $b$ is good, possibly both. If $g=n-k$,
+this promise is equivalent to knowing that all $g$-sets outside $ab$
+test positive. Indeed the only negative $g$-set is the full good set.
+The example in Proposition~\ref{prop:four} is $J(6,2)$.
+
+\begin{theorem}\label{thm:pair}
+For $d\ge1$ and $n\ge d+3$,
+\[
+               J(n,d+1)=n-1\quad\Longleftrightarrow\quad n\le B(d)+2 .
+\]
+At $n=B(d)+3$ the cost is $n-2$. Testing $ab$ first attains this
+cost, and no singleton opening does.
+\end{theorem}
+
+\begin{proof}
+If $n>B(d)+2$, test $ab$. A negative answer leaves $n-2$ labels,
+solved in $n-3$ further tests. On a positive answer, test $a$ to
+find the unique defective in $ab$. The remaining problem has cost
+$M(n-2,d)\le n-4$.
+
+For $n\le B(d)+2$, induct on $n$ with $d$ fixed. At $n=d+3$
+the two possible good labels can be any pair meeting $ab$.
+In the complement graph, $a$ and $b$ are isolated and all other
+vertices form a clique. Apply Lemma~\ref{lem:two}.
+Above this base, answer any singleton negatively. If it is outside
+$ab$, induction applies. Otherwise the remaining cost is
+$M(n-1,d+1)=n-2$ since $B(d+1)\ge B(d)+2$.
+
+\clearpage
+Consider a pool of size at least two. We show that its positive
+branch costs at least $1+M(n-2,d)$. We use pair compression
+from~\cite[Section 2]{pairgraph}. Replacing a label $r$ by a pair
+costs one extra test when the compressed family is a full layer
+or has $r$ fixed good with all other labels forming a full layer.
+In either case the layer has at least two candidates here.
+The expansion replaces a defective $r$ by two defectives, and a
+good $r$ by one defective and one good item in either order.
+The exchange condition holds since two distinct $d$-sets containing
+$r$ allow us to exchange $r$ in the first for an item of the second
+outside the first. For a fixed good label it holds vacuously.
+
+If the test contains $ab$, let $r$ be a fixed good label appended
+to a full layer on the $n-2$ other items and expand it to $ab$.
+Otherwise choose a distinguished item missing from the pool and
+fix it good. The remaining $n-1$ items are unrestricted. Require a
+tested pair $xy$ to be positive. This is the expansion of one label
+in a full layer on $n-2$ items. Both expansions use $d$ defectives
+before expansion and give only legal positive outcomes.
+This proves the lower bound for the positive branch and closes
+the induction.
+
+Finally take $n=B(d)+3$. Every negative singleton branch again
+costs $n-2$, by the result just proved for an outside singleton
+and by $B(d+1)\ge B(d)+2$ for a distinguished one. This supplies
+a matching lower bound on the whole problem and rules out singleton
+openings at the optimum.
+\end{proof}
+
+\begin{corollary}\label{cor:all}
+For every $g\ge4$ there exists an instance with $g$ good items and
+at least two defectives admitting a pair opening of optimal cost
+$n-2$ but no optimal singleton opening. All prior positive pools,
+if any, have size $g$.
+\end{corollary}
+
+\begin{proof}
+Put $G_d=B(d)+1-d$. The ordinary problem at $n=B(d)+1$ has $G_d$
+good items and cost $n-2$. A negative singleton branch costs
+$M(n-1,d)=n-2$, so the observation in Section~4 gives a pair opening.
+Theorem~\ref{thm:pair} at $n=B(d)+3$ supplies the same property for
+$G_d+1$ good items with $d+1$ defectives. Since $G_1=3$ and
+$G_{d+1}-G_d\in\{1,2\}$, these two constructions cover all $g\ge4$.
+The ordinary construction with $d=1$ is never needed.
+\end{proof}
+
+\section{Families omitting sets with a common item}
+
+For any family $\mathcal P\subseteq\binom Vd$ of possible defective
+sets, let $C$ be the intersection of the excluded $d$-sets. In other
+words, $a\in C$ if fixing $a$ good leaves the full layer of $d$-sets
+on the remaining labels. The promise in Theorem~\ref{thm:pair}
+corresponds to excluding all defective sets containing $ab$.
+
+\begin{theorem}\label{thm:core}
+Let $d\ge2$, $n\ge d+2$, $C\ne\varnothing$ and suppose
+$h=T(\mathcal P)<M(n,d)$. Then
+\[
+       h=M(n-1,d)=M(n,d)-1 .
+\]
+If an optimal tree starts with $Q$, then for every $a\in C$
+the pool $Q\setm\{a\}$ is an optimal opening in the ordinary
+problem on $V\setm\{a\}$ with $d$ defectives.
+Moreover the following restrictions hold.
+\begin{enumerate}
+\item If $n>B(d)$, then
+\[
+    M(n-2,d)=M(n-1,d)=h,\qquad M(n,d)=M(n+1,d)=h+1 .
+\]
+Every optimal first pool has at least two items, and every optimal
+first pair avoids $C$.
+\item If $n\le B(d)$ and $|C|\ge2$, then $n=B(d)=B(d-1)+3$,
+and again no optimal tree starts with a singleton.
+\end{enumerate}
+\end{theorem}
+
+\clearpage
+\begin{proof}
+Fixing $a\in C$ good gives the lower bound $M(n-1,d)\le h$.
+Conversely $M(n,d)\le M(n-1,d)+1$, by testing a singleton and
+using monotonicity in the defective count~\cite{main}. Thus
+$h=M(n-1,d)=M(n,d)-1$, and deleting $a$ from all tests of the
+given tree produces an optimal ordinary tree.
+
+Suppose $n>B(d)$. The two-item bound
+\[
+              M(n,d)\le M(n-2,d)+1
+\]
+holds by~\cite{main} if $n-2>B(d)$. At $n=B(d)+1$ or $B(d)+2$
+it follows directly from $M(B(d)+1,d)=B(d)-1$ and the one-item
+bound. Applying the two-item bound at both $n$ and $n+1$, together
+with monotonicity in $n$, gives the displayed equalities in part~1.
+Thus no ordinary optimal opening at $n-1$ can have size at most one.
+Its negative branch alone would require $h$ tests. In particular
+$|Q\setm\{a\}|\ge2$ for every $a\in C$.
+
+Finally suppose $n\le B(d)$ and take distinct $a,b\in C$. Every
+candidate of the problem $J(n,d)$ lies in $\mathcal P$, so
+$J(n,d)\le h<n-1$. By Theorem~\ref{thm:pair},
+\[
+           B(d-1)+3\le n\le B(d)\le B(d-1)+3 .
+\]
+All three quantities coincide. A singleton opening at height $h=n-2$
+would also work for $J(n,d)$, contrary to Theorem~\ref{thm:pair}.
+\end{proof}
+
 \section{Verification}
 
 The \repo{} contains the Lean 4.33.1 proofs. From \code{lean/} run
 \begin{verbatim}
-lake build +ThreeExact +FourGood
+lake build +ThreeExact +FourGood +DistinguishedPair +OmittedCore
 \end{verbatim}
-The module \code{TwoGood} proves Lemma~\ref{lem:two}. The following
-declarations are in the namespace \code{HHW.ThreeExact}.
+
+The module \code{TwoGood} proves Lemma~\ref{lem:two}.
+The table gives declarations by module under \code{HHW}.
 
 \begin{center}
-\begin{tabular}{@{}ll@{}}
+\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-Declaration & Result \\
+Module & Declarations & Result \\
 \midrule
-\code{joint} & Lemma~\ref{lem:joint} for the two families used here \\
-\code{Strong2.lower} & Lemma~\ref{lem:mid} \\
-\code{stable} & Both statements of Lemma~\ref{lem:stable} \\
-\code{boundary\_iff}, \code{individual\_iff} & Theorem~\ref{thm:main} for arbitrary triple families \\
-\code{pools\_boundary}, \code{pools\_individual} & The specialization to known positive pools \\
+\code{ThreeExact} & \code{joint} & Lemma~\ref{lem:joint} as used here \\
+ & \code{Strong2.lower}, \code{stable} & Lemmas~\ref{lem:mid} and \ref{lem:stable} \\
+ & \code{boundary\_iff}, \code{individual\_iff} & Theorem~\ref{thm:main} \\
+ & \code{pools\_boundary}, \code{pools\_individual} & Positive pools \\
+\code{FourGood} & \code{optimal}, \code{no\_singleton} & Proposition~\ref{prop:four} \\
+\code{DistinguishedPair} & \code{individual\_iff}, \code{after}, \code{pools\_iff} & Theorem~\ref{thm:pair} and encoding \\
+ & \code{every\_good\_count}, \code{NeedsPool.optimal}, & Corollary~\ref{cor:all} \\
+ & \code{NeedsPool.no\_open} & \\
+\code{OmittedCore} & \code{gain}, \code{first}, \code{sparse\_profile}, & Theorem~\ref{thm:core} \\
+ & \code{sparse\_open}, \code{dense}, \code{no\_singleton} & \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The declarations \code{HHW.FourGood.optimal} and
-\code{HHW.FourGood.no\_singleton} verify Proposition~\ref{prop:four}.
-The deletion example, the counting extension and the observations
-about first pools of size at least three are proved here on paper. The bound
-on the number of pooled tests follows from the explicit strategy.
+The deletion example, the counting extension and the claim excluding
+larger openings in Proposition~\ref{prop:four} are proved here on paper.
+The bound on the number of pooled tests follows from the explicit strategy.
 
 \smallskip
 \noindent\small AI assistants contributed to the proofs, code and writing.
 This research draft makes no priority claim.
 
 \begin{thebibliography}{9}
+\bibitem{main}
+pphy96826-coder.
+\emph{A formally verified counterexample to the Hu--Hwang--Wang
+conjecture in adaptive group testing}. Main paper in the \repo{},
+section on the threshold recurrence.
 \bibitem{pairgraph}
 pphy96826-coder.
 \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/pairgraph/pairgraph.pdf}{\emph{Clique compression and the boundary for individual testing
-with known positive pairs}}. Companion paper, Section 3.
+with known positive pairs}}. Companion paper, Sections 2 and 3.
 \end{thebibliography}
 \end{document}

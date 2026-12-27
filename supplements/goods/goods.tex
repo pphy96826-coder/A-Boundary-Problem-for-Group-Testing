@@ -1,0 +1,754 @@
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=26mm,top=27mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{teal}{HTML}{075D65}
+\definecolor{slate}{HTML}{525B66}
+\hypersetup{
+  pdftitle={Pool size with a known number of good items and arbitrary prior information},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Pool sizes in adaptive group testing with a known number of defectives},
+  colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,bookmarksnumbered=true
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}Pool size under arbitrary prior information}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{slate!50}\leaders\hrule height\headrulewidth\hfill}}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newcommand{\F}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\code}[1]{\texttt{#1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\title{\bfseries\Large Pool size with a known number of good items\\[3pt]
+and arbitrary prior information}
+\author{pphy96826-coder}
+\date{}
+\begin{document}
+\maketitle\vspace{-1.4em}
+\begin{abstract}
+Consider adaptive noiseless OR testing where the possible defective
+sets form an arbitrary family of sets of a fixed size. With $g$ good
+items, limiting pools to $\max(1,g-1)$ items preserves optimal worst-case
+depth. The bound is sharp for every $g\ge3$ even if the prior information
+consists solely of positive pair tests. We give exact height formulas
+for a family witnessing sharpness. For $g=2$ the reduction identifies
+the problem with Aigner's vertex-query search for an unknown edge.
+We also give a reduction proving NP-completeness for every fixed
+$g\ge2$ under positive pair information, even when the status of
+each individual item is initially undetermined.
+\end{abstract}
+
+\section{Shortening a query}
+
+Let $U$ be a finite set of $n$ labels. Before testing, the good set
+$G$ is known to belong to a family $\F\subseteq\binom Ug$. The
+complement $U\setminus G$ consists of $d=n-g$ defectives. A pool
+$Q\subseteq U$ is \emph{negative} if $Q\subseteq G$ and \emph{positive}
+otherwise. A correct strategy is a binary decision tree identifying
+$G$ for every $G\in\F$. Height counts the maximum number of queries
+on feasible inputs. Width is the maximum pool size. A large test
+has at least three items.
+
+\begin{theorem}\label{thm:shorten}
+Every depth attainable on $\F$ is attainable at width at most
+$\max(1,g-1)$. More precisely, if a tree of height at most $h$
+and width at most $w\ge2$ uses on each path at most $b$ large tests
+and at most $z$ positive large tests, the same height bound is attainable
+with respective limits
+\[
+  \min\{w,\max(1,g-1)\}, \qquad
+  \min\{b,z+\lfloor(g-1)/3\rfloor\}, \qquad z
+  \qquad(g\ge1).
+\]
+When $g=0$ no query is needed.
+\end{theorem}
+
+Removing queries that have a predetermined answer already gives width
+$g$. The issue is whether a query that can certify the entire good
+set in a single negative answer can be shortened. We use the behavior
+of the candidates differing from that set by one exchange.
+
+\begin{lemma}\label{lem:two-rows}
+Let $Q$ have $g\ge2$ elements. For each $i\in Q$ put
+\[
+ X_i=\{x\in U\setminus Q:
+             (Q\setminus\{i\})\cup\{x\}\in\F\}.
+\]
+If the candidates giving a positive answer to $Q$ can be distinguished
+in $k$ further queries, at most one $i$ has $|X_i|>k$.
+\end{lemma}
+
+\begin{proof}
+Call the sets indexed by $X_i$ row $i$. A query contained in
+$Q\setminus\{i\}$ is negative throughout that row. Every other
+query has at most one negative candidate in the row. Thus a single
+row of size $t$ requires at least $t-1$ queries, by keeping a larger
+branch at each step.
+
+Suppose two rows both have size at least $k+1$. They are disjoint.
+For $k=0$ their union cannot be identified without a query.
+For $k\ge1$, a first query that leaves either row intact cannot
+succeed in the remaining $k-1$ queries. Otherwise its positive
+branch retains at least $k$ candidates in each row. Induction on
+$k$, applied to these two smaller rows, gives a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shorten}]
+Discard predetermined queries. At each node work on the remaining
+labels, removing all items already certified good in previous
+negative pools. Write $g'$ for the number of good items on these
+labels. A nonconstant query has size at most $g'$.
+
+Suppose a query $Q$ has size $g'\ge2$ and that $k$ queries remain
+after it. Apply Lemma~\ref{lem:two-rows} to the current family and
+choose $i\in Q$ with $|X_i|\le k$. Test $Q\setminus\{i\}$.
+The positive branch is contained in the former positive branch.
+The negative branch consists of at most the old candidate $Q$
+and the $|X_i|$ candidates in row $i$. Testing the members of
+$X_i$ individually resolves this branch in at most $k$ queries.
+The substitution adds no large test and does not increase the
+positive large count on either branch.
+
+Repeat on the subtrees. Each negative large test now removes at
+least three new good items and leaves at least one good item on
+the remaining labels. Thus at most $\lfloor(g-1)/3\rfloor$ such
+tests occur on any path. Adding the positive allowance proves the
+claim. A tree of finite height has some finite $w,b,z$, so the
+unconstrained conclusion follows as well.
+\end{proof}
+
+The Lean modules \code{ShrinkPool} and \code{Budget.JointTrim}
+verify this argument. In particular \code{shrink\_either\_capped}
+allows a choice between any two proposed deletions. The simultaneous
+bounds for arbitrary candidate families appear in
+\code{HHW.Budget.JointTree.effective}.
+
+\section{When the last unit of width is necessary}
+\label{sec:sharpwidth}
+
+The bound $g-1$ is attained for every $g\ge3$, even after a history
+consisting entirely of positive pair tests. We first give examples that
+use at most one test of size greater than two on each path. We then
+determine how small the examples in this family can be if only width
+is constrained.
+
+\subsection{A history of positive pairs}
+
+Fix integers $s\ge2$ and $a\ge0$. Take disjoint sets
+\[
+ Q=\{q_1,\ldots,q_s\},\qquad X=\{x_1,\ldots,x_a\},\qquad
+ Y_i=\{y_i,y'_i\}\quad(1\le i\le s).
+\]
+There are $n=3s+a$ items and $g=s+1$ of them are good, so
+$d=2s+a-1$. Partition the items outside $Q$ into the singletons
+$\{x_j\}$ and the pairs $Y_i$. Test every pair of items in different
+parts of this partition. Also test each $q_i$ with each member of $Y_i$.
+Suppose all these tests are positive.
+
+The possible good sets are exactly
+\[
+ A_j=Q\cup\{x_j\}\quad(1\le j\le a),\qquad
+ B_i=(Q\setminus\{q_i\})\cup Y_i\quad(1\le i\le s).
+\]
+Indeed, at least one good item lies outside $Q$, and all such good
+items belong to the same part. If that part is $\{x_j\}$, every item
+of $Q$ is good. If it is $Y_i$, then $q_i$ is defective and all the
+other $s+1$ available items must be good. Conversely, each displayed
+set gives the prescribed answers. All heights below count only tests
+after this history.
+
+Two facts govern every subsequent test. A pool contained in $Q$ is
+positive exactly on those $B_i$ for which it contains $q_i$. A pool
+meeting the complement of $Q$ is negative on at most one candidate,
+since each external item is good in exactly one candidate.
+
+\subsection{An exact formula with two budgets}
+
+Allow pools of size at most $w\ge1$. On each path, allow at most $b$
+tests of size greater than two, of which at most $z$ may be positive.
+Write
+\[
+ L=\min(w,2),\qquad
+ \beta=\begin{cases} b&\text{if }z\ge1,\\0&\text{if }z=0.\end{cases}
+\]
+
+\begin{theorem}\label{thm:sharpwidth-budgets}
+Suppose $a\ge s$. Height at most $h$ is feasible under these three
+restrictions if and only if $h\ge a$ and, with $t=h+1-a$,
+\[
+ s\le Lt+(w-L)\min(\beta,t).
+\]
+In particular, with only the width bound the minimum height is
+$a-1+\lceil s/w\rceil$.
+\end{theorem}
+
+\begin{proof}
+Delete tests with fixed answers. Give each $A_j$ weight $u$ and each
+$B_i$ weight one, where $u\ge1$. At a test within $Q$ follow the
+negative child, losing at most the pool size in weight. At any other
+test follow the positive child, losing at most $u$. The final leaf
+has weight at most $u$.
+
+With $u=w$, this gives $wa+s\le w(h+1)$, so $h\ge a$ and
+$s\le wt$. With $u=L$, a test of size at most two loses at most $L$.
+Each larger test can lose up to $w-L$ more. If $z=0$ such a test
+cannot occur, since its positive child would be feasible. Thus
+$La+s\le L(h+1)+(w-L)\beta$. Taking the smaller of the two bounds
+on $s$ gives the stated inequality.
+
+Conversely, split $Q$ into at most $t$ successive blocks. Allow the
+first $\min(\beta,t)$ blocks size at most $w$, and the others size at
+most $L$. The inequality ensures enough space. Test the nonempty
+blocks in order and stop at the first positive answer. A positive
+block leaves at most $s$ possible indices $i$ in the $B$ family.
+Testing individual $q_i$ identifies the index in at most $s-1\le a-1$
+further tests. If every block is negative, testing individual $x_j$
+identifies the surviving $A_j$ in at most $a-1$ tests. The scan has at
+most one positive answer, as required whenever $\beta>0$.
+\end{proof}
+
+At width $s=g-1$ the minimum height is $a$. At width $s-1=g-2$ it
+is $a+1$. Both heights are attained with $b=z=1$. At the smaller
+width, test $s-1$ members of $Q$ together and the last member by
+itself if necessary.
+
+\subsection{The exact width bound for every number of private items}
+
+For shorter lists of $A_j$, the number of leaves available after a
+positive answer becomes relevant. Define
+\[
+ C_w(h)=1+\sum_{i=0}^{h-1}\min(w,2^i),\qquad
+ R_w(k)=
+ \begin{cases}
+ 0& k=0,\\
+ C_w(k-1)& k\ge1.
+ \end{cases}
+\]
+Empty sums are zero. Here the width bound is the only restriction.
+
+\begin{theorem}\label{thm:sharpwidth-capacity}
+For any subfamily with $k$ candidates of type $A$ and $\ell$ of type
+$B$, a width-$w$ strategy of height at most $h$ exists if and only if
+\[
+ k\le h+1,\qquad R_w(k)+\ell\le C_w(h).
+\]
+For the full family with $a\ge1$, the criterion reduces to
+\begin{equation}\label{eq:sharpwidth-sum}
+ s\le\sum_{i=a-1}^{h-1}\min(w,2^i).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $m_h=\min(w,2^h)$. Then $C_w(h+1)=C_w(h)+m_h$ and
+$m_h\le C_w(h)\le 2^h$. The latter inequalities follow by induction
+from $m_0=C_w(0)=1$ and $m_{h+1}\le2m_h$.
+
+We prove the criterion by induction on the height. At height zero
+it says that at most one candidate remains. Suppose a strategy of
+height $h+1$ exists. If its first pool lies in $Q$, the positive
+child has at most $m_h$ candidates, by the width bound and the
+$2^h$ available leaves. All $k$ candidates of type $A$ go to the
+negative child. The induction hypothesis there gives both bounds.
+
+If the first pool meets the complement of $Q$, the positive child
+retains all but at most one candidate. Thus $k\le h+2$. Losing a
+candidate of type $B$ costs one unit of $R_w(k)+\ell$. Losing a
+candidate of type $A$ costs $R_w(k)-R_w(k-1)$, which is one for
+$k=1$ and $m_{k-2}$ for $k\ge2$. In all cases the loss is at most
+$m_h$. The induction hypothesis on the positive child proves necessity.
+
+For sufficiency, if $\ell=0$, individual tests of the private items
+suffice. Otherwise $R_w(k)+\ell\le C_w(h+1)$ forces $k\le h+1$.
+Choose $u=\min(\ell,m_h)$ remaining indices of type $B$ and test their
+$q_i$ together. A positive answer leaves $u\le C_w(h)$ candidates of
+type $B$ alone. A negative answer leaves $k$ candidates of type $A$
+and $\ell-u$ of type $B$. If $u=\ell$, use $R_w(k)\le C_w(h)$.
+Otherwise subtract $m_h$ from the assumed inequality. Both children
+therefore satisfy the criterion at height $h$.
+
+For the full family, set $k=a$ and $\ell=s$ and cancel the common
+terms. Since $s>0$, the sum in~\eqref{eq:sharpwidth-sum} already
+forces $h\ge a$.
+\end{proof}
+
+\begin{theorem}\label{thm:sharpwidth-gap}
+For $a\ge1$, unrestricted height at most $h$ is attainable while
+width $g-2$ fails at that height if and only if
+\[
+ h=a\qquad\text{and}\qquad s\le 2^{a-1}.
+\]
+In this case width $g-2$ costs exactly one extra test.
+\end{theorem}
+
+\begin{proof}
+At $h=a$ the sum in~\eqref{eq:sharpwidth-sum} is
+$\min(w,2^{a-1})$. At $h<a$ no width suffices. For $h>a$ there are
+at least two terms. If $2^{h-1}\le s-1$, the cap $s-1$ leaves every
+term unchanged from its unrestricted value. Otherwise the last term
+at this cap is $s-1$ and another contributes at least one. This also
+shows that height $a+1$ suffices whenever $s\le2^{a-1}$.
+\end{proof}
+
+Thus the shortest private list producing a gap in this family has
+$a=1+\lceil\log_2 s\rceil$. For example, take $s=8$ and $a=4$.
+With 28 items and nine good items, width eight admits four further
+tests, whereas width seven requires five.
+
+\paragraph{Formal verification.}
+The Lean namespace \code{HHW.Budget.WidthSharp} contains the
+history classification in \code{classify}, the budget criterion in
+\code{exact\_iff}, the width formula in \code{short\_iff}, and the
+gap criterion in \code{gap\_iff}. The subfamily bounds are proved in
+\code{Budget.WidthShort} as the two directions underlying
+\code{capacity\_iff}.
+
+\section{A binomial formula for simultaneous restrictions}
+\label{sec:greedywidth}
+
+We now allow arbitrary $a$, width $w\ge1$, total large-test budget $b$
+and positive large-test budget $z$ in the family of
+Section~\ref{sec:sharpwidth}. Here and below, a large test contains
+at least three items. For instance, if $b\ge1$ and $z=1$, the shortest
+private list that forces width $g-1$ has length
+$1+\lceil(g-1)/2\rceil$. Increasing $b$ alone cannot shorten it.
+
+\subsection{The formula}
+
+Write $x_+=\max(x,0)$. For nonnegative integers $h,b,z$, put
+\begin{align}
+ P(h,b,z)
+   &=\max(1,2h)+
+     \sum_{j=0}^{b-1}2(h-j-2)_+
+        \sum_{i=0}^{z-1}\binom ji,\label{eq:greedy-pure}\\
+ D(h,b,z)
+   &=\begin{cases}
+     \min(2,h+1),& bz=0,\\
+     P(h,b-1,z-1),& bz>0.
+   \end{cases}\label{eq:greedy-positive}
+\end{align}
+Thus $P$ counts how many candidates of type $B$ alone can be distinguished
+with no width bound. The quantity $D$ measures the largest useful
+positive block when $h$ further tests remain after the current test.
+
+\begin{theorem}\label{thm:greedy-explicit}
+For the full family, height at most $h$ is attainable with the three
+restrictions if and only if
+\begin{equation}\label{eq:greedy-sum}
+ s\ \le\ \mathbf{1}_{\{a=0\}}+
+ \sum_{j=0}^{h-\max(1,a)}
+    \min\bigl(w,D(h-1-j,(b-j)_+,z)\bigr).
+\end{equation}
+A negative upper limit makes the sum empty.
+\end{theorem}
+
+For $a\ge1$ each summand counts a block of $Q$ tested along the path
+of negative answers. The variable $j$ counts earlier blocks. When
+$a=0$, one candidate may be left untested. We prove that the indicated
+block sizes are optimal, even against strategies that interleave
+private probes with the core tests.
+
+\subsection{Why taking the largest useful block works}
+
+For fixed $w$ abbreviate $b'=(b-1)_+$ and $z'=(z-1)_+$, and write
+\[
+ U(b,z)=\begin{cases}\min(w,2)&bz=0,\\w&bz>0.\end{cases}
+\]
+Define $C(0,b,z)=1$ and, recursively,
+\begin{align*}
+ B(h,b,z)&=\min\bigl(U(b,z),C(h,b',z')\bigr),\\
+ C(h+1,b,z)&=C(h,b',z)+B(h,b,z).
+\end{align*}
+The function $B$ gives the size of the positive block, and $C$
+will be the capacity for candidates of type $B$ alone.
+For $k$ private candidates let
+\begin{align*}
+ F(k,0,b,z)&=\mathbf{1}_{\{k=0\}},\\
+ F(k,h+1,b,z)&=F(k,h,b',z)+
+            \mathbf{1}_{\{k\le h+1\}}B(h,b,z).
+\end{align*}
+In particular $F(0,h,b,z)=C(h,b,z)$, and $F(k,h,b,z)=0$ for
+$k\ge h+1$. Each function is nondecreasing in both budgets, as is
+seen by induction.
+
+\begin{lemma}\label{lem:greedy-exchange}
+Put $e_h=\min(w,2,h+1)$. We have
+\begin{align}
+ F(k,h,b,z)&\le F(k+1,h+1,b,z),\label{eq:private-exchange}\\
+ F(k,h,b,z)+e_h&\le F(k,h+1,b,z)
+       \quad\text{if }k\le h+1.\label{eq:pair-exchange}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For fixed budgets, $C$ increases strictly with height. This follows
+by induction, since the negative summand increases strictly and the
+positive summand cannot decrease. Hence $C(h,b,z)\ge h+1$,
+$B(h,b,z)\ge e_h$ and $B$ is nondecreasing in height. Moreover,
+\[
+ B(h+1,b,z)-B(h,b,z)\ \ge\ e_{h+1}-e_h .
+\]
+For $h\ge1$ the right side vanishes. For $h=0$ use $B(0,b,z)=e_0=1$.
+
+For~\eqref{eq:private-exchange}, use induction on $h$. The base case
+uses $B(0,b,z)=1$ when $k=0$. At the next step the indicators agree,
+the old terms compare by induction with budget $b'$, and the block
+sizes compare by monotonicity.
+
+For~\eqref{eq:pair-exchange}, the case $h=0$ follows from the same
+identity. In passing from $h$ to $h+1$ with $k\le h+1$, expand both
+sides at their first block. The old terms differ by at least $e_h$
+by induction at budget $b'$. The block sizes differ by at least
+$e_{h+1}-e_h$, giving the claim. For the remaining case $k=h+2$,
+the old capacity is zero and the new block has size at least $e_{h+1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:greedy-capacity}
+A subfamily of $k$ private candidates and $\ell$ candidates of type $B$
+is solvable in $h$ tests under the three restrictions if and only if
+\[
+ k\le h+1,\qquad \ell\le F(k,h,b,z).
+\]
+\end{lemma}
+
+\begin{proof}
+Induct on height. At height zero the conditions permit at most one
+candidate. Consider a strategy of height $h+1$. If its first test
+meets an external item, the positive child loses at most one candidate.
+If that candidate is private, use~\eqref{eq:private-exchange}.
+Otherwise use~\eqref{eq:pair-exchange} and $e_h\ge1$. We may increase
+the child's budgets to $b,z$ for this upper bound on capacity.
+
+For a first test within $Q$, the negative child retains all $k$ private
+candidates, so $k\le h+1$. If the test is small, at most $e_h$
+candidates go to the positive child, using also the single-leaf bound
+when $h=0$. Apply~\eqref{eq:pair-exchange} to the negative child.
+For a large test with both answers possible, $b,z$ are positive.
+The negative child retains at most $F(k,h,b',z)$ candidates of type
+$B$ and the positive child has at most $B(h,b,z)$. Their sum is the
+claimed bound. A test with a fixed answer can be deleted.
+
+Conversely, if $\ell=0$, individual probes of the private items suffice.
+Otherwise $k\le h+1$ at height $h+1$. Test
+$\min(\ell,B(h,b,z))$ core items corresponding to remaining $B$ indices.
+The positive child has capacity $C(h,b',z')$. The negative child
+needs to handle at most $F(k,h,b',z)$ candidates of type $B$ besides
+the $k$ private ones. Both follow by induction. If the pool has at
+most two items, the displayed child budgets may be smaller than the
+actual allowances, which only strengthens the construction.
+\end{proof}
+
+\subsection{Removing the recurrences}
+
+\begin{proof}[Proof of Theorem~\ref{thm:greedy-explicit}]
+Write $f(h)=\max(1,2h)$ and
+$W(j,z)=\sum_{i=0}^{z-1}\binom ji$. For $bz=0$,
+$P(h,b,z)=f(h)$. For positive budgets, Pascal's identity gives
+$W(j+1,z)=W(j,z)+W(j,z-1)$. Separate the $j=0$ term
+in~\eqref{eq:greedy-pure} and use
+$2f(h)-f(h+1)=2(h-1)_+$. In both budget cases this yields
+\[
+ P(h+1,b,z)=P(h,b',z)+D(h,b,z).
+\]
+The coefficient $W(j,z)$ counts the length-$j$ answer strings on
+which fewer than $z$ positives have been used.
+
+We claim that
+\[
+ \min(w,P(h,b,z))\le C(h,b,z)\le P(h,b,z),\qquad
+ B(h,b,z)=\min(w,D(h,b,z)).
+\]
+The bounds on $C$ hold at height zero. Given them at height $h$,
+the identity for $B$ follows by taking the minimum with $U(b,z)$
+in the positive child. When $bz=0$ use
+$\min(2,f(h))=\min(2,h+1)$. Adding the two children gives the next
+bounds for $C$, since
+$\min(w,x+y)\le\min(w,x)+\min(w,y)$. This proves the claim and
+also identifies $P$ as the capacity when width is unrestricted.
+
+For $a\ge1$, unroll the recursion for $F$ until only $a-1$ tests
+remain. In each block use the identity for $B$. For $a=0$ the same
+expansion goes to height zero with one additional candidate.
+Lemma~\ref{lem:greedy-capacity} now gives~\eqref{eq:greedy-sum}.
+\end{proof}
+
+\begin{theorem}\label{thm:greedy-gap}
+Let $a\ge1$. With budgets $b,z$ fixed, height at most $h$ is attainable
+at some width but fails at width $g-2$ if and only if
+\[
+ h=a,\qquad s\le D(a-1,b,z).
+\]
+The gap is then one test. In particular, for $s\ge3$ the criterion
+requires $b,z\ge1$ and becomes $h=a$ and
+$s\le P(a-1,b-1,z-1)$.
+\end{theorem}
+
+\begin{proof}
+At $h=a$ there is just one summand in~\eqref{eq:greedy-sum}. For
+$h<a$ there is none. For $h>a$ there are at least two, each at least
+one. If clipping any summand at $s-1$ changes its value, that summand
+and one other already contribute at least $s$. Thus width $s-1$
+suffices at every attainable height above $a$.
+\end{proof}
+
+If $b=1$ and $z\ge1$, or $z=1$ and $b\ge1$, the expression
+$P(a-1,b-1,z-1)$ equals $\max(1,2(a-1))$. Since $s\ge2$, this gives
+exactly the threshold $a\ge1+\lceil s/2\rceil$ at $h=a$.
+In the example $s=8$, a single positive large test requires $a\ge5$.
+With $b=z=2$ we have $P(3,1,1)=8$, so $a=4$ already suffices.
+
+\paragraph{Formal verification.}
+In \code{HHW.Budget.WidthSharp.Greedy}, the exchange inequalities
+are \code{shift} and \code{uncharged}. The recurrence criterion is
+\code{exact\_iff}. The explicit formula and threshold are
+\code{uniform\_iff}, \code{binomial\_gap} and \code{one\_positive\_iff}
+in \code{Budget.WidthBinomial}.
+
+\subsection{Application to a population with one defective}
+\label{sec:singlewidth}
+
+The capacity $P$ also answers an ordinary group-testing question with
+no prior test history. Suppose exactly one of $n$ items is defective.
+A pool of size at most $w$ selects at most $w$ candidate indices for
+its positive branch. Conversely, any such set of indices can be queried
+directly. Thus the pure $B$ search and the one-defective problem agree
+under the same budgets. In the reverse simulation, a query containing
+an external item separates at most one candidate on its negative
+branch. A singleton test of the corresponding index implements that
+partition with the answers reversed. It is uncharged, so the reversal
+cannot increase either large-test count. Fixed answers can be skipped.
+
+\begin{theorem}\label{thm:single-budget}
+At height $h$ the largest population with one defective that can be
+resolved under width $w$ and budgets $b,z$ is
+\[
+ 1+\sum_{j=0}^{h-1}\min\bigl(w,D(h-1-j,(b-j)_+,z)\bigr).
+\]
+Without a width restriction this equals $P(h,b,z)$. For $h\ge1$ set
+$m=\min(b,h-1)$ and $W(m,r)=\sum_{i=0}^{r-1}\binom mi$. Then
+\begin{equation}\label{eq:single-two-sums}
+ P(h,b,z)=2\bigl(W(m,z+2)+(h-1-m)W(m,z+1)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The simulation and Theorem~\ref{thm:greedy-explicit} with $a=0$
+give the first formula. Populations of size one need no tests.
+Taking $w$ large enough gives~\eqref{eq:greedy-pure}.
+For~\eqref{eq:single-two-sums}, use induction on $h$.
+When $h=1$ both sides equal two. If $b=0$ or $z=0$ the right side
+is $2h$. Otherwise,
+\[
+ P(h+1,b,z)=P(h,b-1,z)+P(h,b-1,z-1).
+\]
+The row index for the two terms on the right is $\min(b-1,h-1)$,
+one less than the row index on the left. The factor multiplying the
+second partial sum is unchanged. Pascal's identity applied to each
+pair of partial sums gives the result.
+\end{proof}
+
+With $b\ge h-1$ and $h\ge1$, the capacity is $2W(h-1,z+2)$.
+In particular, allowing just one positive large test gives
+$h^2-h+2$ items. With $z\ge b$ the capacity for every $h\ge0$ is
+\[
+ 2^{\min(b,h)}\max\bigl(1,2(h-b)\bigr).
+\]
+For each choice of budgets a single decision tree achieves the stated
+capacity.
+
+The corresponding declarations in \code{Budget.WidthSingle} include
+\code{Joint.single\_explicit}, \code{Joint.single\_two\_sums},
+\code{Joint.single\_quadratic} and \code{Solvable.single\_total}.
+
+\section{Exact depth with two good items}\label{sec:twopeel}
+
+With two good items, Theorem~\ref{thm:shorten} reduces OR testing
+to singleton queries. A singleton is negative precisely when it
+is an endpoint of the unknown good pair. This is the vertex-query
+problem of Aigner~\cite{aigner}, who proved NP-completeness.
+We include a proof to give explicit formulas for the reduction and
+its extension to larger good counts.
+
+Let $H$ be a simple graph on $n\ge2$ labels. Its edges are precisely
+the possible good pairs. Write $T(H)$ for the minimum worst-case
+depth, with $T(H)=0$ when there is at most one edge.
+
+\begin{theorem}\label{thm:twopeel}
+For $1\le r\le n$ the following conditions are equivalent.
+\begin{enumerate}
+\item $T(H)\le n-r$.
+\item One can delete vertices until $r$ remain, deleting at each stage
+a vertex of degree at most $m-r$ in the current $m$-vertex graph.
+The final graph has at most one edge.
+\item In the complement graph one can start with $r$ vertices
+inducing all but at most one of the possible edges, then add the
+remaining vertices one at a time, each having at least $r-1$
+neighbors already present.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Use the reduction to singleton tests for two good items.
+With $m$ vertices left, a positive singleton answer at $x$ deletes $x$.
+A negative answer leaves the other good item among the $\deg(x)$
+neighbors of $x$. If feasible, this branch costs exactly $\deg(x)-1$
+further tests, since an informative test can isolate at most one
+neighbor on its negative branch. Thus with $m-r>0$ tests available
+the degree must be at most $m-r$. Following positive answers gives
+the deletion order. Once at most one edge remains we can finish by
+arbitrary deletions. Conversely, follow the order and switch to
+searching the current neighbors at the first negative answer.
+The degree bounds give the required depth. Reversing the order gives
+the last equivalence since $m-1-\deg(x)\ge r-1$.
+\end{proof}
+
+For a fixed seed, adding an eligible vertex never disqualifies another.
+Maintaining neighbor counts takes $O(n^2)$ time per seed, so enumerating
+all $\binom nr$ seeds gives a polynomial algorithm for fixed $r$.
+At $r=2$ growth reaches exactly the components meeting the seed.
+Thus $T(H)=n-1$ precisely when the complement has at least three
+components.
+
+\begin{theorem}\label{thm:twoclique}
+For any graph $G$ on $v\ge2$ vertices with clique number $\omega(G)$,
+the disjoint union $H=\overline G\sqcup K_v\sqcup K_2$ satisfies
+\[
+                         T(H)=2v-1-\omega(G).
+\]
+Deciding $T(H)\le h$ given $H$ and $h$ is NP-complete.
+\end{theorem}
+
+\begin{proof}
+Delete the $v-\omega(G)$ original vertices outside a maximum clique
+of $G$, then delete $v-1$ vertices of $K_v$. In the first phase every
+degree is at most $v-1$ and at least $v$ tests remain before each
+deletion. In the second phase the degree equals the remaining budget.
+Only the edge of $K_2$ remains. This proves the upper bound.
+
+Conversely, after $h=T(H)$ deletions at least $2v+2-h-1$ vertices
+form an independent set in $H$, by discarding one endpoint if a last
+edge remains. At most two come from the auxiliary cliques and the rest
+form a clique in $G$. This proves the formula.
+
+A deletion order is a polynomial certificate. For hardness, reduce
+\textsc{Clique}~\cite{karp} by taking $h=2v-1-k$ for target clique
+size $k$. The construction takes polynomial time.
+\end{proof}
+
+\paragraph{Verification.}
+Under \texttt{HHW}, Lean verifies the singleton reduction in
+\texttt{Budget.singletons\_of\_two}, the criteria in \texttt{TwoPeel}
+and the reduction identity in \texttt{TwoClique} via the declarations
+\texttt{decision\_iff} and \texttt{exact\_height}. The complexity
+arguments are on paper.
+
+\section{Fixed good counts and known positive pairs}\label{sec:fixedgood}
+
+For a fixed $g\ge2$, suppose that the available prior information
+consists only of pairs known to contain at least one defective.
+The graph $L$ joining pairs \emph{not} declared positive then has
+exactly the $g$-cliques as its possible good sets.
+
+\begin{theorem}\label{thm:fixedgood}
+For every fixed $g\ge2$, deciding whether $h$ tests suffice in this
+model is NP-complete. This remains true if $g-2$ labels are good
+in every feasible input.
+\end{theorem}
+
+\begin{proof}
+For membership in NP, list the at most $\binom ng$ possible good sets.
+After removing tests with a predetermined answer, every internal node
+has two feasible children. A tree therefore has at most $\binom ng$
+leaves. For fixed $g$ the tree and its answers on all candidates can
+be checked in polynomial time.
+
+Write $\tau(F)$ for the minimum vertex cover size of a graph $F$,
+and $\Delta(F)$ for its maximum degree. Adjoin $b$ disjoint isolated
+edges to $F$ to obtain $H$, with $b\ge\max\{1,\Delta(F)\}$. Then
+\[
+                         T(H)=\tau(F)+b-1 .
+\]
+Indeed, a successful deletion order leaves at most one edge, so one
+more deletion gives a vertex cover of $H$, of size at least
+$\tau(F)+b$. Conversely first delete a minimum vertex cover of $F$.
+Before each such deletion at least $b$ tests remain and the degree is
+at most $b$. Delete one endpoint of each of $b-1$ isolated edges and
+apply Theorem~\ref{thm:twopeel}.
+
+Start from a vertex cover instance $(F,k)$ with $m$ edges.
+This problem is NP-hard by the equivalence of a vertex cover in $F$
+and a clique on the complementary set of vertices in $\overline F$.
+Replace each edge $uv$ by a path $u x y v$ with two fresh internal
+vertices. The resulting graph $F'$ has no triangles and satisfies
+\[
+                           \tau(F')=\tau(F)+m .
+\]
+A cover of $F$ extends by selecting one internal vertex per path.
+Conversely every cover of $F'$ includes at least one internal vertex
+per path, and includes both whenever it omits both endpoints.
+For each such uncovered original edge, add one endpoint to the
+selected original vertices. This gives a cover of $F$ of size at
+most the starting size minus $m$.
+
+Apply the isolated-edge construction to $F'$ with
+$b=\max\{1,\Delta(F')\}$. The graph $H$ is still triangle-free and
+has at least one edge. Form $L$ by adjoining $g-2$ universal vertices
+to $H$, and specify the nonedges of $L$ as known positive pairs.
+Every $g$-clique uses every new vertex and exactly one edge of $H$.
+Since all new vertices are known good, deleting them from every query
+preserves the answers. The optimum is therefore exactly
+$\tau(F)+m+b-1$. Taking $h=k+m+b-1$ completes the reduction.
+\end{proof}
+
+\paragraph{No initially determined labels.}
+The same hardness statement holds if every label occurs in some
+possible good set and is omitted from another. Delete isolated
+vertices of the vertex cover input, subdivide as above, and take
+$b\ge\max\{2,\Delta(F')\}$. Now $H$ has no isolated vertex and at
+least two isolated edges. For every edge $e$ of $H$, add $g-2$
+new vertices private to $e$, completing $e$ to a $g$-clique and
+adding no other edges. For $g>2$, triangle-freeness of $H$ forces
+every $g$-clique to contain a private vertex. Its closed neighborhood
+is exactly the clique corresponding to its edge. At $g=2$ the
+correspondence is immediate. All labels have uncertain status.
+
+To simulate a query on the new labels in the old instance, replace
+each private vertex in the pool by the two endpoints of its edge.
+The private vertex is good exactly when both endpoints are good,
+so the answer is unchanged. Queries on the old labels also work
+unchanged in the new instance. This gives equality of the depths,
+and hence the asserted restriction of the reduction.
+
+\paragraph{Scope and verification.}
+The isolated-edge identity is verified by the Lean theorem
+\code{HHW.TwoMatching.exact\_height}. The subdivision argument and
+the reductions for fixed $g$ are proved on paper. The statements
+concern arbitrary prior information or the indicated histories,
+and make no complexity claim for the initial complete family
+$\binom Ug$. The source is in the
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}.
+From its \code{lean/} directory run \code{lake build +Research +Audit}.
+This draft has not been peer reviewed. AI assistants contributed
+to the proofs, software and exposition.
+
+\begin{thebibliography}{9}
+\bibitem{aigner} M.~Aigner.
+\href{https://doi.org/10.1002/jgt.3190120106}{Searching for an edge in a graph}.
+\emph{J. Graph Theory} \textbf{12} (1988), 45--57.
+\bibitem{karp} R.~M. Karp.
+\href{https://www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf}{Reducibility among combinatorial problems}.
+In R.~E. Miller and J.~W. Thatcher (eds.), \emph{Complexity of
+Computer Computations}, Plenum Press, New York, 1972, pp.~85--103.
+\end{thebibliography}
+\end{document}

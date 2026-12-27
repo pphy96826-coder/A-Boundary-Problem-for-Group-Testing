@@ -1,0 +1,790 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={One more large test than defectives in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={An integer criterion and exact translations for the minimax cost},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}One more large test than defectives}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\poolset}{\mathcal R}
+\newcommand{\ind}{\mathbf 1}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries One more large test than defectives\\[2pt]in adaptive group testing}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+An adaptive procedure must identify exactly $d$ defective items among
+$n$ by noiseless OR tests. At most $d+1$ tests on each feasible path
+may contain three or more items. We give an exact integer criterion
+for the minimum worst-case cost when $n\ge128(d+1)^4$. The cost
+obeys an affine translation law. With three defectives a single
+ceiling misses one residue class modulo $62$. The proof tracks
+how many items each positive pool can contribute to the last large
+test. We verify the criterion, the translation and the small-count
+formulas in Lean.
+\end{abstract}
+
+\section{An exact criterion}
+
+A test reports whether its pool meets the unknown defective set.
+Write $M_b(n,d)$ for the minimum worst-case number of tests under a
+limit of $b$ \emph{large} tests, each on at least three distinct items,
+on every feasible path. Either answer consumes one unit of the limit.
+Singletons and pairs cost one test each and consume none of the limit.
+All tests may depend on the previous answers.
+
+For $i\ge1$, let $B_{i-1}(i)$ be the largest population on which
+individual testing is optimal with $i$ defectives and $i-1$ large
+tests. Put
+\[
+  \gamma_i=3i-B_{i-1}(i),\qquad G_i=\sum_{j=1}^i\gamma_j,\qquad G_0=0.
+\]
+These are finite constants determined by instances of at most $3i$
+items~\cite{budget}. Given a nonnegative integer trial height $h$, set
+\begin{equation}\label{eq:trial}
+\begin{aligned}
+ J&=n+3d-2h, & Y_d&=2h,\\
+ K_i&=J+3-\fl{\frac{Y_i+G_i-2}{i}},&
+ Y_{i-1}&=Y_i-2-K_i && (i=d,\ldots,1),\\
+ \ell&=2-Y_0,& Z&=2h-2d-2-d\ell .
+\end{aligned}
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For $d\ge1$ and $n\ge128(d+1)^4$,
+\[
+ \boxed{\quad M_{d+1}(n,d)\le h\quad\Longleftrightarrow\quad Z\ge d-1.\quad}
+\]
+\end{theorem}
+The criterion uses $d$ integer divisions once the constants are
+known. All quantities are signed integers and each division rounds
+down, including for a negative numerator. Section~\ref{sec:translate} gives explicit formulas for
+$d=1,2,3$ with smaller population thresholds.
+
+\section{The last large test}\label{sec:last}
+
+A \emph{mark} is a set known to contain a defective. We use disjoint
+marks $\poolset$, with $m=|\poolset|$ and total size $w$. A state has
+$v$ items, $m+i$ defectives, remaining height $T$, and
+\[
+               j=v+m+3i-2T,\qquad y=2T-w .
+\]
+Thus $i$ is the number of defectives in excess of one per mark.
+We use the following consequences of the critical-budget results
+in~\cite{critical}. Throughout, $m+i\le d$.
+\begin{itemize}
+\item If $i\ge1$, $j\ge5d+6$, all marks have size at least two and
+at most $i$ large tests remain, feasibility requires
+\begin{equation}\label{eq:critical}
+                    y+G_i\ge i(j+1).
+\end{equation}
+Indeed $v\ge 2T+2d+6$ follows from the score bound, so the
+hypotheses of the lower bound in~\cite[Section 3]{critical} hold.
+\item If $i\ge1$, all marks have size at least four and
+$v-w\ge3d(d+1)+3$, inequality~\eqref{eq:critical} suffices for
+a strategy with $i$ large tests. This follows by rearranging
+the marked formula in~\cite[Theorem 1.2]{critical}.
+\item If $i=0$ and no large tests remain, then $2T\ge w$ is
+necessary for sizes at least two and sufficient for sizes at least
+four~\cite[Sections 3--4]{critical}.
+\end{itemize}
+
+We now take $i=0$. Each mark contains exactly one defective and all
+other items are good. For an integer $a$ define
+\[
+ C_a(\poolset)=\sum_{A\in\poolset}(|A|-a)_+,\qquad x_+=\max(0,x).
+\]
+When a query tests some members of a mark, call this subset the
+\emph{prefix} and its complement in the mark the \emph{tail}.
+
+\begin{lemma}\label{lem:prefix}
+Suppose all marks have size at least two. In addition to their
+positivity we know that the union of specified prefixes is positive.
+Suppose only singletons and pairs are allowed, with height $H$.
+If $z=w-2H\ge4$, at most one mark can have a nonempty prefix and
+a tail of size at most $z$.
+\end{lemma}
+\begin{proof}
+Restrict the defective of one such mark to its prefix of size $r>0$
+and let $u$ be its tail size. This gives independent marks.
+If $r=1$, remove the determined defective. The third fact above gives
+\begin{equation}\label{eq:prefix}
+                     z\le u+\ind_{\{r=1\}}.
+\end{equation}
+In particular every mark with a nonempty prefix has size at least $z$.
+
+Suppose two marks have the stated property. A small query containing
+either specified prefix would be answered positively on the
+corresponding restriction. Inequality~\eqref{eq:prefix} at height
+$H-1$ would then give $z+2\le u+1\le z+1$. Thus both specified
+prefixes have untested members. Answer negatively and delete the
+tested items, with the following two exceptions. If the query touches
+a two-item mark, fix a tested endpoint defective and remove that
+mark. If it tests two members of a marked triple, require the tested
+pair to be positive and replace the triple by this pair. In both
+exceptions take the positive answer and retain the prefix condition
+on the surviving marks. Neither exception alters either specified
+mark, since both have size at least four. The new total marked size
+drops by at most two, so $z$ cannot decrease. Each specified prefix
+remains nonempty and its tail cannot grow. At height zero the
+restriction used in~\eqref{eq:prefix} still leaves the other mark
+undetermined, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:last}
+With one large test available, all marks of size at least two and
+$\lambda=w-2T+2\ge4$, feasibility requires
+\begin{equation}\label{eq:capacity}
+                    \lambda\le 1+C_{\lambda+1}(\poolset).
+\end{equation}
+Conversely, suppose $\ell\ge4$, every mark has size at least
+$\ell+2m+6$, $(m+1)\ell+m-1\le w$, and $w+2\le 2T+\ell$.
+Then one large test suffices together with singletons and pairs.
+\end{lemma}
+\begin{proof}
+Use the small-query replies just described until the large test.
+They do not increase the capacity in~\eqref{eq:capacity}, since
+$\lambda$ cannot decrease and each remaining mark can only shrink.
+Some large test is necessary because $2T<w$. Update $T,w,\lambda$
+to the values just before this test. For its positive branch apply
+Lemma~\ref{lem:prefix} at height $T-1$ with $z=\lambda$.
+By~\eqref{eq:prefix}, every touched group leaves at least
+$\lambda-1$ untested items. The negative branch is feasible and
+requires at least $\lambda$ items to have been tested, by the
+independent-mark bound on the tails. All but one mark can
+contribute at most $(|A|-\lambda-1)_+$ tested items. The possible
+exception contributes at most one more, by~\eqref{eq:prefix}.
+This proves the necessity.
+
+For sufficiency, leave a tail of size $\ell$ in one distinguished
+mark and size $\ell+1$ in each other mark. Test the union of all
+prefixes. On a negative answer the tails have total size
+$m\ell+m-1\le w-\ell\le2(T-1)$, so the independent strategy finishes.
+
+On a positive answer let $H=T-1$ and keep $w\le2H+\ell$. Empty the
+ordinary prefixes in turn along negative answers. While an ordinary
+prefix has at least three items, test two of them. A negative answer
+deletes both. On a positive answer one singleton resolves this mark
+in two tests altogether. Its current size is at least $\ell+4$,
+so the independent strategy finishes all other marks in time.
+
+For a prefix with one or two items, test one of them, $x$, with
+a distinguished prefix item $y$. A negative deletes both. On a
+positive answer test $y$ with another member of the distinguished
+mark. If negative, $x$ is defective. Two tests have then resolved
+an entire mark of size at least $\ell+2$ and deleted two other
+items. If positive, use a singleton to identify the distinguished
+defective. Three tests have resolved a mark of size at least
+$\ell+6$. Both outcomes leave enough height for the independent
+strategy. At most two distinguished prefix items per ordinary mark
+are lost along negative answers. If all ordinary prefixes are
+exhausted, the distinguished defective lies in its surviving prefix,
+still of size at least four. Discard its tail of size $\ell$ and finish.
+\end{proof}
+
+\section{Certifying a trial}\label{sec:trial}
+
+For a trial in~\eqref{eq:trial}, set
+\[
+ b=\fl{3J/5},\qquad c=\fl{(J-16d-12)/2},\qquad a=\min(\ell,c).
+\]
+The parameter $a$ keeps each contribution to the lower bound
+nonnegative near a failing trial. Call a trial \emph{admissible} if
+$J\ge5d+6$, $a\ge4$, $n\le J+dc$, and for every $1\le i\le d$,
+\begin{equation}\label{eq:checks}
+\begin{aligned}
+ K_i&\ge a+2d+6, & J-K_i&\ge5d+6,\\
+ Y_i+J-K_i-d-2i&\ge3d(d+1)+3, &
+ Y_i+b+G_i&<i(J+1)+2,\\
+ K_i&\le b &&(i\ge2).
+\end{aligned}
+\end{equation}
+Since $Z\ge d-1$ means $n\ge J+d\ell+1$, the condition $n\le J+dc$
+makes $a=\ell$ for every passing admissible trial.
+
+\begin{proposition}\label{prop:trial}
+For any admissible trial with $d\ge1$, the equivalence of
+Theorem~\ref{thm:main} holds.
+\end{proposition}
+\begin{proof}
+Suppose first that the trial passes. Test disjoint pools of sizes
+$K_d,K_{d-1},\ldots,K_1$ until a negative answer or until all $d$
+are positive. At stage $i$, before testing $K_i$, we have
+$m=d-i$, $v=n$, $T=h-m$, $j=J$, $y=Y_i$. Indeed a positive answer
+marks the whole pool, keeps $j$ fixed and subtracts $2+K_i$ from $y$.
+There are at least $3d(d+1)+3$ free items left after reserving the
+next pool by~\eqref{eq:checks}. If the answer is negative, there
+are $i$ large tests left. The definition of $K_i$ gives
+\begin{equation}\label{eq:floor}
+       i(J-K_i+3)\le Y_i+G_i-2<i(J-K_i+4).
+\end{equation}
+The left inequality is precisely~\eqref{eq:critical} with the new
+score $J-K_i+2$ and new surplus $Y_i-2$. It supplies the required
+strategy. If all answers are positive, $m=d$ and $w=2h-2d-2+\ell$.
+The passing condition gives $w\ge(d+1)\ell+d-1$.
+Lemma~\ref{lem:last} finishes the construction with one large test.
+
+For necessity, follow a tree of height at most $h$. At stage $i$
+there are $m+i\le d$ defectives, at most $i+1$ large tests remaining,
+and disjoint marks of size at least two. For the current $T,v,w$
+write $\delta=Y_i-y$. Maintain
+\begin{equation}\label{eq:invariant}
+\begin{aligned}
+   j&\ge J,\qquad \delta\ge0,\\
+   |A|&\le b+\delta &&(A\in\poolset,\ i>0),\\
+   C_{a+1+\delta}(\poolset)&\le 2h-Y_i-(d-i)(a+3).
+\end{aligned}
+\end{equation}
+Initially $\poolset$ is empty and the last line reads $0\le0$.
+While $i>0$, the score bound gives $v\ge2T+2d+6$. In particular
+there are enough good items to follow the small-query replies of
+Lemma~\ref{lem:prefix}. These replies preserve $i$, lower both
+$v+m$ and $w$ by at most two, and keep or shrink every surviving
+mark. Thus $j,\delta$ cannot decrease and~\eqref{eq:invariant}
+persists. A leaf is impossible, since one can choose a defective
+per mark and then vary the $i$ additional defectives.
+
+If a large test touches a mark $A$, fix a tested member of $A$
+defective. Take the positive answer, remove this item and release
+the rest of $A$. This leaves $i$ excess defectives and at most $i$
+large tests at unchanged score $j$. By~\eqref{eq:critical},
+\[
+ i(J+1)\le y-2+|A|+G_i\le Y_i-2+b+G_i,
+\]
+contrary to~\eqref{eq:checks}. Thus the large test uses $q$ free
+items. If $q<K_i$, its negative answer gives a state of score at
+least $J-K_i+3\ge5d+6$ and at most $i$ large tests. It is feasible
+by this score bound. Now~\eqref{eq:critical} would give
+$i(J-K_i+4)\le Y_i-2+G_i$, against~\eqref{eq:floor}.
+
+Give the positive answer and add a mark of size $q\ge K_i$.
+The index decreases to $i-1$ and the new discrepancy is
+$\delta'=\delta+q-K_i$. For $i\ge2$ the new mark satisfies
+$q\le b+\delta'$ by~\eqref{eq:checks}. Its contribution to the
+capacity is at most $K_i-a-1$, exactly the increase on the right
+of~\eqref{eq:invariant}. Old contributions do not increase.
+Thus the invariant holds until $i=0$.
+
+At that point $\lambda=2-y=\ell+\delta$. Lemma~\ref{lem:last}
+and~\eqref{eq:invariant} give
+\[
+ \ell\le\lambda\le1+C_{a+1+\delta}(\poolset)
+ \le1+2h-Y_0-d(a+3)=n-J-da+\ell-1.
+\]
+This forces $n\ge J+da+1$. Since $n\le J+dc$, we have $a=\ell$
+and $Z\ge d-1$.
+\end{proof}
+
+\section{A sufficient population}\label{sec:size}
+
+We check admissibility only at the first passing height and the
+preceding integer. The elementary estimate $0\le G_i\le i^2$
+follows from the finite boundary bounds in~\cite{budget}.
+
+\begin{lemma}\label{lem:jump}
+If $n\ge d^2$, $d\ge1$, the first passing nonnegative height $h_*$ is
+positive. At $h_*$ and $h_*-1$ we have $|Z|\le10d^3$.
+\end{lemma}
+\begin{proof}
+At height zero, $J\ge d^2$ and $Y_d=0$. Inductively
+$Y_i\le0$ gives $K_i\ge0$ and $Y_{i-1}\le0$. Thus the trial fails.
+An increase in $h$ decreases $J$ and increases each $Y_i$, by
+descending induction. Hence $Z$ increases by at least two per step,
+so $h_*$ exists.
+
+Let $R_i$ be the remainder of $Y_i+G_i-2$ modulo $i$ in $[0,i-1]$,
+and write $E_i=G_i-2-R_i$. The recurrence gives
+\begin{equation}\label{eq:rec}
+             iY_{i-1}=(i+1)Y_i-i(J+5)+E_i .
+\end{equation}
+For a unit increase of $h$, $\Delta E_i\le i$ and $\Delta J=-2$.
+Consequently
+\[
+ i\Delta Y_{i-1}\le(i+1)\Delta Y_i+3i,\qquad
+ \Delta Y_0\le2(d+1)+3d(d+1)/2\le2(d+1)^2 .
+\]
+Thus $\Delta Z\le2+2d(d+1)^2$. At the crossing the lower value
+is at most $d-2$ and the upper value at least $d-1$. Substitution
+gives the stated bounds.
+\end{proof}
+
+\begin{lemma}\label{lem:ample}
+If $d\ge1$, $n\ge128(d+1)^4$ and $|Z|\le10d^3$, the trial is
+admissible.
+\end{lemma}
+\begin{proof}
+Set $A=d+1$, $M=dA+1$. Keep track of the integer
+\[
+ D_i=2(i+1)Y_i-4+2\ell-i(i+1)(J+5).
+\]
+We have $D_0=0$ and $D_i-D_{i-1}=-2E_i$. Since $|E_i|\le2i^2$,
+\begin{equation}\label{eq:error}
+                     |D_i|\le4i^3 .
+\end{equation}
+At the top of the recurrence, substituting first $Z$ and then $n$
+gives two useful identities,
+\begin{align}
+ D_d &= 2AZ+2M\ell-dAJ+3d-d^2, \label{eq:top1}\\
+ A\big((d+2)J-2n\big)&=2\ell+dA-4-D_d . \label{eq:top2}
+\end{align}
+In particular $|2M\ell-dAJ|\le40MA^2$. If $J<128A^3$, then
+$2\ell\le128A^3+40A^2$. Substituting this in
+$n=J-d+2+d\ell+Z$ gives
+\[
+ 2n\le128(d+2)A^3+40dA^2+20d^3-2d+4<256A^4,
+\]
+a contradiction. Therefore $J\ge128A^3$, and $2/3\le dA/M<1$
+gives
+\begin{equation}\label{eq:ell}
+          3\ell\ge J-60A^2,\qquad 2\ell\le J+40A^2 .
+\end{equation}
+
+Identity~\eqref{eq:top2} controls the truncation $a=\min(\ell,c)$. From~\eqref{eq:error} and~\eqref{eq:ell},
+\[
+ A\big((d+2)J-2n\big)
+ \ge \tfrac23 J-40A^2+dA-4-4d^3
+ \ge A d(16d+13).
+\]
+As $2c\ge J-16d-13$, this implies $n\le J+dc$.
+The same lower bound on $J$ gives $a\ge4$ and $J\ge5d+6$.
+
+For $p=i(i+1)$, equations~\eqref{eq:trial} and~\eqref{eq:rec} give
+\[
+       p(2K_i-J)=2\ell+p-4-D_i-2(i+1)E_i .
+\]
+The last four terms after $2\ell$ have combined magnitude at most
+$12ip$, by~\eqref{eq:error}. Hence
+\begin{equation}\label{eq:k}
+ J-12d\le2K_i\le J+\ell+12d,\quad
+ 2K_1\ge J+\ell-12,\quad
+ 6K_i\le3J+\ell+36d\quad(i\ge2).
+\end{equation}
+In particular $K_i\ge a+2d+6$ from $a\le c$.
+
+For completeness, $J\ge128A^3\ge256A^2$ gives
+\[
+ J-K_i\ge J/4-10A^2-6d\ge32A^2.
+\]
+By~\eqref{eq:floor}, $Y_i\ge i(J-K_i+3)-G_i+2>0$, proving
+the free-space inequality of~\eqref{eq:checks}.
+For $i=1$, $K_1-3\ge2J/3-10A^2-9\ge b$.
+For $i\ge2$, $i(K_i-3)\ge J-12d-6\ge b$.
+The right inequality of~\eqref{eq:floor} now gives
+$Y_i+b+G_i<i(J+1)+2$. Finally, when $i\ge2$ we also have
+$J\ge384A^2$. Then~\eqref{eq:k} gives
+$6K_i\le7J/2+20A^2+36d\le18J/5$, proving $K_i\le b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemmas~\ref{lem:jump} and~\ref{lem:ample} give admissibility at
+$h_*$ and $h_*-1$. Proposition~\ref{prop:trial} gives a strategy
+at $h_*$ and excludes one at $h_*-1$. Both feasibility and the
+passing condition are monotone in the trial height.
+\end{proof}
+
+\section{Translation and explicit formulas}\label{sec:translate}
+
+\begin{theorem}\label{thm:translate}
+Put $P=d(d+1)(d+2)+2$ and $Q=d^2(d+1)/2$. Choose a positive
+integer $r$ such that $i(i+1)$ divides $rd(d+1)$ for every
+$1\le i\le d$. For $n\ge128(d+1)^4$,
+\[
+             M_{d+1}(n+rP,d)=M_{d+1}(n,d)+rQ .
+\]
+One can take $r=\operatorname{lcm}(1,\ldots,d+1)$.
+\end{theorem}
+\begin{proof}
+The lcm works since consecutive integers are coprime. Translate
+$n,h$ by $rP,rQ$. With $a'=rd(d+1)$ and $b'=r(d^2+d+1)$ we get
+$\Delta J=2b'$ and
+\[
+             (i+1)\Delta Y_i=i(i+1)b'-a'.
+\]
+This holds first at $i=d$. At any $i\ge1$ it makes $\Delta Y_i$
+a multiple of $i$, so $\Delta E_i=0$ and~\eqref{eq:rec} gives the
+identity at $i-1$. Thus $\Delta\ell=a'$ and $\Delta Z=0$.
+The translation carries the first passing height and its failing
+predecessor to the corresponding consecutive heights at $n+rP$.
+\end{proof}
+
+In particular the coefficient of $n$ for fixed $d$ is $Q/P$.
+The exact rounding can depend on the residue class. For the first
+three counts the following formulas use $G_1=G_2=G_3=0$~\cite{critical}.
+The population thresholds are sufficient.
+\begin{center}
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$d$ & Population & $M_{d+1}(n,d)$\\
+\midrule
+1 & $n\ge139$ & $\lceil(n+16)/8\rceil$\\
+2 & $n\ge624$ & $\lceil(3n+43)/13\rceil$\\
+3 & $n\ge1993$ & $\lceil(9n+145+2\ind_{\{n\equiv1\pmod{62}\}})/31\rceil$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are details for checking these evaluations. Substitution in
+\eqref{eq:trial} yields $Z=8h-n-16$ and $Z=26h-6n-84$ in the
+first two cases. For $d=3$ put $x=31h-9n$. We get
+\[
+ Z=2x-284-3(R_2+R_3),\qquad
+ R_3=(2x-2)\bmod 3,\quad R_2=(n+R_3)\bmod 2.
+\]
+All $x\le144$ fail and all $x\ge148$ pass. Both $145$ and $147$
+pass, while $146$ passes precisely for even $n$. Since $x=146$
+forces $n\equiv1\pmod{31}$, this is the correction in the table.
+At each displayed height and its predecessor, the respective
+values of $8h-n$, $13h-3n$, $31h-9n$ lie in $[8,23]$, $[30,55]$,
+$[114,177]$. Substitution in~\eqref{eq:checks} verifies
+admissibility on these intervals under the stated population
+bounds. The Lean checks use integer inequalities with at most three
+stages. Proposition~\ref{prop:trial} then applies at both heights.
+
+For $n\equiv1\pmod{62}$ in the third row, the two successive
+increases in cost at $n+31$ and $n+62$ are eight and ten.
+Consequently no fixed integer $c'$ gives
+$M_4(n,3)=\lceil(9n+c')/31\rceil$ for all large $n$.
+
+For example, at $n=2047$ the trial $h=599$ gives
+$(K_3,K_2,K_1)=(463,496,628)$, $\ell=397$ and $Z=-1$.
+The next trial gives $(460,491,616)$, $\ell=375$ and $Z=67$.
+The costs at $2047$, $2078$ and $2109$ items are therefore
+$600$, $608$ and $618$, respectively.
+
+\clearpage
+\section{Formal verification and scope}
+
+The proofs concern a pathwise allowance of $d+1$ large tests.
+They leave the unrestricted individual-testing boundary open.
+In the \repo{}, import \code{Budget.Extra}. The following theorem
+names are relative to \code{HHW.Budget.Extra}.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Theorem~\ref{thm:main}, Boolean OR trees & \code{extra\_tree\_iff}\\
+Theorem~\ref{thm:main}, candidate families & \code{extra\_iff}\\
+Lemma~\ref{lem:prefix} & \code{unique\_short}\\
+Lemma~\ref{lem:last} & \code{final\_lower}, \code{final\_upper}\\
+Proposition~\ref{prop:trial} & \code{trial\_iff}\\
+Lemma~\ref{lem:jump} & \code{Trial.first\_pass}, \code{Trial.near\_pair}\\
+Lemma~\ref{lem:ample} & \code{Trial.ample}\\
+Theorem~\ref{thm:translate} & \code{shift\_Z}, \code{translation}, \code{common\_ok}\\
+Explicit evaluations & \code{one\_iff}, \code{two\_iff}, \code{three\_iff}\\
+Failure of a fixed intercept & \code{alternation}, \code{no\_constant}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Boolean-tree statement counts both total and large tests on
+the same feasible input. The Lean development uses the standard
+axioms of propositional extensionality, classical choice and quotient
+soundness.
+
+\paragraph{Preparation.}
+AI assistants contributed to the mathematical arguments, formal
+verification and writing. This research draft has not been peer reviewed.
+
+
+\clearpage\appendix
+\section{Square heights and the strict one-third question}\label{sec:square}
+
+The constants $G_d$ also connect the critical budget $b=d$ to a
+question with no budget. Write $M(n,i)$ for the unrestricted cost.
+
+\begin{theorem}\label{thm:square}
+The following statements are equivalent.
+\begin{enumerate}
+\item $M(n,i)=n-1$ whenever $1\le i<n<3i$.
+\item $M_d(2d^2+3d+4,d)=(d+1)^2$ for every $d\ge1$.
+\item The equality in (2) holds for arbitrarily large $d$.
+\end{enumerate}
+For a single $d$, the equality in (2) implies (1) for every
+$n\le\lfloor d/2\rfloor+4$.
+\end{theorem}
+
+\begin{proof}
+For an integer $c\ge1$ put $N_c(d)=2d^2+3d+3+c$. By the
+critical-budget formula~\cite{critical},
+\[
+ M_d(N_c(d),d)\le d^2+2d
+ \quad\Longleftrightarrow\quad
+ G_d\ge cd .
+\]
+Indeed $N_c(d)\ge2d^2+2d+3$ and
+$d(N_c(d)+3d+1)=2(d+1)(d^2+2d)+cd$.
+For $c=1$ the same formula gives $(d+1)^2$ as an unconditional
+upper bound.
+
+We have $\gamma_1=0$ and the sequence $\gamma_j$ is nondecreasing.
+At fixed budget the boundary grows by at most three per additional
+defective, and increasing the budget can only lower it~\cite{budget}.
+Thus $G_d\ge cd$ implies $\gamma_d>c$. By the definition of the
+boundary, $M_{d-1}(3d-c,d)\le3d-c-2$, which gives an unrestricted
+saving at the same defective count.
+
+Conversely, suppose $M(n,i)\le n-2$ with $1\le i<n$ and
+$n+c\le3i$. The last two tests on each path can be made singletons
+or pairs. The propagation result of~\cite{budget} then gives
+$\gamma_{n-3}\ge c+1$. Consequently for every positive
+$d\ge(c+1)(n-4)$,
+\[
+ G_d\ge(c+1)(d-n+4)\ge cd .
+\]
+Taking $c=1$ proves the three-way equivalence and the finite claim.
+\end{proof}
+
+The proof gives the same reduction at every positive offset $c$,
+with the lower bound $M_d(N_c(d),d)>d^2+2d$ in place of the square
+equality. The strict one-third question remains open.
+
+\paragraph{Lean verification.}
+Import \code{Budget.ExtraSquare}. In \code{HHW.Budget.Square},
+the declarations \code{threshold}, \code{to\_dense} and
+\code{from\_dense} give the comparison and both transfers.
+Theorem~\ref{thm:square} follows from \code{strict\_all},
+\code{strict\_cofinal} and \code{finite}. The general offset
+statements are \code{offset\_all} and \code{offset\_cofinal}.
+
+\clearpage
+\section{A pointwise test and unrestricted bounds}\label{sec:point}
+
+Write $B(i)$ for the unrestricted individual-testing boundary and
+$\delta_i=3i-B(i)$. For $d\ge9$ put
+\[
+ L_d=2d^2+3d+12,\qquad H_d=(d+1)^2+4,\qquad j=\lfloor d/3\rfloor+2 .
+\]
+
+\begin{theorem}\label{thm:point}
+We have $M_d(L_d,d)\le H_d$ and
+\[
+ \boxed{\quad M_d(L_d,d)<H_d
+       \quad\Longleftrightarrow\quad M_{d-1}(3d-1,d)\le3d-3.\quad}
+\]
+For unrestricted testing the implications are
+\[
+ M(3j-1,j)\le3j-3
+ \ \Longrightarrow\ M_d(L_d,d)<H_d
+ \ \Longrightarrow\ M(3d-1,d)\le3d-3 .
+\]
+If $M_d(L_d,d)=H_d$, individual testing is optimal without a budget
+for all $1\le i<n<3i$ with $n\le3\lfloor d/3\rfloor+7$.
+\end{theorem}
+\begin{proof}
+The two verified bounds $M_8(26,8)>23$ and $M_9(27,9)\le25$
+give $\gamma_9=0$ and $\gamma_{10}\ge1$~\cite{budget}.
+Indeed a saving at $(27,9)$ descends to $(26,8)$ at height 23
+with the same allowance, and a saving at $(27,9)$ propagates to
+$(30,10)$. By monotonicity, the first nine terms vanish and every
+later term is at least one. The critical formula~\cite{critical}
+gives the upper bound and
+\[
+ M_d(L_d,d)<H_d
+ \quad\Longleftrightarrow\quad G_d\ge d-8
+ \quad\Longleftrightarrow\quad \gamma_d\ge2 .
+\]
+The definition of $\gamma_d$ now gives the boxed equivalence.
+
+If $M(n,i)\le n-2$, descent gives $M(n-1,i-1)\le n-4$~\cite{budget}.
+Shrink the last two levels of this subtree to singletons and pairs.
+Rebuild the original instance by testing a pair. Test individually
+after a negative answer. After a positive answer test one endpoint,
+identify one defective and use the subtree. This gives the same
+height with at most $\max(0,n-6)$ large tests on each path. In
+particular $B_b(i)=B(i)$ as soon as $b\ge B(i)-5$.
+
+If $B(i)\le d+4$, the budget $d-1$ therefore realizes $\delta_i$.
+The largest deficit at this budget is $\gamma_d$~\cite{budget}.
+Taking $i=j$ gives $\delta_j\le\gamma_d\le\delta_d$. Indeed if
+$B(j)>d+4$ then $\delta_j\le1$, enough for $d\ge10$, and
+$\delta_5=0$ handles $d=9$. This proves the implications.
+Equality at the sparse point gives $B(j)\ge3j-1$. The boundary
+increases by two or three per defective, so $B(i)\ge3i-1$ for
+$i\le j$ and $B(i)\ge3j+1$ for $i>j$. This proves the finite claim.
+\end{proof}
+
+Thus if the first unrestricted failure is at count $t$, the first
+$d\ge9$ with $M_d(L_d,d)<H_d$ lies between $t$ and $3t-6$.
+
+
+\paragraph{Lean verification.}
+Import \code{Budget.ExtraSquarePoint}. In \code{HHW.Budget.Square},
+the first two claims are \code{point\_upper} and \code{point\_iff}.
+The comparison uses \code{repack}, \code{boundary} and \code{bracket}.
+The remaining conclusions are \code{point\_unrestricted},
+\code{point\_rounded} and \code{first\_indices}.
+
+\clearpage
+\section{Reading the global deficit from adjacent costs}\label{sec:increments}
+
+Take $(r,s)=(0,1)$ or $(4,9)$. For $d\ge s$ consider two adjacent
+populations at the critical budget,
+\[
+ A_d=2d^2+3d+3+2r,\qquad e_d=M_d(A_d+1,d)-M_d(A_d,d)\in\{0,1\}.
+\]
+Let $V_d$ count the changes in the sequence $e_s,\ldots,e_d$.
+
+\begin{theorem}\label{thm:increments}
+We have $e_s=1$, $1+V_d\le\delta_d$ for $d\ge9$, and
+\[
+ \boxed{\quad\sup_{i\ge1}\delta_i
+ = 1+\sum_{d=s}^{\infty}\lvert e_{d+1}-e_d\rvert .\quad}
+\]
+The equality includes the unbounded case. The unrestricted strict
+one-third assertion is equivalent to $e_d=1$ for every $d\ge s$.
+A single $e_d=0$ implies $M(3d-1,d)\le3d-3$.
+For $(r,s)=(4,9)$, the increments through $d$ are all one if and
+only if $\gamma_d\le1$.
+\end{theorem}
+
+\begin{proof}
+Set $g_q=(d+1)^2+r-M_d(A_d+q,d)$ for $q=0,1$ and
+$F_d=g_0+g_1$. Both gaps are nonnegative and $g_0-g_1=e_d$.
+The critical formula gives, for any integer $k\ge0$,
+\[
+ g_q\le k\quad\Longleftrightarrow\quad
+ G_d+2r<2k(d+1)+qd .
+\]
+Using $g_0$ for even $c$ and $g_1$ for odd $c$ gives
+\[
+ F_d\le c\quad\Longleftrightarrow\quad
+ G_d+2r<cd+2\lfloor c/2\rfloor \qquad(c\ge0).
+\]
+In particular $F_d\ge1$ and $F_s=1$ since $G_s+2r<s$.
+If $F_d>c\ge1$, then $\gamma_d>c$. Otherwise
+$G_d+2r\le G_s+2r+c(d-s)<cd$. Thus $F_{d+1}>c$ as well, since $G_{d+1}-G_d=\gamma_{d+1}\ge c+1$ while the threshold rises by $c$.
+Conversely $F_{d+1}\le F_d+1$ by the displayed test and
+$\gamma_{d+1}\le d$. Since $F_d\bmod 2=e_d$, we obtain
+$F_d=1+V_d$.
+
+For $d\ge9$, $\delta_d\ge1$ and $\gamma_d\le\delta_d$, so
+$F_d\le\delta_d$. The earlier $F_d$ are all one.
+Conversely, if $\delta_i>c\ge1$, put $j=\max(1,B(i)-4)$.
+The proof of Theorem~\ref{thm:point} gives $\gamma_j\ge\delta_i$.
+Thus whenever $d+1\ge(c+1)j$ we have
+\[
+ G_d\ge(c+1)(d+1-j)\ge cd+c\ge cd+2\lfloor c/2\rfloor,
+\]
+so $F_d>c$. This proves the equality of suprema.
+
+The strict assertion says exactly that this supremum is one.
+A zero increment gives
+$F_d\ge2$, hence $\gamma_d\ge2$, witnessing an unrestricted
+saving. In the shifted case $F_d=1$ is equivalent to $G_d<d-8$
+and thus to $\gamma_d\le1$ by Theorem~\ref{thm:point}.
+\end{proof}
+
+\paragraph{Lean verification.}
+Import \code{Budget.ExtraLocal}. In \code{HHW.Budget.Square},
+\code{initial} and \code{shifted} give the two starts.
+The main declarations are \code{score\_iff}, \code{step},
+\code{tally}, \code{catches}, \code{changes\_lower}, \code{global}, \code{strict\_local},
+\code{plateau} and \code{shifted\_prefix}.
+
+\paragraph{Triangular sampling.}
+For $(r,s)=(4,9)$ it suffices to check $e_{T_m}=1$ for $m\ge4$,
+where $T_m=m(m+1)/2$. Indeed, if $d\ge9$ and $\gamma_d\le1$,
+then $G_d+8<d$. Each additional allowance raises the stabilized
+deficit by at most one~\cite{budget}, so
+$G_{d+k}+8<d+k+T_k$. Whenever $T_k\le d+k+2$, this gives
+$F_{d+k}\le2$. A unit increment there forces $F_{d+k}=1$ and
+$\gamma_{d+k}\le1$. Start with $d=9$, $k=1$, then use
+$d=T_m$, $k=m+1$. Thus all sampled increments through $T_m$
+are one precisely when $\gamma_{T_m}\le1$.
+See \code{strict\_triangle} and \code{triangular\_prefix}
+in the same namespace after importing \code{Budget.ExtraTriangle}.
+\clearpage
+\section{Differences with no budget}\label{sec:window}
+
+Two smaller populations on the preceding defective layer also give
+an exact test in the unrestricted model. Let $d_*(N)$ be the least
+positive number of defectives for which $M(N,d)=N-1$.
+
+\begin{theorem}\label{thm:window}
+For integers $w\ge4$ and $n>d\ge0$,
+\[
+ \boxed{\quad d_*(n+w+1)\le d+1
+ \quad\Longleftrightarrow\quad M(n+w,d)-M(n,d)\ge w-1 .\quad}
+\]
+In particular, for $N\ge2w-1$ we have
+\[
+ d_*(N)=1+\#\{0\le i<N-w-1:
+            M(N-1,i)-M(N-w-1,i)\le w-2\}.
+\]
+\end{theorem}
+\begin{proof}
+Set $N=n+w+1$. The left side means individual testing is optimal
+for $(N,d+1)$. By the reversible descent~\cite{budget} this is
+equivalent to $M(N-1,d)\ge N-3$. Since $M(n,d)\le n-1$, the
+difference is then at least $w-1$.
+
+Conversely, if $M(n,d)<n-1$, each of two successive additions of
+two items costs at most one extra query~\cite{budget}. Adding the
+other $w-4$ items individually gives
+$M(n+w,d)\le M(n,d)+w-2$. The displayed difference test can
+therefore succeed only if $M(n,d)=n-1$, when it gives the
+required $M(N-1,d)\ge N-3$.
+
+Finally $B(i)\ge2i+1$ for $i\ge1$, so $N\ge2w-1$ gives
+$d_*(N)\le N-w$. Counting all failed tests for $0\le i<N-w-1$
+gives the formula.
+\end{proof}
+
+The length condition is sharp. For every $0\le w\le3$ take
+$n=30-w$ and $d=9$. Then $d_*(31)=11>10$, but the difference
+test succeeds since $M(27,9),\ldots,M(30,9)$ are $25,26,26,27$.
+
+For $d\ge2$, take $n=3d-3$ and $w=4$. Since
+$M(3d+1,d)\le3d-1$ by the pair strategy, this yields
+\[
+ B(d+1)\ge3(d+1)-1
+ \quad\Longleftrightarrow\quad M(3d+1,d)-M(3d-3,d)=3 .
+\]
+Boundary growth by two or three then gives unrestricted individual
+optimality for every $1\le i<n<3i$ with $i\le d+1$ or
+$n\le3d+4$. Thus arbitrarily late occurrences of this difference
+suffice for the entire strict one-third assertion.
+
+One may also work entirely at $n\ge3i$. Starting from $B(9)=26$,
+assume $B(i)\ge3i-1$ at some $i\ge9$. Then $M(3i,i)=3i-2$.
+Descent shows that $B(i+1)\ge3(i+1)-1$ if and only if
+$M(3i+1,i)=M(3i,i)+1$. Consequently the strict assertion holds
+if and only if these adjacent increments are one for all $i\ge9$.
+
+\paragraph{Lean verification.}
+Import \code{Budget.ExtraWindow}. The names relative to
+\code{HHW.Window} are \code{preceding}, \code{threshold},
+\code{recover}, \code{four}, \code{finite}, \code{cofinal},
+\code{sparse\_prefix} and \code{sparse\_iff}. For sharpness, see
+\code{length\_iff} in \code{Beyond.Window}.
+
+\begin{thebibliography}{9}
+\bibitem{budget}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/budget/budget.pdf}{\emph{Adaptive group testing with a budget of large pools}}.
+Companion paper.
+\bibitem{critical}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/critical/critical.pdf}{\emph{One large test per defective in adaptive group testing}}.
+Companion paper.
+\end{thebibliography}
+\end{document}

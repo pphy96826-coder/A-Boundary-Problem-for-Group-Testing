@@ -48,7 +48,7 @@ build_paper() (
 )
 build_paper . main pdflatex main.pdf
 build_paper zh zh xelatex ../zh.pdf
-for document in ../supplements/*/*.tex; do
+for document in ../supplements/*/*.tex ../supplements/exactpairs/*/*.tex; do
   stem=$(basename "$document" .tex)
   build_paper "$(dirname "$document")" "$stem" pdflatex "$stem.pdf"
 done

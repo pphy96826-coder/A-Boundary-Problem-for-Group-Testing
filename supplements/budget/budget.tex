@@ -40,11 +40,11 @@ as soon as $d>b$. Each extra unit of allowance can change the
 boundary at any fixed count by at most one item. The result gives restrictions on every possible
 counterexample to the strict version of the Hu--Hwang--Wang problem.
 For example, if $n<3d$ and a tree saves even one test, then some input
-causes at least thirteen positive tests of size three or more.
+causes at least fifteen positive tests of size three or more.
 For every $d\ge9$, a saving at $n=3d$ needs nine large tests on
 some path, even counting positive answers alone. Nine large tests
-also suffice. At $(27,9)$ the least allowance increases to ten
-when pools have size at most four. The structural results
+also suffice. On this entire diagonal the least total allowance increases to ten
+when pools have size at most four. Both types of large answer must occur on a common path. The structural results
 are formalized in Lean. The finite allowance calculation has separate
 executable checks.
 \end{abstract}
@@ -344,14 +344,14 @@ The following consequences hold for $1\le d<n$.
 \begin{enumerate}
 \item If $b\le7$ and $b<d$, then
 $M_b(n,d)=\min\{n-1,\lfloor(n+3d)/2\rfloor-1\}$.
-\item The same conclusion holds if $b\le12$, $b<d$ and $n-d$ is odd.
-\item For every $b\le12$ and $n<3d$, $M_b(n,d)=n-1$.
+\item The same conclusion holds if $b\le14$, $b<d$ and $n-d$ is odd.
+\item For every $b\le14$ and $n<3d$, $M_b(n,d)=n-1$.
 \end{enumerate}
 \end{corollary}
 \begin{proof}
 The companion paper~\cite{main} establishes $B(8)=24$ and
-$B(13)=38$. Thus $\D_b=0$ through budget seven and
-$\D_b\le1$ through budget twelve. When $n-d$ is odd, subtracting
+$B(15)=44$. Thus $\D_b=0$ through budget seven and
+$\D_b\le1$ through budget fourteen. When $n-d$ is odd, subtracting
 one from $n+3d$ leaves its integer quotient by two unchanged.
 For the last assertion, Theorem~\ref{thm:exact} applies if $d>b$.
 If $d\le b$, use $\delta_b(d)\le\D_b$.
@@ -477,15 +477,15 @@ at least three. The nested restrictions give an actual input with
 the three claimed counts.
 \end{proof}
 
-For $n<3d$ and $h\le n-2$ we can take $r=13,c=1$ by
-$B(13)=38$. We must have $d>13$ since every count through thirteen
+For $n<3d$ and $h\le n-2$ we can take $r=15,c=1$ by
+$B(15)=44$. We must have $d>15$ since every count through fifteen
 satisfies the strict criterion. Thus every such improvement forces
-at least \emph{thirteen positive large tests} on the path in
+at least \emph{fifteen positive large tests} on the path in
 Theorem~\ref{thm:marked}. For $(27,9)$ at height $25$, taking
 $r=8,c=0$ gives at least $18$ positive answers, at least nine
 on nonsingletons and at least eight on large pools, simultaneously.
 
-\section{The least allowance at the first counterexample}\label{sec:nine}
+\section{The first change in the allowance}\label{sec:nine}
 
 In addition to $M_b$ consider a version in which only \emph{positive}
 large tests use the allowance. A third parameter $w$ may cap the size
@@ -588,7 +588,7 @@ With no size cap, under either counting convention,
 \[
      \D_b=\begin{cases}
            0 & 0\le b\le8,\\
-           1 & 9\le b\le12 .
+           1 & 9\le b\le14 .
           \end{cases}
 \]
 For every $d\ge9$ and $n\ge3d$ with $n-d$ even, the least allowance
@@ -597,8 +597,8 @@ $(3d,d)$ with $d\ge9$.
 \end{corollary}
 \begin{proof}
 Theorem~\ref{thm:nine} gives $B_8(9)=27$ and $B_9(9)\le26$.
-Thus $\D_8=0$ and $\D_9\ge1$. Apply~\eqref{eq:compare} with $r=13$
-and $B(13)=38$ for the remaining upper bound, and monotonicity
+Thus $\D_8=0$ and $\D_9\ge1$. Apply~\eqref{eq:compare} with $r=15$
+and $B(15)=44$ for the remaining upper bound, and monotonicity
 in $b$ for smaller budgets. For the second assertion use
 Theorem~\ref{thm:exact} at $b=8$ for the lower bound. At $b=9$ use
 \eqref{eq:upper} with $j=9$. This includes $d=9$, even though the
@@ -623,15 +623,280 @@ $2d+7$ on $(d+18,d)$. Each two additional items cost at most one
 test by Lemma~\ref{lem:lift}. For an odd number of additional items,
 use the next even number and fix one item good.
 
-\clearpage\section{Verification and scope}
+\section{Joint limits and the price of the first negative}\label{sec:joint}
+
+Let $P$ and $N$ count positive and negative large tests on a path.
+Write $J_{w,b,z}(n,d)$ for the minimum height when the pool size
+is at most $w\ge2$ and every path satisfies $P+N\le b$, $P\le z$.
+Put $m=\min(b,z)$ and $r=m+1$. Denote by $K_{w,b,z}(d)$ the last
+population at which individual testing is optimal in this model.
+
+\begin{theorem}\label{thm:joint}
+Set $\delta=3r-K_{w,b,z}(r)$. For every $n>d>m$,
+\[
+ J_{w,b,z}(n,d)=\min\{n-1,\lfloor(n+3d-\delta)/2\rfloor-1\}.
+\]
+The same value is obtained with
+\[
+ w'=\min(w,\max(2,2r-1)),\quad b'=\min(b,m+\lfloor(2r-1)/3\rfloor),\qquad z'=m.
+\]
+For any two pairs of allowances and any $d\ge1$,
+\[
+ K_{w,b,z}(d)-K_{w,a,p}(d)
+ \le \max\{0,a-b,p-z\}.
+\]
+\end{theorem}
+\begin{proof}
+Growth and the pair identity hold with all three limits.
+The proof of Lemma~\ref{lem:zone} applies with the smaller allowance
+$m$ in place of $a$. Both allowances decrease by one on a positive
+large test. Neither decreases on a singleton or pair. Those are the
+only transitions used in that proof. All decreases preserve the
+absence of a saving in the region used in~\eqref{eq:edge}. This proves
+the first formula.
+
+For any residual family with exactly $g$ good items, pools of size
+at most $\max(1,g-1)$ suffice. The reduction preserves the total and
+positive allowances. See the proof in the companion note on good
+items and the Lean theorem \code{Joint.effective}. In particular,
+one may remove already identified good labels at each node. Each
+negative large test finds at least three new good items and leaves
+at least one good item outside the pool and the previously removed
+labels. Thus, starting with at most $2r$ good items, there are at most
+$\lfloor(2r-1)/3\rfloor$ such tests, and $w',b',z'$ suffice.
+The boundary at $r$ is unchanged. If that boundary
+equals $3r$, the first saving at $3r+1$ needs only singletons and pairs.
+The formula at the two sets of limits now gives the same value for
+all $d\ge r$.
+
+For the last inequality repeat Proposition~\ref{prop:unit}, raising
+$b$ and $z$ together by one. The positive large test in its final
+step uses one unit of each. Thus the boundary moves by at most one.
+Iterate $\max\{0,a-b,p-z\}$ times and use monotonicity.
+\end{proof}
+
+For example, if only $P\le z$ is prescribed and $d>z$, there is
+an optimal tree with pools of at most $\max(2,2z+1)$ items and with at most
+$z+\lfloor(2z+1)/3\rfloor$ large tests per path. These limits are
+independent of $n$. They are upper bounds and need not be sharp.
+
+\begin{theorem}\label{thm:widthfour}
+Write $A(n,d)=\min\{n-1,\lfloor(n+3d)/2\rfloor-1\}$.
+For $n>d\ge10$, and also for $(26,8),(27,9),(29,9)$, every
+width-four tree beating $A(n,d)$ has an input producing
+\[
+                 P\ge9\qquad\text{and}\qquad N\ge1.
+\]
+In this range, when $n\ge3d$ and $n-d$ is even, height at most
+$A(n,d)-1$ is attainable under the joint limits $w\ge4,b,z$ exactly when
+\[
+  z\ge9 \quad\text{and}\quad
+     \big((w\ge5\ \text{and}\ b\ge9)\ \text{or}\ b\ge10\big).
+\]
+In particular this holds at every $(3d,d)$ for $d\ge9$ and at
+every $(3d+2,d)$ for $d\ge8$.
+\end{theorem}
+\begin{proof}
+We count the first negative large test just once. Set
+\[
+ Q=P+\min(1,N),\qquad R=2P+\min(1,N).
+\]
+A bound $R\le 2a$ is equivalent to $Q\le a$, and $R\le2a+1$
+is equivalent to $P\le a$. A positive large answer lowers the
+remaining $R$ allowance by two. A negative large answer lowers an
+even allowance by one and leaves an odd allowance unchanged.
+A splitting large test always requires at least two units.
+Removing forced queries or shortening pools during simulation
+cannot increase either $P$ or $N$.
+
+The program in \code{nine/samepath/} excludes $Q\le9$ at width four
+on $(26,8)$ at height $23$ and $(29,9)$ at height $26$. It uses
+the same restrictions as in Section~\ref{sec:nine}, with the
+remaining $R$ allowance in each state. A separate verifier rebuilds
+$176\,004$ and $220\,304$ records, respectively. For the weaker
+restriction $P+N\le9$, an additional direct calculation at $(29,9)$
+uses $556\,730$ table entries. The bounds on the two checked instances
+force the individual-testing heights at $(27,9)$ and $(30,10)$
+by~\eqref{eq:lowerstep}.
+
+In particular the last optimal population at count ten is 30 under
+$Q\le9$ and width four. Apply Lemma~\ref{lem:zone} with $r=10$
+and $c=0$. Its induction for $Q$ uses only the positive large
+answer, which leaves the first negative still to be charged and
+decrements the allowance by one. Hence no tree with $Q\le9$
+can beat $A$ for $d\ge10$. This argument also follows directly from
+the even allowances for $R$.
+
+Prune the tree and choose an input with $Q\ge10$. If $N\ge1$ this
+already suffices. If $N=0$, take the other child at the tenth
+positive large test. Pruning guarantees a feasible input there
+and preserves the previous nine positive large answers. Restoring
+any removed tests preserves the lower bounds. This proves the
+same-input assertion.
+
+The lower bound on $z$ follows from Corollary~\ref{cor:transition}
+and the check at $(26,8)$. We have $b\ge z$ after replacing $z$
+by $\min(b,z)$. At width four, the common path forces $b\ge10$.
+The two upper constructions of Section~\ref{sec:nine} prove sufficiency.
+\end{proof}
+
+The two allowances have a further exact range. If $9\le m\le14$,
+$d>m$ and either $w\ge5$ or $w=4,b\ge10$, then $\delta=1$
+in Theorem~\ref{thm:joint}. The witnesses give the upper bound
+on the height. The unrestricted boundary $B(15)=44$ bounds
+$\delta$ above by one. The same height formula holds at $n=3d$
+for $d\ge9$ even when $d\le m$, since then $B(d)=3d-1$ and
+fixing one label good rules out a further saving.
+
+\subsection{All even good counts in the region of the pair formula}
+
+For $d\ge1$ and $n\ge3d$ with $n-d$ even, we can remove the lower
+restriction on $d$ in Corollary~\ref{cor:transition} by adding one
+alternative. For integers $b,z\ge0$ write $a=\min(b,z)$.
+
+\begin{theorem}\label{thm:alleven}
+A strategy of height at most $A(n,d)-1$ subject to the two allowances
+$b,z$ exists at any fixed width $w\ge5$ exactly when
+\[
+ (a\ge d\ \text{and}\ n\ge3d+4)
+       \quad\text{or}\quad (a\ge9\ \text{and}\ n\ge d+18).
+\]
+At width four the corresponding criterion is
+\[
+ (a\ge d\ \text{and}\ n\ge3d+4)
+       \quad\text{or}\quad (b\ge10,\ z\ge9,\ n\ge d+18).
+\]
+The first criterion also holds without a width constraint. If only
+the total count is limited, set $a=b$ in that criterion. If only the
+positive count is limited, use $a=z$.
+\end{theorem}
+
+\begin{proof}
+The first alternative is realized using only singletons, pairs and
+at most $d$ triples. The construction at $n=3d+4$ has height $3d$,
+as proved in the companion note on width three and in the Lean
+theorem \code{WidthSparse.plus\_four}. Extending by pairs adds
+one test for every two further items, without changing either
+allowance. The second alternative is realized by the trees of
+Section~\ref{sec:nine}, extended along the diagonal and translated
+to the same number of good items by the pair identity.
+
+For necessity at $d\ge10$, apply Theorem~\ref{thm:widthfour}.
+At $(26,8),(27,9),(29,9)$ use the same theorem. At the remaining
+points with $d\le9$ and $n\ge3d+4$ it suffices to prove $a\ge d$.
+If $a<d$, the positive count would be at most $a\le8$. By the
+zero deficit in Corollary~\ref{cor:transition} and $d>a$, height
+$A$ would be necessary. Finally at $n=3d$ with $d\le8$ or
+$n=3d+2$ with $d\le7$ the unrestricted optimum is $A$ by the
+diagonal and shifted-diagonal results of~\cite{width}.
+\end{proof}
+
+For instance, on seven defectives among 25 items the least
+allowance for large tests is seven. On
+eight defectives among 26 items it rises to nine, and at 28 items
+it returns to eight. These are costs of attaining the target
+$A-1$ even when a greater saving is possible.
+
+\section{The order of the large answers}\label{sec:suffix}
+
+Retain the symbols $+$ and $-$ for the answers to large tests,
+discarding all singleton and pair tests. Given any subset
+$S\subseteq\mathbb Z_{\ge0}$, mark a minus sign if the number
+of plus signs to its right belongs to $S$. Define
+\[
+ R_S=2P+\mathbf 1\{\text{some minus sign is marked}\},\qquad
+ a_S=18+\mathbf 1\{1\in S\}.
+\]
+
+\begin{theorem}\label{thm:order}
+Suppose $n>d\ge10$ or $(n,d)\in\{(26,8),(27,9),(29,9)\}$.
+Any width-four tree beating $A$ has an input with at least ten
+positive large answers or with the subsequence $+^8-+$.
+If the tree also has $P\le9$ and $P+N\le10$, one input has exactly
+the word $+^8-+$.
+
+If $n\ge3d$ and $n-d$ is even in this range, the smallest worst-case
+score for beating $A$ at width four is $a_S$. More generally, for
+$n>d\ge10$, the optimum height under $R_S\le u$ with
+$0\le u<\min(28,2d)$ is
+\[
+ \begin{cases}
+ A(n,d), & u<a_S,\\
+ \min\{n-1,\lfloor(n+3d-1)/2\rfloor-1\}, & u\ge a_S .
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+A positive large answer spends two units. At odd allowances the mark
+is immaterial. At allowance $2j$ it matters only if the suffix has
+$j$ positives, so a negative large answer spends one unit exactly
+when the allowance is even and $j\in S$. Deleting a negative cannot
+introduce a mark. Deleting a positive decreases $2P$ by two.
+
+For $S=\{1\}$ the only charged negative transition is from two
+to one. With this transition, the calculation of Section~\ref{sec:joint}
+excludes $R_{\{1\}}\le18$ at $(26,8)$ and $(29,9)$ at heights
+23 and 26. The verifier in \code{nine/lastpair/} reconstructs
+$189\,625$ and $539\,767$ records, respectively. The propagation
+argument is unchanged since it uses the positive transition.
+Thus some input has $R_{\{1\}}\ge19$. If this input has fewer than
+ten positive large answers, it has nine, with a negative preceding
+just the last. This gives the word assertions and the lower bound
+$a_S$.
+
+For the upper bound, the tree in \code{nine/schedule/} gives height
+23 on $(26,8)$ with $P\le9$ and $P+N\le10$. Whenever $P=9$
+and $N=1$, the ninth answer is negative. It has score at most $a_S$
+for every $S$. Deletion preserves the score bound. Extend to $(27,9)$
+and propagate as in Section~\ref{sec:nine} to obtain the second
+height in the display. This height is $A-1$ on the stated even range.
+In the full band, $P\le\lfloor u/2\rfloor<\min(14,d)$ gives the matching
+height lower bound by the positive-count argument applied at $B(14)=41$.
+\end{proof}
+
+\paragraph{An additive charge.}
+On the same even range, charge $\alpha\ge0$ per positive large
+answer and $c_j\ge0$ per negative large answer followed by $j$
+positive large answers. If $2c_j\le\alpha+c_1$ for $0\le j\le8$,
+the smallest worst-case charge for beating $A$ at width four is
+$9\alpha+c_1$. Indeed $c_1\le\alpha$ gives the lower bound
+by Theorem~\ref{thm:order}. The word restrictions of the upper
+witness persist under deletions and the extensions above, since
+all additional tests have size at most two. For $P\le8$, the
+charge is at most $P\alpha+(10-P)(\alpha+c_1)/2\le9\alpha+c_1$.
+For $P=9$, any negative precedes just the last positive.
+
+The same conclusion need not follow by simply removing tests for
+a general list of prices, since a negative can acquire a different
+price after a positive is removed. More generally let
+$0\le c_j\le\alpha$ for all $j$. For trees with no predetermined
+answers, the exact minimum is
+\[
+ U=\max\{9\alpha+c_1,\;8\alpha+2c_0\}.
+\]
+The same holds when trees may contain forced tests but use at most ten large tests per path. Indeed, above
+nine positive answers the cost is at least $10\alpha$. Otherwise
+at the last plus of the forced subsequence $+^8-+$ take the other
+branch. In a pruned tree choose negatives on every subsequent large
+test. This charges the two indicated negatives at $c_0$. With a
+ten-test cap, prune to locate the branching point and restore the
+discarded queries. The ten displayed answers already exhaust the
+cap, so the price bound is unchanged. To attain $U$ the tree in
+\code{nine/timing/} has at most ten large tests with a negative in
+position nine on every path of length ten in the large-answer record.
+The first eight cost at most $8\alpha$. The final two cost either
+$c_0+c_0$ or $c_1+\alpha$. The record property survives deletion,
+so the same extensions apply.
+
+\section{Verification and scope}
 
 The Lean development is included in the \repo. With Lean 4.33.1 and
 the standard library, run the following in the directory \code{lean/}.
 \begin{center}
-\code{lake build +Beyond.Unit +Beyond.Even +Budget.CapGrowth}
+\code{lake build +Research +Audit}
 \end{center}
-The aggregate build \code{lake build +Research +Audit} includes these
-modules. The main declarations lie in the namespace \code{HHW.Budget}.
+Most declarations lie in the namespace \code{HHW.Budget}.
 
 \begin{description}
 \item[\normalfont\ttfamily exact\_formula] asserts the existence of the
@@ -643,28 +908,55 @@ concrete Boolean trees, measuring both tests and large pools only
 on inputs of the prescribed weight.
 \item[\normalfont\ttfamily Last.one\_change, Last.deficit\_step]
 give Proposition~\ref{prop:unit}.
-\item[\normalfont\ttfamily through\_seven, pair\_of\_odd, HHW.budget\_through\_twelve]
+\item[\normalfont\ttfamily through\_seven, pair\_of\_odd] and \code{HHW.budget\_through\_fourteen}
 give the finite consequences in Corollary~\ref{cor:finite}.
 \item[\normalfont\ttfamily strict\_iff, shifted\_counterexample]
 give the strict test in Proposition~\ref{prop:offset} and its finite
 version for a specified counterexample.
-\item[\normalfont\ttfamily joint\_path, HHW.thirteen\_positive] formalize
+\item[\normalfont\ttfamily joint\_path, HHW.fifteen\_positive] formalize
 Theorem~\ref{thm:marked} and the necessary condition below the
 one-third boundary.
 \end{description}
 
-Run \code{bash nine/run.sh} from the directory containing this paper
-for the two finite computations in Theorem~\ref{thm:nine}. They use
-C++17 and gzip. Lean verifies the two upper bounds on total large tests with
-the stated size caps via \code{five27} and \code{four27},
-their propagation via \code{capped\_region}, and
-the exact formula with allowances 9 through 12 via
-\code{nine\_to\_twelve}. The statement
-\code{least\_budget\_even\_of\_check} makes its finite lower
-hypothesis explicit. The finite exclusions and the positive-only
-counts are checked by the separate programs. The Lean upper bounds
-certify the existence of strategies. Their simplified subtrees can
-differ from those in the serialized files.
+For the simultaneous limits, \code{Joint.exact\_formula},
+\code{Joint.truncate\_effective} and \code{Joint.Last.change} prove
+Theorem~\ref{thm:joint}. The two witnesses have Lean proofs
+\code{five27} and \code{joint27}. The result
+\code{Joint.exact\_of} takes a boundary hypothesis, supplied by
+\code{HHW.B\_fifteen} for the stated interval. The existence proofs may simplify subtrees.
+For the raw files we count every test actually performed.
+
+Theorem \code{eight} formalizes the exclusion of eight \emph{total}
+large tests on $(26,8)$ at height 23. The certificate has
+$12\,209$ rows and $70\,735$ witnesses. Its separate numerical audit
+is \code{python3 budget\_eight\_audit.py} in \code{lean/}.
+Together with \code{nine26} it gives the unconditional results
+\code{least\_budget\_diagonal}, \code{least\_budget\_even},
+\code{cutoff\_fourteen} and \code{total\_even\_iff}. The last proves
+the total-count specialization of Theorem~\ref{thm:alleven}
+for unrestricted pool size.
+
+The exclusions for eight \emph{positive} tests on $(26,8)$ and
+nine total tests at width four on $(29,9)$ are explicit hypotheses
+in \code{four\_even\_of\_checks}. Only the first hypothesis is
+needed by \code{wide\_even\_of\_check} and
+\code{positive\_even\_of\_check}. The stronger
+\code{FirstNegative.common\_path} requires just the stated
+width-four exclusion for $Q$ on $(29,9)$. These hypotheses are checked
+by separate C++17 programs. From the repository root run
+\code{bash verify.sh budget} and \code{bash verify.sh independent}.
+The latter includes a second implementation that reconstructs
+the indicated families and rechecks each branch or its lower bound.
+
+For Theorem~\ref{thm:order}, \code{FirstNegative.last\_pair},
+\code{schedule\_exact} and \code{schedule\_height} take the
+explicit finite hypothesis \code{LastEndpoint}. The new upper tree
+is checked unconditionally in \code{exceptional26} and
+\code{exceptional27}. Run \code{bash verify.sh schedule} to verify
+the lower calculation and the raw upper trees. For integer prices, \code{Timing.price\_exact}
+and \code{Timing.price\_all} prove the corresponding additive results
+under the same hypothesis. The timing witness is verified in
+\code{Timing.timed\_upper} without that hypothesis.
 
 The introduction of a budget makes the single-boundary determination
 possible. Theorem~\ref{thm:exact} requires $d>b$. For instance, a single
@@ -675,7 +967,7 @@ affine term of \eqref{eq:exact} at $d=1,b=1$. For the unrestricted
 strict boundary, Proposition~\ref{prop:offset} still requires an
 unbounded sequence of finite checks.
 
-This is a research draft. AI assistants contributed to the mathematical
+This research draft has not been peer reviewed. AI assistants contributed to the mathematical
 arguments, formalization and writing.
 
 \clearpage\begin{thebibliography}{9}\raggedright

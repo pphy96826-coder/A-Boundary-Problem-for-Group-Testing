@@ -38,11 +38,32 @@ lake env leanchecker --fresh -v Research
 | `HHW.threshold_lower` | n ≥ 27 时，逐测最优的最小正坏数至少为 ⌊n/3⌋+1 |
 | `HHW.general_upper` | n−d ≥ 17 时，M(n,d) ≤ min(n−1, ⌈(n−d)/2⌉+2d−2) |
 | `HHW.next_last` | 若 B(d) 为最后一个逐测最优的规模，则 B(d+1)=B(d)+2+[M(B(d)+2,d)=B(d)] |
-| `HHW.dStar_through_40` | 27 ≤ n ≤ 40 时，d*(n) = ⌊n/3⌋+1 |
-| `HHW.first_strict_failure_after` 与 `HHW.B_thirteen` | 若 n < 3d 时也有反例，最早一个必为 (3t+2,t+1)，且 t ≥ 13 |
+| `HHW.dStar_through_46` | 27 ≤ n ≤ 46 时，d*(n) = ⌊n/3⌋+1 |
+| `HHW.first_strict_failure_after` 与 `HHW.B_fifteen` | 若 n < 3d 时也有反例，最早一个必为 (3t+2,t+1)，且 t ≥ 15 |
+| `HHW.through_fifteen_or_46` | 所有 n ≤ 46 或 d ≤ 15 的逐测最优充要条件 |
+| `HHW.Budget.least_budget_diagonal` | d ≥ 9 时，从 n = 3d 省一次检测的最小大池总额度为 9 |
+| `HHW.Budget.total_even_iff` | n ≥ 3d 且好项数为偶数时，任意总额度能否改进配对方案的充要条件 |
+| `HHW.Budget.WidthEven.pair_optimal_iff` | 上述范围内配对方案只在十五个参数点达到无限制最优 |
+| `HHW.Budget.least_width_diagonal` | d ≥ 10、n = 3d 时，省一次检测所需的最小池上限为 3 |
+| `HHW.Budget.width_diagonal` | 对角线上要省一次，d = 9 时最小池上限为四，所有 d ≥ 10 时为三 |
+| `HHW.Budget.WidthSparse.joint_eight` 与 `ninth` | 三项池上限下，d ≤ 8 含两种额度、d = 9 不限额度的全部公式 |
+| `HHW.Budget.cutoff_fourteen` | 大池总额度 b ≤ 14 且小于坏数的全域公式 |
+| `HHW.Budget.WidthSparse.joint_seven` | d ≤ 7、单池至多三项、给定两类次数限制时的精确代价 |
+| `HHW.Budget.Square.strict_cofinal` | 严格区整体命题与稀疏问题在任意大参数下的平方高度等价 |
+| `HHW.Budget.Square.point_iff` | 固定 d ≥ 9 时，n = 2d²+3d+12、额度 d 与 n = 3d−1、额度 d−1 的精确对应 |
+| `HHW.Budget.shrink_to_goods` 与 `HHW.Budget.WidthSharp.gap_iff` | 任意先验、g 个好项时，单池上限 max(1,g−1) 足够，某些阳性对记录确实需要这一上限 |
+| `HHW.TwoPeel.grow_iff`、`HHW.TwoClique.exact_height` | 两好项问题的删点判据，以及用来证明计算复杂度的确切高度 |
+| `HHW.Star.shifted_cross` | 首个严格反例对应的降阶树在第三测至多两项时的结构 |
+| `HHW.Budget.Equal.Three.three_tree_iff` | 恰有三个坏项且至多用三次大池时的全域公式 |
+| `HHW.Window.length_iff` | 利用前一层的差分判定阈值，对所有参数成立的充要条件为间隔至少四项 |
+| `HHW.Budget.Square.strict_triangle` | 用三角数处的局部差分判定严格区整体命题 |
+| `HHW.Budget.PairTail.uniform` 与 `six_iff` | d ≥ 8 的统一上界，以及 n ≥ 3d+4 时仅六个参数点可由单项与二项检测达到无限制最优 |
+| `HHW.eight_through_35` 与 `HHW.nine_through_32` | 坏数为 8 且 n ≤ 35 或坏数为 9 且 n ≤ 32 的全部最优值 |
+| `HHW.ExactPairs.graph_exact_iff` 与 `linear_gap_32` | 必须恰测两项时终端图下界的充要条件及两种下界的线性差距 |
+| `HHW.ExactPairs.through_96` | 每池必须恰有两项，g ≥ 2，n ≤ 96 的精确最优值 |
 | `HHW.Synchronization.common_iff` | 上闭先验下，d < n 时，恰 d 层的最优高度等于在所有较小层及本层上至多留下一个未定项所需的最优高度 |
 | `HHW.ParityChoice.optimize` | 固定好项数时，选择最佳的奇偶计数起点 |
-| `HHW.thirteen_positive` | 严格反例的每棵改进树都存在一条真实路径，至少有 2d 次阳性、d 次非单项阳性、13 次至少三项的阳性 |
+| `HHW.fifteen_positive` | 严格反例的每棵改进树都存在一条真实路径，至少有 2d 次阳性、d 次非单项阳性、15 次至少三项的阳性 |
 | `HHW.Single.strict_tail_iff`、`HHW.Single.continue_large` | 由给定阳性池的代价判定后继边界是否继续增加三项 |
 | `HHW.Budget.Last.one_change` | 每条路径多一次大池额度，逐测边界最多缩小一项 |
 | `HHW.Budget.capped_region` | 单池最多五项且每条路径至多九次大池、单池最多四项且每条路径至多十次大池，两组限制都给出无穷范围的改进树 |
@@ -71,9 +92,10 @@ lake env leanchecker --fresh -v Research
 8. `Scale.lean` 由 966 条断言和 5,218 条见证排除 34 项中 11 坏时 31 次的策略。`Further.lean` 据此推出 B(12)=35 及 d≤12 或 n≤37 的完整判据。
 9. `Synchronization.lean`、`ParityChoice.lean`、`ParityMax.lean`、`ParityGraph.lean` 和 `TwoGood.lean` 分别给出共同决策树、最优层选择、奇偶计数最大性的条件、严格改进实例与两个好项的图判据。
 10. `Scale37.lean` 在 4,958 条断言中复用 996 条旧结论，排除 37 项中 12 坏时 34 次的策略。分栏计数由 `Scale37/Range.lean` 的 48 位栏实现。`Beyond/Thirteen.lean` 推出 B(13)=38 以及 d≤13 或 n≤40 的判据。
-11. `Budget/Verify.lean` 和 `Budget/Marked.lean` 分别检查大池次数受限的通式及同一路径下界。`Beyond/Charge.lean` 把 (26,8) 的两个有限检查写成显式前提，推导额度分界。其中上界已有 `Budget.nine26` 的形式证明，有限下界另用独立程序核验。上述无条件判据不依赖这两项前提。
-12. `Budget/PairOptimal.lean` 给出恰测两个原始样本时的分组界及精确范围。`ThreeGood.lean` 给出只有三个好项时基于链接图的下界。`ThreeExact.lean` 给出这个问题的递归充要条件。
-13. `Budget/CapGrowth.lean` 验证两组上界并推广。`Beyond/Even.lean` 给出 9 至 12 次大池且坏项数更大时的精确值。原始树的阳性计数和有限下界另见 C++ 复核。英文说明末尾给出 17 个证明文件的复生成命令。
+11. `Scale40.lean` 用 5,143 行证书处理 (40,13)，推出 B(14)=41。`Scale43.lean` 用 14,655 行证书处理 (43,14)，其中 3,852 行使用加权终端，推出 B(15)=44。
+12. `Budget/Eight.lean` 的 12,209 行证书证明 (26,8) 只给八次大池总额度无法在 23 测内完成。配合 `Budget.nine26`，`Beyond/Allowance.lean` 解除原先的总额度前提。见[中文说明](Budget/Eight.zh-CN.md)和独立核验命令 `python3 -B budget_eight_audit.py`。
+13. `Budget/WidthThree.lean` 中的 `no_width_three` 由 [22,107 行证书](Budget/WidthThree.zh-CN.md)证明，另可用 `python3 -B width_three_audit.py` 核验。借此 `Beyond/FullWidth.lean` 关闭了 (26,8) 的池上限三这一前提。单池上限、大池总额度、大池阳性额度分别限制每池大小、每条路径中至少三项的检测次数、其中结果为阳性的次数。只限制阳性时的八次下界、29 项时对三项池次数的附加排除以及池上限为四时的若干排除仍以显式前提出现，另有 C++ 计算。用 `#check` 查看前提，单看公理表无法区分有条件结论。
+14. `Budget/PairOptimal.lean` 对应每池必须恰含两个原始样本的模型。`Budget/RainbowNearFormula.lean` 给出 g ≥ 2 时覆盖 g ≤ 23、d ≤ 3g 或 n ≤ 96 的公式。手稿中更大范围的纸笔证明及其他复杂度推论需按文中的核验范围阅读。
 
 `#print axioms` 对主结论只应列出 Lean 的标准公理 `propext`、`Classical.choice`、`Quot.sound`。所有具体的布尔归约均由内核检查，主证明没有原生计算公理、自定义公理或跳过的证明。
 

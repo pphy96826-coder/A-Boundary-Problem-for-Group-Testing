@@ -1,0 +1,1679 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Two defectives and four large tests in adaptive group testing},
+ pdfauthor={pphy96826-coder},pdfsubject={An eventual exact formula and its least affine period},
+ colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Two defectives and four large tests}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\OO}{\mathcal O}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\title{\Large\bfseries Two defectives and four large tests\\[2pt]in adaptive group testing}
+\author{pphy96826-coder}
+\date{\small\color{running}AI-assisted research draft. Not peer reviewed.}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+Exactly two of $n$ items are defective. A noiseless adaptive OR procedure
+may use at most four tests of size at least three on each feasible path.
+We give an exact formula for its minimum worst-case height for all
+sufficiently large $n$. The height is $\lceil(72n+1976)/457\rceil$,
+with one extra test on $276$ of the $5484$ residue classes.
+The least eventual affine period is $5484$, with height increment $864$.
+We first determine the asymptotic capacity and the intersection forced
+between the first two large tests. A separate integer analysis of graphs
+of possible defective pairs accounts for the periodic correction.
+The proof gives no explicit onset for the formula.
+\end{abstract}
+
+\section{The formula}\label{sec:main}
+
+A test chooses a set of labels and reports whether it contains a defective.
+Labels may be reused and every question may depend on previous answers.
+Exactly two labels are defective, and recovery must be correct for every
+such pair. A test on three or more labels is \emph{large}. Write $M_b(n,2)$
+for the minimum worst-case height among trees with at most $b$ large
+tests on each feasible path. All questions, including singletons and
+pairs, cost one.
+
+\begin{theorem}\label{thm:main}
+For an integer $n$ define
+\begin{align*}
+ h_0&=\cl{\frac{72n+1976}{457}},&
+ e&=457h_0-72n-1976,\\
+ 3c+k&=8h_0-34-n,\qquad 0\le k<3,&
+ q&=\fl{e/3}-5(e\bmod 3).
+\end{align*}
+If $c$ is even put $\eta=(\lfloor(13h_0-56)/3\rfloor+c/2)\bmod2$.
+For all sufficiently large $n$,
+\begin{equation}\label{eq:direct}
+ \boxed{\ M_4(n,2)=h_0+\ind_{q<L}\ },\qquad
+ \begin{array}{c|cc}
+ L&c\text{ odd}&c\text{ even}\\\hline
+ k=0&2&4+\eta\\
+ k=1&0&4-\eta\\
+ k=2&3&3
+ \end{array}
+\end{equation}
+where the table specifies $L$. The least positive integer $p$ for which
+$M_4(n+p,2)-M_4(n,2)$ is eventually constant is $5484$, and the
+constant is $864$. Exactly $276$ classes modulo $5484$ require the
+extra test in~\eqref{eq:direct}.
+\end{theorem}
+
+The two sharp integer constants in the following inequalities are a
+shorter way to describe the size of the correction.
+\begin{equation}\label{eq:envelope}
+ \cl{\frac{72n+1976}{457}}\le M_4(n,2)\le
+ \cl{\frac{72n+2021}{457}}.
+\end{equation}
+These inequalities also hold for all sufficiently large $n$.
+The additive structure is more complicated than for three large tests,
+where one ceiling suffices~\cite{extra}.
+
+\paragraph{Why an intersection matters.}
+On the path of negative answers to small tests, a positive answer to the
+first large test, and further negative answers to small tests, every
+tree of height $72n/457+O(1)$ has the following sizes at the first
+two large tests, up to bounded errors.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Class & Size to leading order\\
+\midrule
+First large test & $435n/1371$\\
+Intersection with the second test & $119n/1371$\\
+New labels in the second test & $372n/1371$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After two positive answers the candidate pairs are all pairs meeting
+the intersection, together with a complete bipartite graph between
+the two differences. This is the graph that makes the fourth large
+test useful in the construction.
+
+\paragraph{Structure of the proof.}
+Section~\ref{sec:basic} gives the elementary search bounds and specifies
+the previously proved formula with three large tests used here.
+Sections~\ref{sec:scan} and~\ref{sec:slope} identify the limiting sizes
+and prove the bounded-error statement. We then restore all integer costs.
+Section~\ref{sec:i1} states the height criterion.
+Sections~\ref{sec:i2}--\ref{sec:i5} prove the required conditional bounds,
+and Section~\ref{sec:i6} returns to the initial problem.
+Sections~\ref{sec:i7} and~\ref{sec:i8} prove the least period,
+the formula and the correction count.
+
+\section{Elementary search bounds}\label{sec:basic}
+
+We prune questions with a predetermined answer and remove known good
+labels from later tests. Restricting the candidate family preserves a
+height bound and cannot increase the large-test allowance. A graph
+records exactly the possible defective pairs as edges. Testing a label
+or pair and receiving a positive answer keeps the edges incident to
+at least one tested label. A negative answer deletes the tested labels.
+
+\subsection{Stars and independent groups}
+
+With one defective and $k$ large tests, the capacity at height $J$ is
+$2^J$ for $0\le J\le k+1$ and $2^{k+1}(J-k)$ for $J\ge k+1$.
+For $k=0$ the capacity is $2J$ for $J\ge1$. In general, after height
+one, compare the two choices of increasing the preceding capacity by
+two using a pair, or doubling the capacity with one fewer large test
+and one fewer round. Both choices are attainable by a pair and a
+balanced split respectively. Induction proves the formula.
+In particular the number of possible partners in a star is bounded
+by this capacity, since its center is known defective.
+
+We use the following facts for the union of two stars, with centers
+$x,y$ and degrees $p,q$. A possible common edge $xy$ counts toward
+each degree. A common outer leaf is a label adjacent to both centers.
+\begin{lemma}\label{lem:twostar}
+With only small tests and $J\ge4$ rounds, the following statements hold.
+\begin{enumerate}
+\item Two degrees at least $2J-1$ are impossible.
+\item Adjacent centers with $p\le2J$ and $q\le2J-2$ suffice for
+solvability.
+\item Nonadjacent centers with $p\le2J-1$ and $q\le2J-3$ suffice.
+If $p=2J$, the problem is solvable precisely when the second leaf set
+is contained in the first and at least four first leaves are exclusive.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the first case no question can contain either center.
+Negative answers preserve the two inequalities down to height two,
+with at least $3+3-1=5$ possibilities. If both degrees are at most
+$2J-2$, query $x$ and then find the partner of a known defective.
+
+For the other sufficient conditions with $p<2J$ or with adjacent
+centers, take an outer neighbor $z$ of $x$ and query $y,z$. A negative
+leaves at most $2J-2$ partners of $x$. A positive leaves the $y$-star
+and the single edge $xz$. Query $x$ and one outer neighbor of $y$ if
+one exists. A negative leaves at most $2J-4$ partners of $y$, and a
+positive at most three edges, distinguishable in two tests.
+
+For nonadjacent centers with $p=2J$ each test on the negative path
+must take two first leaves. At height two the four remaining first
+leaves already use all four possible inputs, so all second leaves
+must have been removed. Conversely choose $2J-4$ first leaves
+covering the second set and test them in pairs. A positive exit has
+at most four edges, distinguished by testing $x$ and one queried
+leaf. The final four possibilities fit in two tests.
+\end{proof}
+
+A star with $2J$ partners plus a disjoint edge is therefore impossible.
+One extra edge attached to a partner is possible by the last criterion.
+
+Let $P_k(a,b)$ be the cost for two disjoint groups of sizes $a,b$
+with exactly one defective in each, and $k$ large tests left.
+\begin{lemma}\label{lem:products}
+For $2\le a\le b$, $P_0(a,b)=\lceil(a+b)/2\rceil$ except that
+$P_0(3,3)=4$. For $R\ge6$,
+\begin{equation}\label{eq:p1}
+ P_1(a,b)\le R+1\quad\Longleftrightarrow\quad
+  2a+b\le4R\quad\text{or}\quad a+b\le3R-1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the lower bound with small tests, keep every unresolved group of
+size at least two. A question touching a size-two group can fix the
+tested member defective, resolving that group. Two members of a
+size-three group can be declared positive as a pair, reducing it to
+size two. Otherwise answer negatively. Each step reduces the sum by
+at most two. For the matching upper bound use separate searches
+unless both sizes are odd. In the latter case reduce to sizes $3,5$
+by testing pairs in groups of size at least five. Each positive pair
+can be resolved by a singleton, then search the other group separately.
+At $3,5$ test one member from each group. A negative leaves $2,4$.
+On a positive answer test the member from the larger group. This
+leaves at most four possibilities in one group. Thus four tests
+suffice, and at $3,3$ the nine inputs require four.
+
+For necessity in~\eqref{eq:p1}, suppose $a+b\ge3R$, $2a+b>4R$
+and $a+2b>4R$. Put $\lambda=a+b-2R\ge6$. Take small answers as
+in the preceding lower bound, using zero for an absent group.
+All three inequalities persist as $R$ falls by one per question,
+and $\lambda$ cannot decrease. If one group disappears, the
+other exceeds $4R$ and has size at least $\lambda\ge6$.
+This violates the one-defective capacity at height $R+1$, including
+the case $R=0$. The small-test lower bound forces
+a large test. Use the current $a,b,R$ at that test and put
+$U=2R-b$, $V=2R-a$. Then $U,V<\lambda$ and $U+V\le\lambda$.
+Write $p,q$ for the two tested sizes. Restricting the defective in the
+first group to the tested part gives $p\le U$ if $p\ge2$ and
+$U\ge0$ if $p=1$. The analogous bounds hold for $q,V$.
+Every nonempty tested part therefore leaves at least $\lambda-1$
+untested items in its group. A negative answer is feasible and
+requires $p+q\ge\lambda$.
+
+If $U<0$, then $p=0$ and $q\le\max(1,V)<\lambda$. If $U=0$,
+then $p\le1$ and $\lambda-V=2(a-R)$ is positive and even,
+so $q\le\lambda-2$. Both are impossible, and similarly $V>0$.
+Thus $\lambda\le p+q\le U+V\le\lambda$. Equality forces both
+tested parts nonempty with both untested tails of length $\lambda$.
+The positive branch is a graph with two center classes, the tested
+parts, and two private sets of leaves, the opposite tails. Both
+slacks in Lemma~\ref{lem:private} below are zero, impossible.
+That elementary argument uses only the small-test bound already
+proved, and applies here since both tails have length at least six.
+
+For sufficiency use only small tests if $a+b\le2R+2$. If
+$2a+b\le4R$, test half of the second group, leaving total size at
+most $a+\lceil b/2\rceil\le2R$. Otherwise, in the remaining feasible
+range $2R+3\le a+b\le3R-1$, $2a+b>4R$ gives $b\le2R-3$.
+Set
+\[
+ \ell=a+b-2R,\qquad p=2R-b-2=a-\ell-2,\qquad
+ q=2R-a=b-\ell .
+\]
+Here $\ell\ge3$, $p\ge0$ and $q\ge4$ since $a\le(3R-1)/2$.
+Test prefixes of lengths $p,q$ jointly. A negative leaves sizes
+$\ell+2,\ell$, solvable in $\ell+1\le R$ tests.
+
+On a positive answer test disjoint pairs of the first prefix. A
+positive pair is resolved with a singleton followed by searching the
+second group, at total cost at most
+$\lfloor p/2\rfloor+1+\lceil b/2\rceil=R$ after the large test.
+If all pairs are negative and $p$ is even the remaining sizes are
+$\ell+2,q$, costing $(b+2)/2$ more tests. If $p$ is odd test
+the last first-prefix item with one second-prefix item. A negative
+leaves sizes $\ell+2,q-1$, costing $(b+1)/2$ more. On a positive,
+test the second-prefix item alone. The remaining search has size
+$b-1$ or $\ell+3$, both at most $b-1$ since $q\ge4$.
+Each branch fits the budget.
+\end{proof}
+
+\subsection{One positive set}
+
+Write $H_k(N,S)$ for the cost of finding two defectives on $N$
+labels when a specified set of size $S$ is already known positive.
+We call such a set a \emph{mark}. Write $M_k(n,1)$ for a one-defective
+search. Put $l(N)=\lfloor N/2\rfloor+1$.
+
+\begin{lemma}\label{lem:mark}
+For $N\ge3$ and $2\le S\le N$,
+\begin{align}
+ H_k(N,2)&=1+M_k(N-1,1),\label{eq:hpair}\\
+ H_0(N,S)&\ge l(N),\label{eq:h0}\\
+ H_1(N,S)&\ge \min\{l(N),\lceil(N+S+5)/4\rceil\}.\label{eq:h1}
+\end{align}
+Equality holds in~\eqref{eq:h0} for $N=2m+1$ and $S\le m$.
+The ceiling in~\eqref{eq:h1} is attainable for $S\ge4$, $N-S\ge10$.
+\end{lemma}
+\begin{proof}
+For the upper bound in~\eqref{eq:hpair} test one marked item.
+One defective is then known and at most $N-1$ possible partners
+remain. Conversely encode the pair of marked defectives by one
+special symbol, and every other input by its unique outside defective.
+There are $N-1$ symbols. In a pruned strategy, before the first
+question separating the two marked labels, every test avoids both,
+so it tests precisely the corresponding outside symbols. At the
+first separating question declare its tested marked item defective
+and follow the positive child for free. This is consistent with every
+surviving symbol. The other marked item now represents the special
+symbol. Subsequent questions transfer without increasing their size.
+A path ending before separation can contain only negative answers
+and terminate at the special symbol, since every surviving outside
+symbol still has two orientations. The last query on such a path
+has a sibling with at least two inputs, so this path also saves one
+test from the worst-case height. This proves~\eqref{eq:hpair},
+and restriction to two marked labels proves~\eqref{eq:h0}.
+
+For the odd-size upper bound use induction, starting with the
+marked pair. When $3\le S\le m$ query $x$ in the mark with $y$
+outside it. A negative gives the smaller instance. On a positive,
+query $y$ with another marked label $z$. A negative fixes $x$ and
+leaves $2m-2$ possible partners. On a positive answer test $x$.
+If defective, it has partner $y$ or $z$. Otherwise $y$ is defective
+with at most $S-1$ possible partners. Both searches fit since
+$S-1\le2(m-2)$.
+
+For~\eqref{eq:h1} suppose height $T<l(N)$ suffices and prove
+$4T\ge N+S+5$ by induction. The cases $N=3,4$ follow by counting,
+and $S=2$ by~\eqref{eq:hpair}. A first small test of size $r$
+with $s$ marked items leaves $N-r,S-s$ on a negative answer.
+If $S-s\ge2$, use $T-1<l(N-r)$ and induction. Otherwise $S=3$
+and the question is a marked pair. Its positive answer forces
+$T\ge2+M_1(N-1,1)=\lceil(N+11)/4\rceil$. A large test meeting
+the mark could fix a tested marked item defective, costing at least
+$1+M_0(N-1,1)=l(N)$ in all. A disjoint large test of size $u$
+requires $u\ge N-2T+3$ on its negative side by~\eqref{eq:h0},
+and $S+u\le2T-2$ on its positive side by the product bound.
+Together these prove the claim.
+
+For the asserted upper bound set $T=\lceil(N+S+5)/4\rceil$.
+For $S=4,5$ we have $T\ge S+2$. Test $u=N-2T+3\ge4$ fresh
+items. On a negative answer the odd-size bound applies to
+$2T-3,S$. A positive leaves groups of sizes $S,u$ with sum at
+most $2T-2$. If $S\ge6$, test two marked items. A negative
+answer reduces $T$ by one and preserves $N-S$. A positive pair
+costs $2+M_1(N-1,1)=\lceil(N+11)/4\rceil\le T$ in all.
+\end{proof}
+
+We use one result from the companion paper~\cite{extra}, in its
+explicit two-defective case. For $n\ge624$ it gives
+\begin{equation}\label{eq:three}
+              M_3(n,2)=\cl{\frac{3n+43}{13}} .
+\end{equation}
+Only the eventual assertion is needed. No conclusion about four large
+tests follows from~\eqref{eq:three} alone.
+
+\section{Passing to a continuous problem}\label{sec:scan}
+
+We use the continuous problem only to locate the large sets to bounded
+error. For the integer correction we return to ordinary trees.
+
+\subsection{Complete scans}
+
+Suppose $r\le2$ defectives remain, subject to finitely many positive
+marks. Labels are partitioned into $m$ classes according to their
+membership in the marks. One can keep any further fixed subdivision.
+Known labels are removed from the remaining questions.
+A \emph{complete scan} inspects all members of one current class
+individually, records their exact statuses, deletes that class and
+branches on the number of defectives found. A pool operation is an
+arbitrary OR question consuming one unit of allowance. A positive
+answer splits each class by membership in this pool and adds a mark,
+while a negative answer deletes the tested portions. Empty classes
+may be dropped.
+
+\begin{lemma}\label{lem:conversion}
+For fixed $m$ and allowance $b$, an ordinary strategy of height $h$
+can be replaced by a strategy of complete scans and at most $b$ pool
+operations with at most $2h+O_{m,b}(1)$ individual inspections per
+path. Conversely such a strategy with $s$ inspections on each path
+or fewer yields an ordinary height at most $s/2+O_{m,b}(1)$.
+\end{lemma}
+\begin{proof}
+First simulate each small pair by two individual inspections.
+This gives an unrestricted strategy of individual inspections and
+at most $b$ pool operations with at most $2h$ inspections. We
+transform the first action of any such strategy, then recurse.
+
+We use a lifting observation. Suppose a conditional problem of
+the same count $r$ is enlarged by $z$ additional labels, each with
+a surviving representative of its class. An old strategy works with
+at most $z+1$ extra inspections. Inspect the additional labels. If
+no defective is found use the old strategy. If all defectives are
+found stop. The sole remaining case has $r=2$ with one additional
+label defective. Inspect its representative. If also defective,
+stop. Otherwise run the old strategy treating that representative
+as defective, which preserves every required mark. This simulation
+also permits a prescribed pool at the old root to be used as the
+first action. Include each additional label if its chosen representative
+is queried. After the inspections, in every case still requiring a
+simulation, the lifted answer agrees with the simulated input.
+
+In a pruned strategy follow negative individual answers until a
+leaf or a pool operation. If a class is exhausted, take the first
+such class, of size $a$, exhausted at time $a+z$. Scan its $a$
+members immediately. On finding no defectives compare with the
+old negative child of the exhausting query. On finding one compare
+with its positive child. The class is gone and the same marks
+disappear. If two defectives are found we are done. The other
+$z$ labels deleted earlier all have surviving representatives, so
+lifting gives the required continuation at an increase of at most
+one inspection.
+
+If no class is exhausted and the negative run reaches a pool,
+lift that pool to the root, again increasing the inspection count
+by at most one. Finally suppose no class is exhausted and the run
+reaches a leaf. Its unique remaining input $D_0$ has size at most
+two. Map every original defective among the deleted labels to
+a surviving representative, identifying duplicates. The resulting
+set meets all marks and extends to a feasible exact-count input,
+because the marks are positive conditions. Thus it lies in $D_0$.
+Every surviving class meeting $D_0$ is wholly contained in $D_0$
+by symmetry. Scan just those classes in the original state. They
+contain every possible defective and cost at most the length of
+the negative run plus two inspections.
+
+In the first two cases the new continuation may still use arbitrary
+individual inspections. Apply the first-action argument recursively
+to that continuation. After scanning a class, continuations may
+depend on the count alone by exchangeability. Each path contains
+at most $m2^b$ complete scans, since the classes form binary
+refinements of depth at most $b$ and a scan removes a class.
+Thus the total increase is bounded in terms of $m,b$.
+For the converse, implement a scan using disjoint pairs and at
+most one leftover singleton. Resolve every positive pair with
+two individual tests. At most two scanned pairs on a path are
+positive, giving the required bound.
+\end{proof}
+
+\subsection{Masses and finite polyhedra}
+
+Assign a nonnegative real mass to each current class. A complete
+scan costs the mass of its class. A pool operation has zero scan
+cost but still consumes one unit of allowance. It may partition
+each class mass in any proportions. Every positive-mass class
+can accommodate either one or two distinct defective labels, and
+zero-mass classes can be omitted. We require correctness for all
+count vectors of the remaining total that meet the marks. A state
+with positive remaining count and at least one feasible profile
+cannot be terminal. Denote the total allowed scan cost by $L$.
+
+\begin{lemma}\label{lem:cone}
+For fixed marks, classes and allowance, feasible mass vectors
+together with $L$ form a finite union of closed polyhedral cones.
+An ordinary strategy of height $h$ gives a continuous feasible
+vector with $L\le2h+O(1)$ after subtracting bounded nonnegative
+amounts from the class sizes. Conversely a feasible continuous
+vector scaled by $t$ and rounded to integers gives an ordinary
+strategy of height at most $tL/2+O(1)$. Here counts for absent
+classes stay zero.
+\end{lemma}
+\begin{proof}
+The scan and pool trees have finitely many shapes. Their depth
+is bounded by Lemma~\ref{lem:conversion}, each operation has
+finitely many choices of classes to split or retain, and scan
+outcomes use only counts from zero to two. For a shape declare
+the classes present at each step and require all combinatorially
+possible outcomes for these classes. The variables are their
+masses. Splits conserve mass, the same split is used on both
+children, and each path has a linear upper bound $L$ on its
+scan cost. All constraints are homogeneous and linear. Declared
+classes may have zero mass, since removing them can only remove
+feasible inputs. Projection gives the stated cones. In particular
+restriction to smaller masses within a class preserves feasibility.
+
+For the ordinary-to-continuous direction take the tree of
+Lemma~\ref{lem:conversion}. The number of node-class occurrences
+is bounded by a constant independent of the population. Fix as
+good every label in a class of size one or two at any node.
+Repeat as long as a new small class appears anywhere in the
+restricted tree. Each step permanently empties at least one
+occurrence and removes at most two labels. Every retained class
+now has at least three labels, so every abstract profile is
+realizable. A feasible leaf with positive remaining count could
+not have a unique input. The restricted tree therefore defines a
+continuous feasible vector with only bounded losses.
+If two children of a prescribed pool are reduced separately,
+take the union of their bounded deletion sets and restrict both
+children accordingly.
+
+Conversely implement every split with integer proportions rounded
+consistently in the two children. Discrepancies in a single class
+remain bounded by a constant since the depth is bounded. An
+integer input follows outcomes among those of the shape. Empty
+scans and predetermined queries can be suppressed. The scan
+cost is at most $tL+O(1)$ and the converse of
+Lemma~\ref{lem:conversion} finishes the proof.
+\end{proof}
+
+For later use, conditional continuous bounds can be applied afresh
+after a restriction, also with a different fixed subdivision.
+Indeed round at scales tending to infinity, restrict the integer
+trees, use Lemma~\ref{lem:cone} again and take the limit in its closed
+set. This justifies, for example, fixing a defective at one label
+of a positive-mass class without changing its limiting mass.
+All the graphs below are expressible by marks. With no within-class
+edges, require every class complement positive, and also require
+the complement of every forbidden pair of classes positive.
+A universal class, when present, belongs to every such mark.
+
+\section{Capacity and the first two large tests}\label{sec:slope}
+
+In this section we express the budget in scan units. The symbols
+$\mathcal H_k(N,S;L)$ and $\mathcal P_k(a,b;L)$ assert feasibility
+of the marked and independent-group problems in the continuous model.
+By Lemma~\ref{lem:cone} and the preceding integer formulas, a
+one-defective search with $k$ pools has capacity $2^k L$, and two
+unrestricted defectives with three pools have capacity $13L/6$.
+For $S>0$, $\mathcal H_0(N,S;L)$ requires $N\le L$. For $N>L$,
+$\mathcal H_1(N,S;L)$ requires $N+S\le2L$, which is also sufficient
+if $0<S<N$. For positive group sizes $a,b$ the condition for
+$\mathcal P_0(a,b;L)$ is $a+b\le L$, and for
+$\mathcal P_1(a,b;L)$ it is
+\begin{equation}\label{eq:c1}
+ a+b\le3L/2\quad\text{or}\quad
+ 2a+b\le2L\quad\text{or}\quad a+2b\le2L .
+\end{equation}
+For instance, attainability on the boundary follows by rounding
+inputs at scale $t$, allowing bounded extra height in the integer
+formulas and passing to a limit. The normalization $L=432$
+will make the first two pool sizes integral at capacity.
+
+\subsection{A universal set and two further classes}\label{sec:c2}
+
+Let $\mathcal S_k(c,a,b,o;L)$ denote feasibility with four classes $C,A,B,O$ of the
+displayed sizes. The candidate pairs are all pairs meeting $C$ and all cross pairs
+in $A\times B$. Put $N=c+a+b+o$. Call $C$ a universal set. In
+the next lemma assume $c>0$.
+
+\begin{lemma}\label{lem:universal}
+If $N>L$ and $\mathcal S_1$ is feasible, then $N+c\le2L$, and, when $a,b>0$, necessarily
+\begin{equation}\label{eq:c2}
+\mathcal P_1(a,b;L-c).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first claim follows by restricting to the positive set $C$. To
+prove~\eqref{eq:c2}, a complete scan of $C$ on a negative answer gives
+exactly~\eqref{eq:c2}. If $A$ is scanned first, its negative answer gives $\mathcal
+H_1(N-a,c;L-a)$ and so $N+c+a\le2L$, implying $2a+b\le2(L-c)$. Similarly for $B$. A
+scan of $O$ can be handled on its negative branch by the same argument with $o=0$
+and budget $L-o$.
+
+If the pool test comes first it must avoid $C$. Otherwise fixing a tested member of
+$C$ defective would give a partner search of mass $N>L$ without any pool test. Let
+the test take $p,q,z$ from $A,B,O$. The negative answer leaves a positive set $C$,
+hence $N-p-q-z\le L$ and $p+q\ge a+b+c-L$. If $p>0$ the positive answer contains a
+product of sizes $p,b+c$, so $p+b+c\le L$. Likewise $q>0$ implies $q+a+c\le L$. If
+both are positive, summing gives $a+b\le3(L-c)/2$. If just one is positive one gets
+$2a+b\le2(L-c)$ or $a+2b\le2(L-c)$. If both vanish then $a+b\le L-c$. This
+proves~\eqref{eq:c2}.
+\end{proof}
+
+\begin{lemma}\label{lem:h2cont}
+At $L=432$, if $316\le S\le435$, feasibility of $\mathcal H_2(N,S;432)$ requires
+\begin{equation}\label{eq:c3}
+5N+4S\le5664 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose otherwise and put $s=\min(S,432)$. Restrict the positive set to size $s$.
+We have $N>784$, $N+s>864$ and $N+3s>1728$. A scan of the mark finding one
+defective would require $N-s\le4(432-s)$, impossible. After scanning the complement
+with a negative answer, even fixing one defective in the mark would require
+$s\le4(432-N+s)$, or $N\le432+3s/4\le756$, also impossible. Therefore take a first
+pool comprising mass $e$ within the mark and $f$ outside it. We have $e<s$, since
+otherwise this test is predetermined and $\mathcal H_1(N,s;432)$ would suffice. Its
+negative answer requires
+\[
+f\ge N+s-2e-864 ,
+\]
+using $s\le432$ for the alternative in which the negative population is at most $432$.
+
+For $e>0$ the positive branch gives $\mathcal S_1(e,s-e,f,N-s-f;432)$ and hence
+$e\le864-N<80$. Thus $f>0$ in all cases by the last display. If $e=0$ the positive
+branch is $\mathcal P_1(s,f;432)$. By~\eqref{eq:c2} and~\eqref{eq:c1},
+\[
+s+f+e/2\le648 .
+\]
+Indeed the alternatives are this inequality itself, $2s+f\le864$, or
+$s+2f+e\le864$. They imply the display since $216+e/2\le s\le432$. Thus
+$N+2s-3e/2\le1512$. For $e=0$ this gives $5N+4S\le7560-10s+4S\le5664$ since
+$s=\min(S,432)$ and $316\le S\le435$. For $e>0$, using $e\le864-N$ gives
+$5N+4s\le5616$ and hence $5N+4S\le5628$. Both are contradictions.
+\end{proof}
+
+\subsection{Centers of high degree}\label{sec:c3}
+
+Consider a graph whose center classes have positive masses $w_i$, with all cross
+edges between different centers and no within-class edges. Each center $i$ also has
+a private class of leaves of mass $l_i\ge0$, adjacent only to that center. Put
+$d_i=l_i+\sum_{j\ne i} w_j$. Assume $d_i>L$ for every center.
+
+\begin{lemma}\label{lem:order}
+Feasibility with one pool test implies that the centers admit an order satisfying
+\begin{equation}\label{eq:c4}
+d_i+2w_i+\sum_{j<i}w_j\le2L .
+\end{equation}
+Conversely such an order works by scanning the centers successively until the first
+defective and then searching for its partner with one pool.
+\end{lemma}
+\begin{proof}
+For necessity, if a center $i$ is scanned first its positive answer forces
+$d_i\le2(L-w_i)$. On a negative answer the remaining degrees and the budget both
+decrease by $w_i$, so apply induction to the remaining centers and place $i$ first.
+If a leaf class is scanned first, on the negative answer every degree falls by at
+most the scan cost. Induction gives even stronger inequalities. These inductions
+decrease the number of nonempty classes. If no other center remains after a center
+scan there is no further condition. A feasible leaf scan always leaves a negative
+branch, since with just one center its only leaf class would have mass greater than
+$L$.
+
+If the pool comes first it must avoid all centers, by the partner restriction. Let
+$t_i$ be the tested mass among the private leaves of center $i$. Every center must
+have remaining neighbors. Otherwise it would be the only center, and all of its
+$d_i>L$ leaves would be tested, giving an impossible product on a positive answer.
+On a negative answer restriction to a center and its remaining neighbors gives
+\[
+t_i\ge w_i+d_i-L>w_i .
+\]
+On a positive answer the graph is a disjoint union of products with sizes
+$w_i,t_i$. A first complete scan touching product $i$ costs at least $w_i$ and its
+positive answer costs $w_i+t_i$ including the partner search. A negative answer
+eliminates that product. Following this order until the final product yields
+$w_i+t_i+\sum_{j<i}w_j\le L$. Substitution proves~\eqref{eq:c4}.
+\end{proof}
+
+\begin{lemma}\label{lem:prodcont}
+For $L<a\le b$,
+\begin{equation}\label{eq:c5}
+\mathcal P_2(a,b;L)\iff 6a+5b\le12L .
+\end{equation}
+\end{lemma}
+\begin{proof}
+A first scan is impossible. Let the first pool take $p,q$ from the respective
+groups. Its positive branch has centers $p,q$ with degrees $b,a$ respectively,
+omitting a zero center. Thus $p\le L-b/2$, $q\le L-a/2$ for the positive centers.
+Both untested tails exceed $L/2$, so the negative answer and~\eqref{eq:c1} give
+\[
+p+q\ge a+b-3L/2>L/2 .
+\]
+In particular both centers are present. If $p$ comes first in~\eqref{eq:c4} then $p+2q+a\le2L$ and
+\[
+p+q\le L-a/2+p/2\le3L/2-a/2-b/4 .
+\]
+This yields $6a+5b\le12L$. The other order gives the stronger $5a+6b\le12L$.
+Conversely choose $p=L-b/2$ and $q=L-(a+p)/2$. Both are positive and smaller than
+their respective group sizes since~\eqref{eq:c5} implies $a\le12L/11$ and $b<6L/5$.
+Their tails have sum at most $3L/2$, and the positive answer meets~\eqref{eq:c4} in
+the order $p,q$. This proves~\eqref{eq:c5}.
+\end{proof}
+
+\subsection{A capacity bound at scan budget 432}\label{sec:c4}
+
+\begin{proposition}\label{prop:cap}
+With four pools and scan budget $432$, the largest possible mass is
+at most $1371$. At equality the first query has mass $435$.
+On its positive answer the second query has mass $119$ inside
+the first and $372$ outside it.
+\end{proposition}
+\begin{proof}
+Suppose mass $N\ge1371$ is feasible with four pools at budget $432$. A first scan
+costs too much. The first pool has mass $s\ge N-13\cdot432/6\ge435$ by the
+three-pool bound on a negative answer. After a positive answer a scan of that mark
+costs too much. A scan of its complement with a negative answer would require
+$s\le13(432-N+s)/6$, impossible since $s\le N$. Thus there must be a second pool.
+
+Keep this second pool fixed and restrict the first positive answer to a positive
+subset of size exactly $435$ within the original pool. Let $c$ be the mass of the
+intersection of the second pool with this designated subset, and let $b_*$ be the
+mass in the second pool outside the subset. We prove
+\[
+c=119,\qquad N=1371 .
+\]
+
+First $c\le119$. For $c>0$ the positive branch contains $\mathcal H_2(N,c;432)$,
+and this forces $N+3c\le1728$. Indeed a scan of the mark gives that inequality by
+the partner search, and its complement is too large since $c\le435$. A pool query
+meeting this mark would, by fixing a member in the intersection, leave a partner
+search of mass $N>864$ with one remaining pool. A disjoint query of mass $u$
+requires $u\ge N+c-864$ by its negative answer if $c\le432$. Its positive answer
+gives $\mathcal P_1(c,u;432)$. Here $u\ge507>432$, so~\eqref{eq:c1} implies
+$2c+u\le864$ and hence the bound. For $c>432$ restrict the mark to size $432$
+first, which already gives a contradiction.
+
+Suppose $x=119-c>0$, so $0<x\le119$ and the surviving mark has mass
+$a=435-c=316+x$. The second negative answer requires $\mathcal H_2(N-c-b_*,a;432)$.
+By~\eqref{eq:c3},
+\[
+b_*\ge N-c+(4a-5664)/5\ge372+9x/5 .
+\]
+Restrict the second positive answer to
+\[
+\mathcal S_2(c,a,b,o;432),\qquad b=372+9x/5,\quad o=N-435-b .
+\]
+This keeps every pair meeting $C$ and allows only $b$ of the $b_*$ outside labels in the cross pairs.
+
+Write $K=432-c=313+x$. We have $K<a\le b$ and
+\begin{equation}\label{eq:c6}
+6a+5b=3756+15x>12K .
+\end{equation}
+If $c=0$,~\eqref{eq:c5} immediately excludes the state. For $c>0$, a scan of $C$
+would leave the same impossible two-pool product at budget $K$ on the negative
+branch. A scan of any other class of mass $v$ is also impossible. On its negative
+answer a fixed member of $C$ leaves a partner search requiring $N-v\le4(432-v)$,
+i.e. $v\le119$, while $a,b,o>119$.
+
+Consequently take a third pool. It must avoid $C$, since fixing a queried member of
+$C$ defective would require a one-pool partner search of size $N>864$. Let it have
+total mass $r$, including $p$ from $A$, $q$ from $B$ and the rest from $O$. Its
+positive answer contains $\mathcal P_1(c,r;432)$, so $r\le864$. Its negative answer
+is a universal set with residual population $N-r\ge507$. By the one-pool lemma
+\begin{equation}\label{eq:c7}
+r\ge N+c-864\ge507+c,\qquad
+     \mathcal P_1(a-p,b-q;K)\ \text{ if both tails are positive}.
+\end{equation}
+
+The positive graph has centers of masses $c,p,q$, with respective degrees
+$r,b+c,a+c$, and private leaf masses $r-p-q,b-q,a-p$. All these degrees exceed
+$432$ since $b+c=491+4x/5$ and $a+c=435$. Apply~\eqref{eq:c4}, omitting a missing
+center for now. In this order the total mass preceding $c$ is at most
+\begin{equation}\label{eq:c8}
+864-2c-r\le3x .
+\end{equation}
+Also
+\[
+p\le186.5-0.4x,\qquad q\le214.5 .
+\]
+Both tails exceed $K/2$. Indeed $b-q\ge157.5+1.8x>K/2$. For $x>30$,
+$a-p\ge129.5+1.4x>K/2$. For $x\le30$, if $p$ precedes $c$ then $p\le90$
+by~\eqref{eq:c8}, and if it follows $c$ then $p\le K-b/2$ by~\eqref{eq:c4}. The
+claim is immediate for a missing center.
+
+By~\eqref{eq:c1} and~\eqref{eq:c7} the tails have sum at most $3K/2$, so
+\begin{equation}\label{eq:c9}
+p+q\ge218.5+1.3x .
+\end{equation}
+Thus $p,q$ are both positive. Now each possible position of $c$ is excluded.
+
+\begin{itemize}
+\item If $c$ is first,~\eqref{eq:c4} on $p,q$ reduces to the two-center
+inequalities with budget $K$ and degrees $b,a$. Together with~\eqref{eq:c9} these
+give $6a+5b\le12K$ exactly as in~\eqref{eq:c5}, contrary to~\eqref{eq:c6}.
+\item If $c$ is last,~\eqref{eq:c8} and~\eqref{eq:c9} give $218.5\le1.7x$, impossible since $x\le119$.
+\item In the order $p,c,q$ we have $p+2q+a\le2K$, so $p\ge3a+2b-5K=127+1.6x$.
+Comparison with $p\le186.5-0.4x$ gives $x<30$, yet~\eqref{eq:c8} then gives $p<90$.
+\item In the order $q,c,p$ the analogous bound is $q\ge2a+3b-5K=183+2.4x$. This contradicts $q\le3x$ for $x\le119$.
+\end{itemize}
+
+Therefore $c=119$, and $N+3c\le1728$ yields $N=1371$. Since every $435$-subset of
+the first pool must intersect the fixed second pool in mass $119$, the first pool
+has mass exactly $435$. Otherwise swapping a positive amount inside such a subset
+for mass outside it in the first pool changes this intersection. By~\eqref{eq:c3},
+at this equality point the second pool uses at least $372$ fresh mass. It uses
+exactly that much. Indeed if it used more, take $b$ just above $372$ in the
+restriction above, with $x=0$. Then~\eqref{eq:c6} is again strict. All subsequent
+upper bounds on $p,q$ and lower bounds on the two tails and on $p+q$ remain valid.
+Equation~\eqref{eq:c8} forces $c$ first and~\eqref{eq:c6} gives the same
+contradiction. Thus the first pool and the two parts of the second pool have
+uniquely determined masses at capacity.
+
+\end{proof}
+
+\subsection{A strategy attaining capacity}\label{sec:c5}
+
+At mass $1371$ and scan budget $432$, first test $435$. A negative leaves
+$936=13\cdot432/6$ items and three pools. On a positive answer test $119$ of those
+marked items with $372$ fresh items.
+
+\begin{itemize}
+\item A negative second answer leaves $\mathcal H_2(880,316;432)$. Test $332$ fresh
+items. A negative leaves $\mathcal H_1(548,316;432)$, feasible since $548+316=864$.
+A positive leaves $\mathcal P_1(316,332;432)$, feasible since $316+332=648$.
+\item A positive second answer gives a universal set of size $119$. Scan this set.
+Finding both defectives finishes immediately. Finding one leaves a one-defective
+search on $1252=4\cdot313$ with two pools and budget $313$. Finding none leaves
+$\mathcal P_2(316,372;313)$, feasible by equality in~\eqref{eq:c5}. Explicitly take
+$127$ and $91.5$ from the two groups. A negative leaves tails of sum $469.5$. A
+positive is solved by scanning the $127$ and then, if needed, the $91.5$, reserving
+a pool for the partner search.
+\end{itemize}
+
+Thus the maximal normalized mass at budget $432$ is $1371$. By Lemma~\ref{lem:cone} this gives
+\[
+M_4(n,2)=\frac{432}{2\cdot1371}n+O(1)
+                      =\frac{72}{457}n+O(1).
+\]
+
+\subsection{Rigidity for ordinary strategies}\label{sec:c6}
+
+\begin{proposition}\label{prop:rigid}
+Consider any sequence of ordinary trees of height at most $72n/457+O(1)$ and
+allowance four. Along the path of negative answers until the first large test, its
+positive answer, then negative answers until the second large test, the number of
+small tests is $O(1)$. The first large test, its overlap with the second, and the
+fresh part of the second have sizes
+\[
+\frac{435n}{1371}+O(1),\qquad
+                   \frac{119n}{1371}+O(1),\qquad
+                   \frac{372n}{1371}+O(1)
+\]
+respectively. Here one can first prune predetermined questions and erase known good
+labels.
+\end{proposition}
+\begin{proof}
+We use two consequences of the complete-scan reduction. First, any ordinary
+conditional strategy of height $h$ with a fixed number of classes and fixed
+allowance yields a continuous feasible state with budget $2h+O(1)$ and class masses
+equal to their actual sizes minus bounded nonnegative amounts. This is
+Lemma~\ref{lem:cone}. There is no need to divide by population here. If two
+outcomes of a fixed pool are considered separately, use the union of the two
+bounded deletion sets so both children retain consistent masses. Deleting
+additional labels preserves continuous feasibility by restriction.
+
+Second, the argument in Section~\ref{sec:c4} proves the following statement even
+when one starts directly with $\mathcal H_3(N,s;432)$, $N\ge1371$, $s\ge435$. A
+feasible state forces $N=1371$, $s=435$, and its initial pool has the specified
+intersection and fresh masses. Indeed the argument only needed the first negative
+branch to derive $s\ge435$. If a particular pool is already prescribed as the
+initial action, only feasibility of its two child states is needed.
+
+Put $t=n/1371$, so the doubled test budget is at most $432t+O(1)$. Along initial
+negative small answers, write $z$ for twice the number of tests. At least $1371t-z$
+items remain, and the doubled remaining height is at most $432t-z+O(1)$. The
+unrestricted four-pool bound thus forces $z=O(1)$. On the negative child of the
+first large test the three-pool bound forces the queried size to be at least
+$435t-O(1)$.
+
+After a positive answer follow small negative answers and now let $z$ be twice the
+number since that first large test. The population and the mark have sizes at least
+$1371t-z-O(1)$ and $435t-z-O(1)$. In particular the mark remains nonempty, since
+$z\le432t+O(1)$. The first consequence above gives continuous feasibility with
+masses satisfying the same lower bounds and budget $L\le432t-z+O(1)$. If $z$ were
+unbounded, eventually along a subsequence the population and mark would both exceed
+the respective bounds $1371L/432$ and $435L/432$, contradicting the second
+consequence by scaling. The zero-budget case is impossible by the partner search
+restriction. Thus $z=O(1)$ here as well. Neither path can terminate before the
+stated large test, since it would still contain an unbounded number of candidate
+pairs.
+
+To see the bounded errors in all three sizes, keep the actual second pool fixed and
+apply the first consequence to its children. The vector of masses $(N,s,c,b)$ at
+budget $432t+O(1)$ differs by $O(1)$ from the actual surviving population, mark,
+intersection and fresh sizes. The set of possible such vectors and scan budgets is
+a finite union of closed rational polyhedral cones. Indeed prescribe the two parts
+of the second pool and take one continuous complete-scan shape for each child. All
+constraints are homogeneous linear, and projection preserves polyhedrality.
+Zero-mass types may be dropped. The cones represent only feasible vectors, since
+deleting a type can only remove possible inputs. Restrict the budget by $L\le432$,
+the population by $1371-\epsilon\le N\le1400$, and the mark by $s\ge435-\epsilon$,
+where $0\le\epsilon\le1$. This gives finitely many bounded polyhedra in the masses,
+budget and $\epsilon$. At $\epsilon=0$ every feasible point has
+$N=1371,s=435,c=119,b=372$ by the second consequence. Hence every mass coordinate
+deviates from its asserted value by $O(\epsilon)$. For example take the maximum of
+the deviation divided by $\epsilon$ over the finitely many vertices where
+$\epsilon>0$ and use convexity. Dividing the actual vector by $t+O(1)$, with a
+sufficiently large fixed additive constant to meet $L\le432$, gives
+$\epsilon=O(1/t)$. This proves the claim for surviving labels, and only boundedly
+many labels were removed. A large test that became small or
+predetermined during pruning would still have used its original
+allowance. Before the first retained pool this would leave at
+most three pools on limiting mass $1371$, above capacity $936$.
+Between the two retained pools it would leave
+$\mathcal H_2(1371,435;432)$, excluded by~\eqref{eq:c3}.
+Thus these deletions do not change which two large questions
+are being counted.
+\end{proof}
+
+
+\noindent
+From now on all budgets count ordinary tests. We refer to a quantity
+as \emph{of linear size} when it is bounded below by a positive
+constant times the scaling parameter $t$.
+
+\section{An integer criterion near capacity}\label{sec:i1}
+
+For an integer height $h$ and a population $n=457h/72+O(1)$ define
+\[
+\begin{aligned}
+ T&=h-2, & s&=n-\lfloor(13h-56)/3\rfloor,\\
+ c&=\lfloor(8T-n-18)/3\rfloor, & D&=8T-n-3c,\\
+ a&=s-c, & b&=n+2s-3c-7T+16,\\
+ E&=24T-6a-5b-12c .
+\end{aligned}
+\]
+\begin{theorem}\label{thm:criterion}
+For sufficiently large $h$ in any fixed bounded band $|n-457h/72|\le C$, the
+criterion for $M_4(n,2)\le h$ is $E\ge F(D,c,a,b,T)$, where $D\in\{18,19,20\}$ and
+\begin{equation}\label{eq:i1}
+\begin{array}{c|cc}
+ D & c\text{ odd}& c\text{ even}\\\hline
+ 18&62&64+\mathbf1_{m_0\text{ odd}}\\
+ 19&57&60+\mathbf1_{m_1\text{ odd}}\\
+ 20&57&57
+\end{array}
+\qquad
+ m_0=a+b+3c/2-3T+8,\quad m_1=m_0-1 .
+\end{equation}
+Only the even column uses $m_0,m_1$.
+\end{theorem}
+The proof will be completed in Section~\ref{sec:i6}.
+All size restrictions below refer to families of instances with scaling parameter
+$t\to\infty$. A vector displayed as $t(v_1,\ldots,v_k)+O(1)$ has arbitrary bounded
+coordinate errors. The constants in the argument can depend on those bounds. No
+threshold is asserted for small $n$.
+
+In taking limits below we shall repeatedly use Lemma~\ref{lem:cone}.
+For any sequence of ordinary feasible problems with class sizes divided
+by $t$ tending to a limit, the limiting continuous problem is feasible
+at twice the limiting height divided by $t$. Pass to a subsequence of
+one fixed shape and discard vanishing classes. Where only bounded
+errors in the counts matter, we apply the same lemma without dividing
+by $t$.
+
+\section{Two terminal graphs without large tests}\label{sec:i2}
+
+\subsection{Centers with private leaves}\label{sec:i2.1}
+
+There are two or three center classes of sizes $w_i$, with every edge between
+different centers, no edges within a center and $l_i$ private leaves adjacent to
+all of center $i$ and to no other vertices. All sizes refer to labelled vertices.
+Let $W=\sum w_i$, $J$ be the proposed height, $L=2J-W$, and
+\[
+e_i=L-l_i .
+\]
+In the applications all $l_i$ and $L$ are bounded below by a positive multiple of
+$t$. Center classes are positive and can be small. The degree of a vertex of center
+$i$ is $W-w_i+l_i$.
+
+\begin{lemma}\label{lem:private}
+If every $l_i\ge6$, necessary conditions are $e_i\ge0$ if $w_i\ge2$, $e_i\ge-1$ if
+$w_i=1$, and at most one $e_i$ may be nonpositive.
+\end{lemma}
+\begin{proof}
+The first two follow by restricting to a center and its neighbors. For the last,
+follow negative answers. Each $e_i$ is nonincreasing, since a test removes at most
+two labels and decreases $2J$ by two. A class with $e_i\le0$ cannot be exhausted on
+a negative answer. With a single member left, a positive answer would leave a star
+of degree $2J-1-e_i>2J-2$. With two members left tested together, a positive answer
+would leave a product of sizes two and $2J-2-e_i$, likewise too large. These bounds
+apply until height at least three. If two such classes survived, each would have at
+least $2J-W$ private leaves and, more particularly, would retain all but at most
+one of its initial private leaves. Indeed removing a leaf of one class reduces the
+other class's slack by one, and a surviving center always has slack at least $-1$
+as long as it has at least two neighbors. Thus two such centers can never reach a
+leaf. Equivalently stop at the first time that either loses two private leaves,
+when the other already violates its degree restriction. All relevant private leaf
+sets there still have at least three labels.
+\end{proof}
+
+When all centers are large (of order $t$) and all $e_i\ge0$, with at most one zero,
+these conditions suffice. Keep a possible zero-slack class until last. Eliminate
+another class with $e_i\ge1$ by negative pair answers. If its size is even first
+use a mixed pair with a later large center, so its new size is odd. Test pairs in
+the class until it has one member left and pair this member with a later large
+center. Positive same-class pairs fit because the degree is at most $2J-4$ whenever
+the current size is at least three. Positive mixed pairs fit by the adjacent
+two-star lemma, since the later center is still large and the other degree is at
+most $2J-2$. Every negative step removes two center labels and preserves all
+slacks. The last center and its leaves are solved by the independent-product bound.
+
+We also need a singleton first center with $e_1=-1$ and two large centers with
+$e_2=e_3=1$. This is feasible precisely when $w_2+w_3$ is odd. To see necessity,
+the singleton star is at full capacity $2J$, so every test must take two of its
+neighbors. Neither of the two other centers can be exhausted by testing its last
+pair together since its slack is at most one. A test taking one of each when both
+are singletons gives two adjacent stars of degree $2J-2$, impossible at height
+$J-1$. Until the other centers have both been exhausted, no private leaf of the
+first center can be removed unless the same query exhausts the last other center.
+Such a removal makes the slack of any other surviving center nonpositive. Hence
+before the final exhaustion, every negative test must remove two members of the two
+large centers. The final exhaustion must be of a singleton, giving the parity
+assertion.
+
+For sufficiency first exhaust one of the two large centers using pairs as above,
+mixing only with the other large center. The remaining large center is now odd.
+Test pairs until it is a singleton. Pair it with a private leaf of the first
+center. On a positive answer its star has one extra edge attached to the leaf
+corresponding to the first center, which fits. A negative leaves just the first
+star, at capacity. If $e_2=2,e_3=1$, both parities are feasible. Leave the class of
+slack two until last. If it is even, finish with its own pair, which works since
+the degree of the final pair is at most $2J-4$.
+
+\subsection{Disjoint products}\label{sec:i2.2}
+
+Consider a disjoint union of two or three independent products $(w_i,t_i)$ with
+$w_i\ge1$, $t_i-w_i$ at least a positive multiple of $t$, and all $w_i$ large
+except possibly the first in the order used below. An input is one edge from one
+product. In an order of the components define
+\[
+f_i=2J-\sum_{j<i}w_j-w_i-t_i .
+\]
+
+\paragraph{A preliminary bound.} For a necessary bound, valid even without assuming
+the later $w_i$ large, follow negative small tests and order the components by the
+first exhaustion of one side, leaving the last remaining component until the end.
+Ties may be ordered arbitrarily. For that order $f_i\ge-2$. Indeed, before the
+first test exhausting a side of component $i$, let that side have $k=1$ or $2$
+remaining members, the other side $y\ge1$. Each test supplies two slots, with an
+unused slot for a singleton. If $m$ tests have already been used, at least
+\[
+\sum_{j<i}w_j-1+w_i+t_i-k-y
+\]
+labels have been removed. The possible loss of one permits a simultaneous
+exhaustion. A positive answer contains a $k$ by $y$ product, requiring at least
+$(k+y-2)/2$ further tests. Counting also the exhausting test gives the claimed
+bound. For the last component use its surviving product and the same possible
+two-unit loss for singleton sides. If a simultaneous test would exhaust all
+remaining components, use its positive answer separately for each as above.
+
+\paragraph{The bounded case.} Suppose now that all $f_i$ in this order are bounded,
+and all but possibly $w_1$ are large. Up to each nonfinal exhaustion only boundedly
+many labels can be spent outside the components already completed and the one
+currently being exhausted. This follows from the same counting bound since any such
+extra removals increase $2m$. Each completed component expends at most $w_i+O(1)$
+labels, by applying that bound to the next component. Thus each nonfinal exhaustion
+is of the $w_i$ side, since $t_i-w_i$ grows linearly. Its opposite side remains
+large. The nonfinal exhaustions are separate and take place while later components
+still have both sides large. The last component can therefore use its full product
+lower bound. The sharpened requirements are
+\begin{equation}\label{eq:i2}
+f_i\ge1\ (i<k),\qquad f_k\ge0
+\end{equation}
+for $k$ components. Indeed in the exhausting query a remaining side of size two
+gives the full product bound and hence $f_i\ge2$. A remaining side of size one
+costs one unit of slack, giving $f_i\ge1$.
+
+If $f_1=1$, the exhausting query for the first product must involve its final
+singleton. Before it, every slot must have been used within the first product. At
+that query the surviving star on the positive side has full capacity. No label from
+any later product can be included in the query, since that would add a disjoint
+edge. The number of opposite-side labels removed earlier has parity $w_1-1$.
+Consequently the total number of slots spent before the first product is gone is at
+least
+\[
+w_1+\varepsilon,\qquad
+                \varepsilon=1+\mathbf1_{w_1\text{ even}} .
+\]
+The later components must satisfy~\eqref{eq:i2} and its further consequences after
+subtracting $\varepsilon$ from all their slacks. More generally, after removing a
+first component with arbitrary bounded slack, the slacks for the remaining
+components cannot improve, since at least $w_1$ slots were spent on this component
+alone. In particular for two components $f_1+2f_2\ge2$, and for three components
+$f_2+2f_3\ge2$, strengthened to $2+3\varepsilon$ in the latter case if $f_1=1$.
+
+\paragraph{A construction.} Nonfinal slacks at least two and final slack
+nonnegative suffice. The construction needs no upper bound on these slacks.
+For an even first side test its pairs until exhausted, using
+the independent-product bound on each positive exit. For an odd side test pairs
+down to one member and pair the singleton with a member of the next center class.
+The two stars on this positive exit have degrees at most $2J'-1,2J'-3$ at remaining
+height $J'$, since the next class is still large. On a negative answer the next
+side loses one member, and the later slacks are unchanged. Repeat until one product
+remains. If instead $w_1$ is odd and $f_1=1$, test its pairs and then its singleton
+alone. The later slacks decrease by one, so the same procedure applies if they
+originally exceeded their sufficient bounds by one.
+
+\section{High-degree centers with one remaining large test}\label{sec:i3}
+
+Take the center graph from Section~\ref{sec:i2.1} at height $J$ with one large
+test. Each degree $d_i$ exceeds $2J$ by a positive multiple of $t$. In an order of
+the centers define
+\[
+K_i=4J-d_i-2w_i-\sum_{j<i}w_j .
+\]
+
+\subsection{A necessary order}\label{sec:i3.1}
+
+Some order has all $K_i\ge1$. To prove this, follow negative small answers until a
+center is exhausted or a large test is used. The high degree condition is
+preserved. At a small test exhausting a center put that center first. Its positive
+answer contains a star of degree $d_i$, so $d_i\le4(J-2)$ at that step. The
+exhausted center has size at most two, and even if two singleton centers are
+exhausted at once, both have the claimed slack. Continue on the negative side with
+the other centers. If a center remains, its high degree ensures this branch is
+feasible. In lifting any resulting order back through a negative small test each
+$K_i$ can only increase. Each removed label contributes at most two to the change
+of $d_i+2w_i+\sum_{j<i}w_j$, and $4J$ decreases by four.
+
+A large test must avoid all remaining centers, by the star restriction. If it tests
+$t_i$ private leaves of center $i$, the positive outcome contains a star with $t_i$
+leaves, so $t_i\le2(J-1)$. Hence the negative outcome leaves at least a positive
+multiple of $t$ private leaves plus other neighbors in total at each center. The
+negative branch restricted to center $i$ gives
+\[
+t_i\ge d_i+w_i-2(J-1)-\mathbf1_{w_i=1}.
+\]
+In particular $t_i-w_i$ is large. The positive branch is a disjoint union of
+products $(w_i,t_i)$. Using its crude order bound from Section~\ref{sec:i2.2} gives
+$K_i\ge1$. More precisely, with the negative and positive slacks $e_i,f_i$ of
+Sections~\ref{sec:i2.1} and~\ref{sec:i2.2} at height $J-1$,
+\begin{equation}\label{eq:i3}
+t_i=w_i+d_i-2(J-1)+e_i,\qquad K_i=4+e_i+f_i.
+\end{equation}
+
+We shall use this in instances having a specified order with all $K_i=O(1)$ and all
+center sizes large except possibly the first. The order produced above must be this
+order, since a later large center placed before an earlier one would force a
+negative slack of linear magnitude at the first deviation. Until the first
+exhaustion or the large test, only boundedly many slots may be used outside the
+first center. Indeed every such slot decreases $K_1$ by at least one. It follows
+that later centers stay large. Every current $K_i$ remains bounded. At a large
+test~\eqref{eq:i3} and the crude bounds force all $e_i,f_i$ bounded and $2(J-1)-W$
+remains large whenever it was large initially. For the last assertion a small test
+decreases $2J-W$ only by slots not used on centers. Thus the sharp terminal results
+apply. If a first center is exhausted, the same argument restarts with the
+remaining centers. The applications below all have $2(J-1)-W$ initially positive of
+order $t$.
+
+\subsection{Two centers}\label{sec:i3.2}
+
+With both centers initially large and $K_1=U,K_2=V$ bounded, it is necessary that
+\begin{equation}\label{eq:i4}
+U+2V\ge15.
+\end{equation}
+If the large test comes first on the indicated path, use~\eqref{eq:i3}. In the
+negative graph $e_1+2e_2\ge1$ since at most one slack is nonpositive and only the
+first center could be a singleton. In the positive graph $f_1+2f_2\ge2$. Together
+these give~\eqref{eq:i4}.
+
+If a small test exhausts the first center, use the slacks immediately before that
+test. Exhaustion by testing the last pair gives a positive product of sizes $2,d_1$
+with allowance one, requiring $d_1\le4(J-3)$ and hence $U\ge8$. Exhaustion of a
+singleton forces $d_1\le4(J-2)$, giving $U\ge6$. After the negative answer the
+second center and its leaves form a product with large center size and degree
+greater than twice the remaining height. The product formula implies its remaining
+slack is at least four, so $V\ge4$. The only case needing exclusion is $U=6,V=4$ at
+the step of singleton exhaustion. To preserve $V=4$ this query must take a member
+of the second center too, since every other available slot costs the second slack
+at least one. On the positive answer the first star is at full one-large-test
+capacity $4(J-2)$ and the second degree exceeds $2J$. This is impossible by the
+next observation.
+
+For two adjacent stars with no common outer leaf, whose degrees both exceed $2J$ by
+a linear margin, with allowance one at height $J-1$, a first star of size $4(J-2)$
+is impossible. Its capacity forces an immediate large test, avoiding both centers.
+The split of its leaves must be exactly equal. On a positive answer the star of
+size $2(J-2)$ cannot tolerate a disjoint edge, while the second star needs at least
+one leaf in that branch since its negative side has capacity $2(J-2)$. Conversely
+if the first degree is $4(J-2)-1$ and the second is at most $4(J-2)-5$, these two
+stars fit. Writing $j=J-2$, put $2j-1$ private leaves of the first and at most
+$2j-3$ private leaves of the second in the test, leaving degrees $2j$ and at most
+$2j-2$ in the negative branch. This is possible for the two degrees in question.
+The disjoint and adjacent two-star criteria apply on the respective branches.
+
+The sufficient conditions are $U\ge7,V\ge4$. Boundedness of
+$U,V$ was used only for necessity. For the construction it suffices
+that the two degree margins $d_i-2J$, the center sizes and
+$2(J-1)-W$ have linear size. Use an immediate large test of the
+numbers $t_i$ from~\eqref{eq:i3} with $e=(1,0)$. There are enough leaves since
+$2(J-1)-W$ is large. The negative graph and the positive graph with
+$f_1\ge2,f_2\ge0$ are solved by Section~\ref{sec:i2}.
+
+\subsection{Three centers}\label{sec:i3.3}
+
+Let $K_1=U,K_2=V,K_3=W_0$, with all three bounded and the later two centers large. Write $m=w_1$. Then
+\begin{equation}\label{eq:i5}
+\begin{array}{ll}
+ V+2W_0\ge15 &\text{always},\\
+ V+2W_0\ge17 &\text{if }U=6\text{ and }m\text{ is even},\\
+ V+2W_0\ge20 &\text{if }U=5\text{ and }m\ge2 .
+\end{array}
+\end{equation}
+Also $U\ge5$ if $m\ge2$. For $U=5$ and even $m$, equality $V+2W_0=20$ requires $w_2+w_3$ even.
+
+First suppose a small question exhausts the first center before any large test. As
+in Section~\ref{sec:i3.2} the current first slack is at least six, and at least
+eight if a whole pair was exhausted. The remaining two centers give the first
+inequality by~\eqref{eq:i4}. If the original $U=6$ the exhausted center was a
+singleton and no earlier step decreased the first slack. Thus only pairs within it
+were tested, and $m$ was odd. In particular this case cannot occur for even $m$.
+
+Otherwise write $U',V',W_0'$ for the slacks just before the large test and $m'$ for
+the current first size. By~\eqref{eq:i3}, $U'\ge4$ and
+\[
+V'+2W_0'=12+e_2+2e_3+f_2+2f_3\ge15 .
+\]
+If $e_1\le0$, the two later negative slacks are each at least one, so the bound is
+at least $17$. If $f_1=1$, the corresponding bound increases by
+$3(1+\mathbf1_{m'\text{ even}})$ by Section~\ref{sec:i2.2}. In this branch $U\le6$
+always forces at least $17$, since $e_1\ge1,f_1\ge2$ would require $U'\ge7$.
+
+The value $U'=4$ requires $m'=1,e_1=-1,f_1=1$. If $m\ge2$ and $U=4$, all earlier
+slots would have to be first-center members, since no slack can be lost. Reaching
+one member by such pair tests from at least two requires a test at first size
+three. Its positive product of sizes $2,d_1$ requires the then-current $U\ge6$,
+impossible. Thus $U\ge5$ for $m\ge2$.
+
+For the last part suppose $m\ge2$. If $U=5$ and $U'=5$, all earlier tests used two
+first-center labels, preserving parity. For $m\ge2$ the same size-three argument
+excludes $m'=1$. Hence $e_1=0,f_1=1$, giving at least $20$, and at least $23$ for
+even $m$. If $U=5$ and $U'=4$, exactly one unit of first slack was lost and $m'=1$.
+Now $e_1=-1,f_1=1$ give at least $20$. Equality requires no loss of either later
+slack. Therefore the unique slot outside the first center must be a second-center
+label, and $e_2=e_3=1$. The singleton parity condition of Section~\ref{sec:i2.1}
+applies with surviving sizes $w_2-1,w_3$, giving the asserted even initial sum.
+
+\paragraph{Sufficiency.} The following conditions suffice for the normalized sizes given below.
+\begin{equation}\label{eq:i6}
+\begin{array}{c|cc}
+ U&V&W_0\\\hline
+ \ge7&\ge7&\ge4\\
+ 6&\ge7&\ge5\\
+ 5&\ge8&\ge6
+\end{array}
+\end{equation}
+For the last row with $m$ even and $V=8$ require also $w_2+w_3$ even. In the
+applications to three centers, the normalized masses are
+\[
+(J,w_1,w_2,w_3,d_1,d_2,d_3)/t\to(216,119,127,91.5,626,491,435).
+\]
+For these ratios the middle row with $m$ odd can be strengthened to
+$V\ge7,W_0\ge4$. For the first two rows without this strengthening take the
+immediate large question in~\eqref{eq:i3} with $e=(1,1,0)$ and $(0,1,1)$
+respectively. For the last row with $m$ odd take $e=(0,1,1)$, giving $f_1=1$,
+$f_2\ge3,f_3\ge1$. Section~\ref{sec:i2} proves each assertion.
+
+For $U=6$ and odd $m$, first test pairs of the first center down to size one. For
+$U=5$ and even $m$, do so down to size two. Each positive pair gives a product of
+sizes $2,d_1$ with allowance one. It fits since at first size at least three for
+$U=6$, or at least four for $U=5$, we have $d_1\le4J-12$ in the current notation.
+
+Now test one member of the first center with one of the second. Write $j=J-2$. On a
+positive answer the two adjacent stars have the third center as their common outer
+leaves. The first degree is $4j$ or $4j-1$, respectively. Take a large test
+including every common outer leaf and enough private leaves of the first star to
+reach $2j$ or $2j-1$ respectively, avoiding the two tested vertices. This is
+possible since $2j/t\to313$ and $w_3/t\to91.5$. In the positive branch the second
+star's leaves are a subset of the first's, leaving at least four leaves exclusive
+to the first. This fits at height $j$ by the two-star lemma, also when the first
+star has size $2j$. The negative branch has adjacent centers, the first degree
+$2j$, and the second degree asymptotic to $(372-91.5)t<313t$. Thus it fits too.
+
+On a negative answer to the mixed pair, neither later slack decreases. If $U=6$ the
+first center is gone and the two-center upper bound applies with slacks $V,W_0$. If
+$U=5$, the first center now has size one and slack four. Use the large test
+in~\eqref{eq:i3} with $e=(-1,1,1)$ when $V=8$, or $e=(-1,2,1)$ when $V\ge9$.
+Section~\ref{sec:i2.1} handles the negative side, with $w_2-1+w_3$ odd in the
+parity case. The positive slacks satisfy $f_1=1,f_2\ge3,f_3\ge1$, as required.
+
+\section{Three conditional problems}\label{sec:i4}
+
+\subsection{Two groups with two large tests}\label{sec:i4.1}
+
+For independent groups with $a/t\to316$, $b/t\to372$ and height $T/t\to313/2$, with
+allowance two, the condition for feasibility is
+\begin{equation}\label{eq:i7}
+6a+5b\le24T-55.
+\end{equation}
+We prove necessity by contradiction on a sequence violating the bound.
+Lemma~\ref{lem:prodcont} and Lemma~\ref{lem:cone} give $6a+5b\le24T+O(1)$ because
+$a,b>2T$ with linear margins. Any initial negative small questions preserve those
+margins, but each increases $6a+5b-24T$ by at least twelve. Thus only boundedly
+many such questions precede the first large test. Formally apply the same
+continuous bound to every initial segment ending before one of the two ratios
+leaves a small fixed neighborhood. The bounded increase already prevents reaching
+that boundary. Use updated counts and height at the first large test.
+
+Let it take $p,q$ from the groups, and write $J=T-1$. The continuous equality case forces
+\[
+(p,q)/t\to(127,91.5).
+\]
+Indeed the positive branch has two centers of sizes $p,q$ with degrees $b,a$. In
+the limit the necessary order~\eqref{eq:c4} applies to the nonvanishing centers and
+the negative product has both tails above half the scan budget. As in~\eqref{eq:c5}
+the total $p+q$ must reach the unique maximizing values. In detail $p/t\le127$,
+$q/t\le155$, and $(p+q)/t\ge218.5$ in the limit. The order with $q$ first gives a
+strictly smaller upper bound, while $p$ first gives
+$(p+q)/t\le313-316/2+127/2=218.5$.
+
+Consequently the exact negative bound is $p+q\ge a+b-3J+4$. In the positive graph the required bounded slacks are
+\[
+U=4J-b-2p,\qquad V=4J-a-p-2q .
+\]
+They are bounded below by Section~\ref{sec:i3.1}, since the order is forced by the
+limits. They are bounded above as well because
+\[
+U+2V=12J-2a-b-4(p+q)\le24T-40-6a-5b .
+\]
+Now~\eqref{eq:i4} proves~\eqref{eq:i7}.
+
+Conversely put $p+q=a+b-3J+4$ and choose the integer $p$ so $V=4$. This gives
+$U\ge7$ by~\eqref{eq:i7}. All sizes have the displayed limits, so the negative and
+positive strategies above apply. In particular the positive graph has $2(J-1)-p-q$
+of positive linear size.
+
+\subsection{One marked set with two large tests}\label{sec:i4.2}
+
+At $(N,S,T)=t(880,316,216)+O(1)$,
+\begin{equation}\label{eq:i8}
+H_2(N,S)\le T\iff N+2S\le7T-16.
+\end{equation}
+For necessity follow initial negative small answers. At the first large test the
+mark cannot be touched, because fixing one tested marked item defective leaves a
+one-defective search of size $N-1>4(T-2)$ after the query. If the test takes $u$
+fresh items, its negative outcome requires $u\ge N+S-4T+9$ by the $H_1$ lower
+bound, using $S<2T$ with a linear margin for the alternative $N-u\le2T-3$. Thus $u$
+exceeds $T$ by a linear margin. The independent product on a positive answer
+requires $S+u\le3T-7$, proving the bound.
+
+To justify the size assumptions at this step, the initial negative segment has
+bounded length. As long as the counts remain in a small neighborhood of the
+displayed ratios, the continuous marked-set argument gives $N+2S\le7T+O(1)$. In
+fact the continuous population exceeds twice the scan budget, so a first pool
+cannot meet the mark. A complete scan of the mark would require $N+3S\le8T+O(1)$
+and a scan of its complement is even more costly. The disjoint first pool then
+gives exactly the claimed continuous bound as in the proof of
+Lemma~\ref{lem:h2cont} with overlap zero. Each ordinary small negative step
+increases $N+2S-7T$ by at least one, so a bounded number already exhausts this
+margin. The exact conclusion at the large test also holds before those steps.
+
+For sufficiency test $u=N+S-4T+9$ fresh items. A negative leaves the $H_1$ upper
+strategy and a positive the one-large product strategy, both within height $T-1$.
+
+\subsection{A universal set with one large test}\label{sec:i4.3}
+
+Use the notation $S_k(c,a,b,o)$ for a graph consisting of all pairs meeting the
+universal set $C$ of size $c$ and the cross pairs between $A,B$ of sizes $a,b$. The
+other $o$ items occur only with $C$. Put $N=c+a+b+o$. In this subsection and in the
+following section allow $1\le c\le119t+O(1)$, including $c=o(t)$. In this
+subsection assume
+\[
+(a,b,o)/t\to(189,280.5,156.5),\qquad
+  2J=313t+c+O(1),\qquad N+c=4J+O(1).
+\]
+For $S_1$ at height $J$ the necessary bound is
+\begin{equation}\label{eq:i9}
+2a+2b+3c\le6J-8 .
+\end{equation}
+When $c\ge2$ it is also necessary that $N+c\le4J-5$, and in case of
+equality~\eqref{eq:i9} improves by one. These conditions are sufficient when
+$c/t\to119$.
+
+To prove necessity answer initial small tests negatively, until a large test or
+disappearance of $C$. The quantity $v=6J-7-2a-2b-3c$ never increases. The quantity
+$u=4J-5-N-c$ also never increases and drops by at least one on a step other than a
+pair from $C$. While $c\ge2$ the restriction $H_1(N,c)$ gives $u\ge0$, since $N>2J$
+by a linear margin. For $c=1$ the partner restriction gives $u\ge-3$. Thus at most
+boundedly many slots outside $C$ can be used before the stopping point. If $C$
+disappears the remaining product has sizes still converging after division by $t$
+to $189,280.5$ and height asymptotic to $313t/2$, so the exact one-large product
+bound gives $v\ge1$. If initially $u=0$ and $c\ge2$, only pairs from $C$ can be
+used while leaving at least two members. To pass from size at least two to size
+zero or one would then require either a pair from a class of size two or three, or
+a question touching one member from a class of size two. In the first case the
+positive pair would require $N\le4J-11$, and in the second a fixed defective would
+require $N\le4J-7$. For size two with $u=0$ the latter is an equality, so this last
+transition needs separate treatment below.
+
+At a large test $C$ cannot be touched, since the partner search would be too large.
+Write $p,q$ for the numbers tested from $A,B$. On a negative answer necessarily
+\begin{equation}\label{eq:i10}
+p+q\ge a+b+c-2J+3 .
+\end{equation}
+For $c\ge2$ this follows from $H_0$ on the survivors, since the residual size is at
+most $2J-3$. For $c=1$ restrict to a full star over the two tails and all their
+cross pairs. For nonempty tails of sizes $u,v$ this needs at least
+$1+\lceil(u+v)/2\rceil$ small tests. Indeed, if $u+v\ge2j-1$ at
+height $j$, touching the star center leaves the whole star on a
+positive answer. Covering a whole tail of size one or two leaves
+a star with at least $2j-1$ partners or a two-by-$(u+v-1)$ product.
+Otherwise a negative answer preserves the inequality and both tails
+at height $j-1$. At height two there are at least five possibilities.
+With $u=a-p,v=b-q$, this proves~\eqref{eq:i10}. Both tails are nonempty because on
+the positive branch $p+b+c\le2J-2$ when $p\ge2$, and $q+a+c\le2J-2$ when $q\ge2$.
+More explicitly $p/t\le32.5+o(1)$ and $q/t\le124+o(1)$, while~\eqref{eq:i10} gives
+$(p+q)/t\ge156.5-o(1)$, so both tested parts are large.
+
+In the positive graph the three centers have sizes $c,p,q$ and all private leaves
+are large. The negative branch and the two product bounds just used force the total
+query size divided by $t$ to tend to $313$, since $N-2J=313t+O(1)$ and the product
+involving $C$ gives the reverse bound (for a singleton use the partner bound). Thus
+the private leaves at the first center are large too. The slacks of the two other
+centers sum to at most $v$ by~\eqref{eq:i10}. At most one can be zero, so $v\ge1$.
+If $c\ge2$ and $u=0$, the first center slack is zero, since the total query size is
+at least $N-2J+3$ and at most $2J-2-c$. Both other slacks must be positive, so
+$v\ge2$. In the transition left open above from $c=2$ to $c=1$, the step used a
+non-$C$ slot so $v$ dropped by at least one. Hence the same strengthened bound
+holds at the original state.
+
+For sufficiency with $c/t\to119$, make a large query of size $N-2J+3$, taking all
+of $O$ and splitting the remaining tested mass between $A,B$. The negative branch
+leaves $H_0(2J-3,c)\le J-1$ by the odd-size criterion. The first center's positive
+slack is $u$. The other two slacks have sum $v$, and can be prescribed to make at
+most one of the three zero. The resulting tested parts have limiting sizes $32.5t$
+and $124t$, so the construction of Section~\ref{sec:i2.1} applies.
+
+\section{A universal set with two large tests}\label{sec:i5}
+
+Assume
+\[
+(N,c,a,b,T)=t(1371,119,316,372,216)+O(1).
+\]
+We evaluate feasibility of $S_2(c,a,b,N-c-a-b)$ at height $T$. Put $D=8T-N-3c$ and
+$E=24T-6a-5b-12c$. Our claim is that necessarily $D\ge18$, and, for every such $D$,
+\begin{equation}\label{eq:i11}
+E\ge F(D,c,a,b,T),\qquad
+ F=\begin{cases}
+        \text{the table in~\eqref{eq:i1}} &18\le D\le20,\\
+        55+2\mathbf1_{c\text{ odd}}&D\ge21 .
+    \end{cases}
+\end{equation}
+These bounds are sufficient as well.
+
+\subsection{Before the next large test}\label{sec:i5.1}
+
+Follow negative small answers until a large test or disappearance of $C$. Keep all
+letters updated. Both $D,E$ are nonincreasing. A step other than a pair from $C$
+decreases $D$ by at least three and $E$ by at least six. Until $C$ disappears, at
+most $119t/2+O(1)$ steps are possible by the partner restriction $N-1\le8(T-2)$. In
+fact only boundedly many steps other than pairs from $C$ are possible, since
+$D\ge12$ at every such state.
+
+Here is a direct proof of that last bound, using the restriction $H_2(N,c)$. We
+have $N>6T$ and $c<2T$ with linear margins throughout. The former follows since
+$N-6T$ increases, the latter from the step bound above. For $c=1$ the partner bound
+gives $D\ge12$. If a small query exhausts a mark of size two, its positive branch
+gives $H_2(N,2)$ with height $T-1$, so $N\le8T-31$ and $D\ge25$. Otherwise take
+negative small answers as above. A large question cannot meet the mark by the
+partner restriction. A disjoint large question of size $y$ requires $y\ge N+c-4T+9$
+by $H_1$ on its negative side if $N-y>2T-3$. If $N-y\le2T-3$
+the same inequality follows directly from $c<2T$ with a linear
+margin. Hence $y>2T$ with a linear margin. If $c\ge2$ its
+positive product requires $2c+y\le4(T-2)$ by the one-large product criterion,
+implying $D\ge17$. Since $D$ cannot increase on the negative path, the claimed
+uniform lower bound follows.
+
+As a result $a,b$ retain their initial values to bounded error and
+\[
+2T=313t+c+O(1),\qquad N=1252t+c+O(1).
+\]
+If $C$ disappears,~\eqref{eq:i7} gives $E\ge55$ at disappearance. An initially odd
+$c$ then required a step other than a pair from $C$, so its original $E$ was at
+least $61$. Moreover the original $D$ was at least $21$. Indeed the final step from
+size two gives $D\ge25$. From size one the positive partner search gives
+$N-1\le8(T-3)$, i.e. $D\ge20$ before the last step. At least one earlier step other
+than a pair from $C$ raises the original bound by three, while a passage from size
+three to size one by a pair from $C$ gives $D\ge22$ at size three by $N\le8T-31$.
+These facts prove~\eqref{eq:i11} in this case.
+
+\subsection{At the large test}\label{sec:i5.2}
+
+Now suppose $c\ge1$ at the stopping point. The large query avoids $C$ and takes
+$p,q$ from $A,B$, with total size $r$. Write $J=T-1$. The negative side leaves a
+universal graph with one large test. The positive side has centers of sizes
+$c,p,q$, degrees $r,b+c,a+c$, and private leaves of sizes $r-p-q,b-q,a-p$.
+
+First
+\[
+r=626t+O(1).
+\]
+For the lower bound use $H_1(N-r,c)$, giving $r\ge N+c-4T+9$ when $c\ge2$, or $r\ge
+N-4T+7$ when $c=1$. For these applications $N-r>2J$ follows from the star with $r$
+possible partners on the positive side, giving $r\le4(T-2)$. The displayed lower
+bound now gives $r>2T$ with a linear margin. So if $c\ge2$ the positive product of
+sizes $c,r$ forces $2c+r\le4(T-2)$. These bounds prove the estimate.
+
+Next
+\begin{equation}\label{eq:i12}
+(p,q)/t\longrightarrow(127,91.5).
+\end{equation}
+To see this take any convergent subsequence of the scaled sizes, with
+$c/t\to\gamma\in[0,119]$. The positive graph has high degrees since
+$2J/t\to313+\gamma$, $r/t\to626$, $(a+c)/t\to316+\gamma$ and
+$(b+c)/t\to372+\gamma$. In the necessary order of Section~\ref{sec:i3.1}, only
+boundedly many center labels can precede $C$, because $4J-r-2c=O(1)$. Thus in the
+limit $p/t\le127$, $q/t\le155$. This holds also for a vanishing class. Both
+residual tails therefore exceed $313t/2$ by linear margins. For $\gamma>0$
+Lemma~\ref{lem:universal} applied to the negative graph gives a one-pool product on
+these tails with scan budget $313$ in the limit. For $\gamma=0$ restrict directly
+to the two tails. Therefore the sum of their scaled sizes is at most $469.5$,
+giving $(p+q)/t\ge218.5$ in the limit. As in Section~\ref{sec:i4.1} the order $q,p$
+after $C$ is impossible, and order $p,q$ forces~\eqref{eq:i12}.
+
+On the negative branch the hypotheses of Section~\ref{sec:i4.3} now hold, because $N-r+c=4J+O(1)$. For $c\ge2$ put
+\[
+r=N+c-4T+9+\rho,\quad \rho\ge0,\qquad
+            k=\mathbf1_{\rho=0}.
+\]
+For $c=1$ put $k=0$ without prescribing $\rho$. The negative requirements give
+\begin{equation}\label{eq:i13}
+\begin{aligned}
+ 2(p+q)&\ge2a+2b+3c-6T+14+k,\\
+ p+q&\ge m_*:=a+b-3T+7+(3c+K)/2,\qquad
+ K=k+\mathbf1_{c+k\text{ odd}} .
+ \end{aligned}
+\end{equation}
+The second line is just integer rounding. In particular $K=1$ for odd $c$ and $K=2k$ for even $c$.
+
+For the positive graph, the three slacks of Section~\ref{sec:i3.3} are
+\[
+U=4J-r-2c,\quad V=4J-b-2c-2p,\quad
+          W_0=4J-a-2c-p-2q.
+\]
+They satisfy
+\begin{equation}\label{eq:i14}
+\begin{aligned}
+ U&=D-13-\rho\qquad(c\ge2),\\
+ V+2W_0&=E-40-2K-4(p+q-m_*).
+ \end{aligned}
+\end{equation}
+They are all bounded. Indeed $U=O(1)$ by the bound on $r$, and the other two are
+bounded below in their forced order by Section~\ref{sec:i3.1} and bounded above
+by~\eqref{eq:i14}. Also $2(J-1)-c-p-q$ is asymptotic to $94.5t$.
+
+For $c\ge2$,~\eqref{eq:i5} now gives $D\ge18$ and $E\ge55+2\mathbf1_{c\text{
+odd}}$. When $D\le20$, minimizing the right-hand requirements on $E$ over the at
+most three values of $\rho$ gives precisely~\eqref{eq:i1}. For clarity, the
+following table lists a minimizing choice, with $V+2W_0$ bounded below
+by~\eqref{eq:i5}.
+\begin{equation}\label{eq:i15}
+\begin{array}{cc|rrrr|r}
+D&c&\rho&U&K&\min(V+2W_0)&\min E\\\hline
+18&\mathrm{odd}&0&5&1&20&62\\
+18&\mathrm{even}&0&5&2&20&64^*\\
+19&\mathrm{odd}&0&6&1&15&57\\
+19&\mathrm{even}&1&5&0&20&60^*\\
+20&\mathrm{odd}&0&7&1&15&57\\
+20&\mathrm{even}&1&6&0&17&57
+\end{array}
+\end{equation}
+In the starred rows equality requires $p+q=m_*$ and this sum must be even by
+Section~\ref{sec:i3.3}. Here $m_*$ is exactly $m_0$ or $m_1$ in~\eqref{eq:i1}.
+Other choices of $\rho$ give a strictly larger lower bound in each starred row.
+
+For $c=1$ at the pool,~\eqref{eq:i5} still gives $V+2W_0\ge15$, hence $E\ge57$.
+Also $U\ge4$ by Section~\ref{sec:i3.3} and $r\ge N-4T+7$ imply $D\ge14$. If the
+passage to size one used a pair at size three, the earlier $D$ was at least $22$.
+Otherwise a test at size two used at least one non-$C$ slot. If there was another
+non-pair step before that, the starting $D$ was at least $14+6=20$. If this was the
+only such step, the passage through size four by a pair requires $N\le8T-31$, hence
+$D\ge19$ there. In either non-pair case the starting $E$ was at least $63$.
+Thus~\eqref{eq:i11} holds for the initial parameters here as well.
+
+Finally, if $c\ge2$ at the pool but a step other than a pair from $C$ preceded it,
+the starting $D$ and $E$ are at least $21$ and $61$. Pure pairs from $C$ preserve
+$D,E$, the parity of $c$, and the expressions $m_0,m_1$. This completes the
+necessity of~\eqref{eq:i11}.
+
+\subsection{Construction}\label{sec:i5.3}
+
+Use an immediate large question. For $18\le D\le20$ take $\rho$
+from~\eqref{eq:i15}. For $D\ge21$ choose $\rho=D-20$, giving $U=7$ and
+$K=\mathbf1_{c\text{ odd}}$. Take $p+q=m_*$ from~\eqref{eq:i13}, and choose $p$ to
+make $W_0=4$ for $U=7$ or for $U=6$ with odd $c$, $W_0=5$ for $U=6$ with even $c$,
+and $W_0=6$ for $U=5$. This is an integer choice, since
+\[
+p=W_0-4J+a+2c+2m_* .
+\]
+All tested counts have the limits used in the lower bound. In particular $r-p-q$ is
+asymptotic to $407.5t$, less than the available $564t+O(1)$ in $O$. The negative
+graph is solvable by Section~\ref{sec:i4.3}. The positive graph meets~\eqref{eq:i6} or its stated
+strengthening for $U=6$ with odd $c$, by~\eqref{eq:i11},
+\eqref{eq:i14} and the parity corrections. Thus the entire construction fits at height $T$.
+
+\section{Returning to the unrestricted problem}\label{sec:i6}
+
+Let $t=n/1371$. In any fixed band in Section~\ref{sec:i1}, $h=216t+O(1)$. If a tree
+exists, Proposition~\ref{prop:rigid} guarantees that the two large tests on the
+prescribed path have first size $435t+O(1)$, overlap $119t+O(1)$ and fresh size
+$372t+O(1)$, with only boundedly many small negative tests before them. Let $u$
+count the small questions before the first large question, $v$ those after its
+positive answer and before the second large question. Use $N,s',c',b'$ for the
+number of active items, surviving mark size, intersection and fresh part at the
+second question. Its children have height $T'=T-u-v$.
+
+The first negative branch and the exact three-large-test formula give
+\[
+N\ge n-2(u+v),\qquad
+ s'\ge n-2u-\lfloor(13(h-u)-56)/3\rfloor-2v\ge s+2u-2v .
+\]
+Set $a'=s'-c'$. The second negative branch has marked-set cost $H_2(N-c'-b',a')$, so~\eqref{eq:i8} implies
+\begin{equation}\label{eq:i16}
+b'\ge N+2s'-3c'-7T'+16 .
+\end{equation}
+The second positive branch is the universal problem of Section~\ref{sec:i5}. Thus
+$D'=8T'-N-3c'\ge18$, which gives $c'\le c-2(u+v)$. Put $E'=24T'-6a'-5b'-12c'$.
+By~\eqref{eq:i16},
+\[
+\begin{aligned}
+ E'&\le59T'-5N-16s'+9c'-80,\\
+ E-E'&\ge81u+17v+9(c-c') .
+ \end{aligned}
+\]
+The numbers in~\eqref{eq:i11} range from $55$ to $65$. Hence if $u+v>0$ then $E\ge
+F$ as required. If $c'<c$ the same follows too. A difference at least two suffices
+immediately. For a difference of one, even $c$ gives $E'\ge57$ by odd $c'$, while
+odd $c$ requires at most $62$ in~\eqref{eq:i1}. Thus it remains to consider
+$u=v=0,c'=c$. If $s'>s$ this increases the lower bound on $E$ by at least sixteen.
+Otherwise $b'\ge b$ and any strict increase raises $E$ by at least five compared
+with $E'$, while changing the required parity correction by at most one. The only
+tight case is therefore exactly the parameters of~\eqref{eq:i1}, proving necessity.
+
+For sufficiency take the first question of size $s$ and on a positive answer the
+second question with overlap $c$ and $b$ fresh labels. The first negative leaves
+the full capacity at height $h-1$ with three large tests. The second negative fits
+by~\eqref{eq:i8} and the second positive by~\eqref{eq:i11}. All sizes meet the
+fixed-band hypotheses. This proves the criterion.
+
+\section{Least eventual affine period}\label{sec:i7}
+
+Under $(n,h)\mapsto(n+5484,h+864)$ the quantities $(s,c,a,b)$ increase by
+$(1740,476,1264,1488)$. Both $D,E$ are unchanged and $m_0,m_1$ increase by the even
+number $874$ when defined. Thus~\eqref{eq:i1} gives the same answer after this
+shift. Applying the criterion at $h=M_4(n,2)$ and at $h-1$ is legitimate since both
+lie in a fixed band by Section~\ref{sec:c5}. This proves the asserted recurrence.
+
+Every eventual affine period in the population coordinate must be $457k$ with
+height increment $72k$, since the slope is $72/457$. The least positive $k$ divides
+$12$ by subtraction of periods. To exclude both $k=4$ and $k=6$, consider the
+following residue representatives. They are used only after adding sufficiently
+many copies of $(5484,864)$ to each $(n,h)$.
+\[
+\begin{array}{rr|rrrrrrr|c}
+ n& h&s&c&a&b&D&E&m_0&E\ge F\\\hline
+ 1216&196&386&106&280&328&18&64&193&\mathrm{no}\\
+ 3044&484&966&264&702&826&20&58&486&\mathrm{yes}\\
+ 3958&628&1256&344&912&1072&18&64&630&\mathrm{yes}
+\end{array}
+\]
+The last two rows differ from the first by $(457k,72k)$ for $k=4,6$ respectively.
+No proper divisor of $12$ can therefore work, so the least eventual population
+period is $5484$.
+
+\section{A direct formula and the correction count}\label{sec:i8}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and~\eqref{eq:envelope}]
+Indeed for an arbitrary trial height $h$ in Section~\ref{sec:i1} let
+$r=(13h-56)\bmod3$ and $k=D-18$. Substitution gives
+\[
+3E=457h-72n-1796-16r-9k .
+\]
+Since $1976\le1796+16r+9k+3F\le2023$, height $h_0-1$ fails and $h_0+1$ succeeds. A
+trial value with $457h-72n\ge2021$ also succeeds, since $3(E-F)$ is a multiple of
+three and is at least $-2$. At $h_0$ we have $r=e\bmod3$, and the feasibility
+condition becomes $q\ge F+3k-60$. For even $c$, the parity of $m_0$ equals $\eta$,
+giving exactly~\eqref{eq:direct}. The residue representative $(n,h_0)=(2156,344)$
+has $e=0,k=1$ and odd $c$, so $h_0$ succeeds at equality. For $(1216,196)$ we have
+$e=44,k=0,c=106,\eta=1$, hence $q=4$ and $h_0$ fails. Shifting each by $(5484,864)$
+as often as necessary proves both envelope constants sharp.
+
+Exactly $276$ out of $5484$ residue classes require the additional test. In one
+period $e$ takes each value from $0$ to $456$ twelve times because
+$\gcd(72,457)=1$. For fixed $e$, successive occurrences increase $(n,h_0)$ by
+$(457,72)$, so $k$ cycles through its three values. After three such steps $c$
+increases by $119$, alternating parity. After six steps, for even $c$, $\eta$ flips
+since $\lfloor(13h_0-56)/3\rfloor$ increases by $1872$ and $c/2$ by $119$. Thus for
+each value of $e$, the possible thresholds $L$ with multiplicities are
+\[
+(2,2,4,5),\qquad (0,0,4,3),\qquad (3,3,3,3).
+\]
+For fixed $L$ there are $3L+15$ failing values of $e$, since $e=3j+r$ fails exactly
+when $j<L+5r$. Summing over these twelve entries gives $276$.
+
+\end{proof}
+
+\section{Verification and scope}\label{sec:scope}
+The result is an eventual theorem. The argument uses limits of finite
+strategies and gives no explicit population threshold for
+Theorem~\ref{thm:main}. Small numerical representatives in
+Section~\ref{sec:i7} illustrate residue classes only.
+
+Run \code{python3 check.py} in the directory containing this paper.
+The standard-library script compares the necessary and constructive
+conditions for the three centers on $1120$ integer tuples. It also
+checks the two consecutive trial heights at every residue in a full
+period, giving $10\,968$ comparisons with the inequalities before
+elimination of the query sizes. It verifies the correction count,
+the least affine period and the two extremal envelope constants.
+The script checks arithmetic. The decision-tree arguments are proved
+in the text.
+
+The three-large-test input~\eqref{eq:three} is formalized as
+\code{HHW.Budget.Extra.two\_iff} in the companion development.
+The new four-large-test result has no Lean verification.
+AI assistants contributed to the mathematical arguments, arithmetic
+checks and writing. This AI-assisted research draft has not been peer
+reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{extra}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/extra/extra.pdf}{\emph{One more large test than defectives in adaptive group testing}}.
+Companion manuscript, explicit evaluations for small defective counts.
+The Lean declaration appears in
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/lean/Budget/ExtraFew.lean}{\code{lean/Budget/ExtraFew.lean}}
+in the \repo.
+\end{thebibliography}
+\end{document}

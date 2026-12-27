@@ -45,7 +45,10 @@ How large must the test pools be? We show that a cap of three items forces
 the entire decision tree of height 25 is one. The key instance has eight defectives among 26 items.
 We prove a sharp one-test gap there and transfer it to 27 items without
 duplicating the four-item node. We give an explicit tree, an exhaustive
-replay and independent finite searches for the bounds.
+replay and independent finite searches. For $n\ge3d$ with $n-d$ even,
+we also classify exactly when singletons and pairs attain the unrestricted
+optimum. Outside those fifteen instances a cap of three suffices to beat
+pairs, with just two exceptions requiring four.
 \end{abstract}
 
 \section{The smallest pool-size cap at optimal height}
@@ -88,10 +91,10 @@ The constructions below also minimize the worst-case number of tests
 of size greater than three along a single path.
 
 \paragraph{Verification scope.}
-The pool-size results and node counts in this note are computer-assisted
-proofs checked by standalone C++ programs. They lie outside the Lean kernel
-proof of the unrestricted results in the companion paper.
-The source files, tree and replication instructions are in the
+The C++ programs check the node counts and finite exclusions.
+Lean independently certifies the minimum width at both instances
+by \code{HHW.Budget.first\_width\_iff}.
+The source files, trees and instructions are in the
 \code{supplements/width} directory of the \href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{accompanying repository}.
 
 \newpage
@@ -353,6 +356,154 @@ and monotonicity in $d$ covers larger $d$ there. At $n=27$,
 \eqref{eq:transfer} gives $M(27,10)\ge26$, also covering every larger
 $d<27$. This proves minimality and uniqueness at $n=27$.
 \end{proof}
+
+\clearpage
+\section{Exactly when singletons and pairs are optimal}\label{sec:even}
+
+For $1\le d<n$ put $g=n-d$ and
+\[
+ A(n,d)=\min\{n-1,\lfloor(n+3d)/2\rfloor-1\}.
+\]
+For $w\ge2$ we use the lower bound from~\eqref{eq:transfer}.
+In particular $M_2=A$. Indeed, the pair strategy in~\eqref{eq:pairbound} gives
+the upper bound. For the reverse bound induct on $n$. With one good
+item the claim holds directly. A singleton first gives at least
+$1+A(n-1,d)$ by a negative answer when $n\ge d+2$. For a pair use
+its positive answer at $n\le3d$ and its negative answer at $n>3d$.
+Lemma~\ref{lem:pair} gives $2+A(n-1,d-1)$ in the first case,
+and the second gives $1+A(n-2,d)$. Here $A(n,0)=0$. Each indicated
+bound is at least $A(n,d)$.
+
+\begin{theorem}\label{thm:even}
+Suppose $d\ge1$, $n\ge3d$ and $g$ is even. Singletons and pairs
+attain the unrestricted optimum precisely at the fifteen points
+\[
+ \boxed{\ (3d,d)\quad(1\le d\le8)
+       \qquad\text{or}\qquad (3d+2,d)\quad(1\le d\le7).\ }
+\]
+At all other points in this range, the least cap allowing height
+at most $A(n,d)-1$ is four at $(26,8)$ and $(27,9)$, and three
+everywhere else. In particular $M_3(3d+4,d)\le3d$ for every $d\ge1$.
+\end{theorem}
+
+The height in this theorem is a target for a first saving.
+For pairs $(n,d)$ with larger possible savings, the theorem need
+not determine the least cap attaining the unrestricted optimum.
+
+\paragraph{Extension by two items.}
+For any fixed $w\ge2$, if $M_w(n,d)\le h\le n-2$, then
+$M_w(n+2,d)\le h+1$. Induct on $d$ from the trivial case $d=0$.
+By~\eqref{eq:transfer}, $M_w(n-1,d-1)\le h-2$, so induction gives
+$M_w(n+1,d-1)\le h-1$. Test a pair first. A negative answer leaves
+$(n,d)$, while a positive answer costs at most $2+M_w(n+1,d-1)$
+in total by Lemma~\ref{lem:pair}.
+
+\paragraph{Translation along the diagonal.}
+If $M_w(n,d)\le n-2$, then $M_w(n+3,d+1)\le n+1$. Test a pair.
+After a negative answer test individually. After a positive answer
+use the positive-pair identity and the preceding extension to bound
+the total by $2+M_w(n+2,d)\le n+1$.
+
+\paragraph{The first seven starting points.}
+The directory \code{even/} supplies trees for $(3d+4,d)$ of height
+$3d$ and width three for $1\le d\le7$. In order of increasing $d$,
+the numbers of inputs are
+\[
+  7,\quad45,\quad286,\quad1\,820,\quad11\,628,\quad
+  74\,613,\quad480\,700.
+\]
+The file \code{even/check.py} replays all $569\,099$ inputs.
+The Lean module \code{Budget.SmallEven} independently certifies
+the seven existence statements.
+
+\clearpage
+\section{The triple strategy on 29 items}\label{sec:29}
+
+For nine defectives among 29 items, start with six disjoint triples
+$Q_i=\{3i+1,3i+2,3i+3\}$, $0\le i<6$, stopping at the first negative.
+The all-positive case is indexed by $k=6$. For each number $k$ of
+initial positives the table gives the number of inputs, remaining
+tests out of 26 and first query of the continuation.
+
+\begin{center}
+\begin{tabular}{@{}crcl@{}}
+\toprule
+$k$ & Inputs & Remaining tests & Next query\\
+\midrule
+0 & $3\,124\,550$ & 25 & $\{12\}$\\
+1 & $2\,307\,360$ & 24 & $\{7,8\}$\\
+2 & $1\,658\,130$ & 23 & $\{10,11\}$\\
+3 & $1\,152\,550$ & 22 & $\{13,14,15\}$\\
+4 & $768\,312$ & 21 & $\{16,17,18\}$\\
+5 & $485\,055$ & 20 & $\{1,19\}$\\
+6 & $519\,048$ & 20 & $\{1,19,20\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In rows 3 and 4, a further positive answer leads to the next row
+by a permutation of two triples. In row 6, a positive answer to
+$\{1,19,20\}$ is followed by the query $\{2,21,22\}$. All continuations
+are recorded in \code{triples/strategy.tree.gz} in the format of
+Section~\ref{sec:tree}. To pass to 30 items with ten defectives,
+use $\{16,30\}$ and the lifting construction of Section~\ref{sec:tree}.
+The program \code{triples/audit.cpp} partitions the inputs at each node.
+A second program, \code{triples/independent/forward.cpp}, walks the tree
+on each input individually. Both verify the following values.
+
+\begin{center}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+Instance & Inputs & Height & Singleton nodes & Pairs & Triples\\
+\midrule
+$(29,9)$ & $10\,015\,005$ & 26 & $9\,338\,616$ & $611\,547$ & $64\,841$\\
+$(30,10)$ & $30\,045\,015$ & 28 & $28\,921\,603$ & $1\,017\,925$ & $105\,486$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The second tree, \code{triples/compact.tree.gz}, has the same heights
+and width with at most fourteen triples and twelve positive triples
+on each path. It is checked by both programs and the Lean declarations
+\code{compact29} and \code{compact30}. These numbers bound the
+resources used by the construction. Minimality of either number is
+a separate question.
+
+\begin{proof}[Proof of Theorem~\ref{thm:even}]
+On the first eight diagonals individual testing is optimal.
+For $1\le d\le7$, a height of $3d-1$ at $(3d+2,d)$ would give
+a height of $3d+1$ at $(3d+3,d+1)$ by opening with a pair,
+which is impossible. These are exactly the fifteen stated equalities.
+
+If $g<20$ and $n\ge3d+4$, then $d\le7$. Start at $(3d+4,d)$
+and extend two items at a time. If $g\ge20$, first translate the
+30-item tree along the diagonal to $(3g/2,g/2)$. Apply
+\eqref{eq:transfer} $g/2-d$ times, preserving $g$. This gives
+$M_3(n,d)\le 2d+g/2-2=A(n,d)-1$. The remaining instances are
+$(26,8)$ and $(27,9)$, handled by Theorem~\ref{thm:main}.
+\end{proof}
+
+
+\clearpage
+\section*{Reproduction}
+Run \code{bash verify.sh triples} at the repository root to check the
+two replay programs at 29 and 30 items. The file \code{README.md} in
+\code{supplements/width/} describes the four-item witness and the
+width-three exclusion at 26 items. In the Lean namespace
+\code{HHW.Budget.WidthEven}, the declarations
+\code{pair\_optimal\_iff} and \code{four\_iff} certify the fifteen-point
+classification and the sufficiency of width four. The proof
+\code{width\_iff\_of\_checks} isolates the 26-item exclusion and
+29-item construction as its two finite hypotheses. The module
+\code{Beyond.FullWidth} supplies both. The theorem
+\code{HHW.Budget.even\_width\_iff} uses \code{no\_width\_three}
+($22\,107$ rows) and \code{compact29}. For an independent audit of
+the former run \code{python3 width\_three\_audit.py} in \code{lean/}.
+The theorem \code{width\_diagonal} gives width four for $d=9$ and
+three for every $d\ge10$.
+
+This research draft has not undergone peer review. AI assistants
+contributed to the proofs, software and exposition.
 
 \begingroup
 \small

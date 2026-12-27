@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Seven tests for three independent groups of five},
+  pdfauthor={pphy96826-coder},
+  pdfsubject={Adaptive zero-error group testing and Cartesian rectangle queries},
+  colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Independent groups of five}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{running!50}\leaders\hrule height \headrulewidth\hfill}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=8000
+\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\Fou}{\mathcal D}
+\newcommand{\ratio}{\rho}
+\newcommand{\lgc}[1]{\left\lceil\log_2\left(#1\right)\right\rceil}
+\title{\Large\bfseries Seven tests for three independent groups of five}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.6em}
+\begin{abstract}
+Suppose each of $r$ disjoint groups of five items contains exactly
+one defective. For every $r$ we give an adaptive, zero-error strategy
+using at most three items per test and at most $\lceil7r/3\rceil$ tests.
+This is optimal even with unrestricted pools for $0\le r\le39$ and
+for further lengths specified below. The lower bound follows from a
+restriction on the first question and a finite table of rectangle
+intersections. The construction for three groups is explicit.
+\end{abstract}
+
+\section{Model and results}
+
+Let $\A_j$ denote one independent symbol with $j$ possible values,
+one for each possible defective in a group of $j$ items. A pool is
+positive when a tested item is defective. Its negative outcome means
+that each symbol belongs to the subset of untested items in its group.
+Every such Cartesian rectangle can be tested with an unrestricted pool.
+The disjoint-group setting was studied by Chang and Hwang~\cite{chang}
+and by Weng and Hwang~\cite{weng}.
+
+Write $\T=\A_3$, $\Fou=\A_4$ and $\Q=\A_5$. Let $H_b(s,r)$ denote
+the minimum worst-case number of tests for $\Fou^s\Q^r$ with at most
+$b$ items per test, including $b=\infty$. Put $g(r)=\lceil7r/3\rceil$.
+
+\begin{theorem}\label{thm:main}
+For nonnegative $s,r$ we have
+\[
+  2s+\min\big\{g(r),\lgc{\lambda\,5^r}\big\}
+  \ \le\ H_\infty(s,r)\ \le\ H_3(s,r)\ \le\ 2s+g(r),
+\]
+where $\lambda=26/25$ in general and $\lambda=3328/3125$ when $s=0$.
+\end{theorem}
+
+The table gives the last $r$ in each residue class for which
+these bounds force equality with $2s+g(r)$. The first row gives
+the comparison using the number of leaves alone.
+\[
+\begin{array}{lrrr}
+\toprule
+  \text{Lower bound} & r\equiv0 & r\equiv1 & r\equiv2\pmod3\\
+\midrule
+  \text{Leaf count} &87&28&56\\
+  \text{Any number of groups of four} &90&34&62\\
+  \text{Only groups of five} &93&37&65\\
+\bottomrule
+\end{array}
+\]
+Indeed $2^{g(r)-1}/5^r$ increases by a factor of $128/125$ when
+$r$ increases by three. Thus we obtain all lengths through 39
+for groups of five alone and through 36 with any number of groups
+of four.
+
+For comparison, the companion pair-testing theorem~\cite{pair}
+gives $H_2(0,r)=\lceil5r/2\rceil$. Three groups of five therefore
+give the first strict saving over singleton and pair tests.
+
+\paragraph{Status.}
+This draft in the \repo\ was prepared with AI assistance in the
+mathematics, implementation, verification and writing. It has not
+been peer reviewed.
+
+\clearpage
+\section{A seven-test strategy}
+
+Number the five values $0,1,2,3,4$. We use only equality tests
+for values $0,1,2,3$ and ORs of up to three such tests. At most
+four remaining values of one symbol take at most two tests.
+For four values, test two available values together and then one
+of the two remaining possibilities.
+
+\paragraph{A useful seven-point family.}
+Suppose $a$ has three possible values including a distinguished
+value $a_0$, and $b$ has five. We know $a=a_0$ or $b=0$.
+Assume $a_0$ is testable. Ask whether $b\in\{1,2,3\}$.
+A positive fixes $a=a_0$ and leaves three choices. A negative
+leaves the three pairs with $b=0$ and the pair $(a_0,4)$.
+The test $a=a_0$ splits those four pairs equally. Thus three
+tests suffice.
+
+\paragraph{Three symbols.}
+For $x,y,z\in\{0,1,2,3,4\}$ make the following first three tests,
+continuing only after positive answers.
+\[
+\begin{array}{cl}
+ 1 & x=0\ \text{or}\ y=0\ \text{or}\ z=0,\\
+ 2 & x=1\ \text{or}\ y=0,\\
+ 3 & x\in\{0,1\}.
+\end{array}
+\]
+A first negative leaves three four-way choices. If the first
+negative is at step two, we have $x\ne1$, $y\ne0$ and either $x=0$
+or $z=0$. Test $z=0$. Both outcomes leave two four-way choices.
+These branches take at most seven tests in total.
+
+After two positives, either $y=0$ or both $x=1$ and $z=0$.
+A negative at step three therefore fixes $y=0$ and leaves
+$x\in\{2,3,4\}$ and an unrestricted $z$. Test whether $x=2$ or
+$z=0$. A negative leaves a binary choice and a four-way choice.
+A positive gives the seven-point family above with $a=x$,
+$a_0=2$ and $b=z$. Both outcomes cost at most three further tests.
+
+After three positives, test whether $x=0$ or $z\in\{1,2\}$.
+A negative fixes $x=1$, with $z\in\{0,3,4\}$ and either $z=0$
+or $y=0$. Use the seven-point family with $a=z$, $a_0=0$ and
+$b=y$. A positive fixes $y=0$. Ask whether $z\in\{1,2\}$. If so,
+$x$ and $z$ are both binary. Otherwise $x=0$ and $z\in\{0,3,4\}$.
+This completes the seven tests.
+
+\paragraph{Other lengths.}
+One five-way symbol takes three tests. Two take five by testing
+whether either is zero. A negative leaves two four-way choices.
+On a positive, test whether the first is zero and then resolve the
+remaining symbol. Processing groups in triples now costs $g(r)$.
+Each four-way symbol adds two tests.
+
+The same construction works when a five-way symbol represents
+two independent triples with a known positive test on one item
+from each. The five assignments have four points each isolated
+by one physical item. Give those points the labels $0,1,2,3$ and
+give the remaining point label $4$. The lower bounds continue to
+hold since $\Q$ allows every predicate on the five possibilities.
+
+\paragraph{Reproduction.}
+Run \file{python3 check.py} using Python 3.10 or newer.
+The script checks the physical pools on all 125 assignments in
+this section, all 49 states and 122 retention patterns in Section 4,
+and the residue-class endpoints in Section 1. It uses the standard
+library and exact integer or rational arithmetic throughout.
+
+\clearpage
+\section{A restriction on nearly balanced rectangles}
+
+In a state with $N$ possibilities and $h$ tests left, put
+$\rho=2^h/N$. If a rectangle retains a fraction $u$ of the state,
+then a necessary condition is
+\begin{equation}\label{eq:balance}
+                   2\max\{u,1-u\}\le\rho .
+\end{equation}
+On membership the new ratio is $\rho/(2u)$. If there is an
+independent binary symbol, it may be removed at a cost of one
+test, leaving the ratio unchanged. To see this, simulate a tree
+up to its first question depending on that symbol. Fix its value
+outside the subset used by that question. This forces nonmembership
+regardless of all other symbols and saves a test. Both binary
+values were possible before this question, so every path reaches
+such a step. Subsequent questions specialize to rectangles on the
+other symbols.
+
+\begin{lemma}\label{lem:four}
+If $\Fou^s\Q^r$ is solvable with $\rho<26/25$, then $3$ divides $r$
+and $h\ge2s+7r/3$.
+\end{lemma}
+\begin{proof}
+In a nonsingleton state the first rectangle must satisfy
+$12/25<u<13/25$. Each touched factor contributes at most $4/5$,
+so at most three factors are touched. The only products of proper
+retention fractions in this interval are $1/2$ from one four-way
+factor and $(4/5)^3$ from three five-way factors.
+
+Take membership. The first choice removes a four-way factor and
+uses two tests after removing the resulting binary factor. The
+second choice replaces three five-way factors by three four-way
+factors and multiplies $\rho$ by $125/128$. Thus the hypothesis
+persists. This process must reach a singleton, which requires
+$r/3$ replacements and then a total of $s+r$ four-way removals.
+The test count is at least $r/3+2(s+r)$.
+\end{proof}
+
+The lemma gives the general lower bound of Theorem~\ref{thm:main}.
+For the stronger bound with $s=0$, the leaf count suffices when
+$r<10$. Assume $r\ge10$ and
+\[
+                    \rho<\frac{3328}{3125}
+                         =\frac{26}{25}\cdot\frac{128}{125}.
+\]
+Now \eqref{eq:balance} permits only $u=64/125$ or $12/25$.
+The first possibility gives three four-way factors on membership
+and a ratio below $26/25$. At least seven five-way factors remain.
+By the proof of Lemma~\ref{lem:four} there must be at least two
+further replacements. The ratio would fall below one since
+$(26/25)(125/128)^2<1$.
+
+For $u=12/25$ the rectangle retains three values in one factor
+and four in another. The other outcome leaves $13$ choices across
+these factors and $r-2$ untouched five-way symbols. Relax those
+$13$ choices to a single arbitrary symbol. The new ratio is
+strictly less than $(3328/3125)(25/26)=128/125$. Section 4
+excludes this final possibility.
+
+\clearpage
+\section{The thirteen-way factor}
+
+Fix $r\ge10$. Each row of the table excludes, for every
+$0\le f\le f_{\max}$, the state
+\[
+   \A_n\T^t\Fou^f\Q^{r-2-d}\qquad\text{with}\qquad \rho<R .
+\]
+The last column lists all possible earlier rows reached by taking
+membership. A transition within the same row always decreases $f$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{rrrrrrl}
+\toprule
+ & $n$ & $t$ & $d$ & $R$ & $f_{\max}$ & Earlier rows \\
+\midrule
+1 & 1 & 0 & 4 & $65/64$ & 5 & --\\
+2 & 1 & 0 & 1 & $26/25$ & 2 & 1\\
+3 & 1 & 4 & 5 & $325/324$ & 2 & --\\
+4 & 6 & 3 & 5 & $325/324$ & 2 & 3\\
+5 & 7 & 2 & 7 & $8125/8064$ & 5 & --\\
+6 & 7 & 2 & 4 & $65/63$ & 2 & 4, 5\\
+7 & 8 & 0 & 4 & $65/64$ & 4 & 1\\
+8 & 8 & 0 & 1 & $26/25$ & 1 & 2, 7\\
+9 & 8 & 4 & 5 & $325/324$ & 1 & 3, 4\\
+10 & 9 & 2 & 5 & $325/324$ & 3 & 4, 9\\
+11 & 9 & 2 & 2 & $416/405$ & 0 & 6, 10\\
+12 & 10 & 0 & 5 & $65/64$ & 5 & 1, 10\\
+13 & 10 & 0 & 2 & $26/25$ & 2 & 2, 7, 11, 12\\
+14 & 11 & 1 & 1 & $832/825$ & 0 & --\\
+15 & 13 & 0 & 0 & $128/125$ & 0 & 8, 13, 14\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every $R<11/10$, so $u>9/20$. Apart from $\A_n$, at most three
+factors may be touched since $(4/5)^4<9/20$. On $\A_n$ retain
+$a\in\{1,\ldots,n\}$ choices. For the other touched factors choose
+a list of subset sizes, retaining two on each triple, two or three
+on a four-way factor, and three or four on a five-way factor.
+Use at most $t$ triples and $f$ four-way factors. Allow up to three
+five-way factors even if fewer are available. Compute $u$ by
+multiplying $a/n$ by the corresponding retention fractions and
+discard the case unless $2\max\{u,1-u\}<R$.
+
+Take membership, remove the restricted factors, and add one
+factor for each retained size, including $a$. Discard size one,
+remove binaries as in Section 3 and combine equal sizes into powers.
+A size above five becomes the new first symbol, otherwise put
+$n'=1$. If $z$ five-way symbols were touched, use
+$d'=d+z-\mathbf1_{\{a=5\}}$ and $R'=R/(2u)$. These rules give
+the table by direct enumeration. For example, row 15 permits
+$a=8,10,11$ with other retained sizes $(4),(4,4),(3)$, respectively.
+Every row has at least one five-way symbol, so a question is
+necessary. Induction on the row and then on $f$ completes the proof.
+
+\begin{thebibliography}{9}
+\bibitem{chang}
+G.~J. Chang and F.~K. Hwang.
+\href{https://doi.org/10.1137/0602005}{A group testing problem on
+two disjoint sets}. \emph{SIAM J. Algebraic Discrete Methods}
+\textbf{2} (1981), 35--38.
+\bibitem{weng}
+J.~F. Weng and F.~K. Hwang.
+\href{https://doi.org/10.1016/0167-6377(93)90083-S}{An optimal group
+testing algorithm on $k$ disjoint sets}. \emph{Oper. Res. Lett.}
+\textbf{13} (1993), 43--44.
+\bibitem{pair}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/main/supplements/terminal/terminal.pdf}{\emph{Exact adaptive pair testing with one defective per group}}.
+Companion research draft, Theorem 1.1.
+\end{thebibliography}
+\end{document}

@@ -4,7 +4,7 @@
 
 An adaptive test asks whether a chosen nonempty subset contains a defective item. The next test can depend on prior answers. Write $M(n,d)$ for the minimum worst-case number of tests required to identify exactly $d$ defectives among $n$ items with zero error.
 
-Each row below proves a strict lower bound $M(n,d)>t$ by a C++ and Python computation. The pair strategy in Section 1 supplies the matching upper bound $t+1$. The rows are independent proofs. The 37-item bound also has a [separate Lean proof](../../lean/Scale37.lean). Here the 40- and 43-item bounds rely on the two-stage computation. Section 6 uses the 43-item case and general theorems from the main paper to deduce the threshold for individual testing through 46 items.
+Each row below proves a strict lower bound $M(n,d)>t$ by a C++ and Python computation. The pair strategy in Section 1 supplies the matching upper bound $t+1$. The rows are independent proofs. Separate Lean proofs cover [37 items](../../lean/Scale37.lean), [40 items](../../lean/Scale40.lean) and [43 items](../../lean/Scale43.lean). They do not depend on the two-stage computation below. Section 6 uses the 43-item case and general theorems from the main paper to deduce the threshold for individual testing through 46 items.
 
 ## Reproduction
 

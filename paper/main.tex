@@ -44,6 +44,7 @@
 \title{\bfseries\Large A formally verified counterexample to the\\[3pt] Hu--Hwang--Wang conjecture in adaptive group testing}
 \author{pphy96826-coder}
 \date{}
+\input{sections/endpoints}
 \begin{document}
 \maketitle
 \vspace{-1.8em}
@@ -57,9 +58,9 @@ $25$ and a proof that this height is optimal. This is
 the smallest counterexample in both parameters. In fact,
 $\M(3d,d)=3d-1$ holds for positive integers $d$ precisely when $d\le 8$.
 This follows from $\M(26,8)\le23$, $\M(23,7)\ge21$ and a threshold
-recurrence. Four further lower bounds classify optimality of individual
-testing for $d\le13$ or $n\le40$. We supply decision trees,
-independent verification programs and Lean proofs.
+recurrence. A weighted bound for isolated positive triples helps
+extend the classification of individual testing to $d\le\LastD$
+or $n\le\LastN$. We supply trees, checkers and Lean proofs.
 \end{abstract}
 
 \input{sections/intro}
@@ -73,5 +74,7 @@ independent verification programs and Lean proofs.
 \clearpage
 \input{verification}
 \input{sections/verification-extra}
+\input{sections/parity}
+\input{sections/weighted}
 \input{sections/closing}
 \end{document}
