@@ -2,7 +2,7 @@
 
 Research drafts by **pphy96826-coder** · [Project](../README.md) · [中文说明](../README.zh-CN.md) · [Lean guide](../lean/README.md) · [Lean 中文指南](../lean/README.zh-CN.md)
 
-For the original question, read the first paper or its Chinese version. A large test contains **at least three** items. A width cap limits the size of an individual test. A path allowance limits how often a kind of test or answer occurs. Some later papers also assume information beyond the number of defectives. The notation for a restricted cost is local to each paper.
+For the original question, read the main paper or its Chinese version and the [extension through 49 items](../supplements/range49/range49.pdf). A large test contains **at least three** items. A width cap limits the size of an individual test. A path allowance limits how often a kind of test or answer occurs. Some later papers also assume information beyond the number of defectives. The notation for a restricted cost is local to each paper.
 
 ## The boundary for unrestricted tests
 
@@ -10,6 +10,8 @@ For the original question, read the first paper or its Chinese version. A large 
 |---|---|---|
 | [A boundary problem for group testing](main.pdf) | [main.tex](main.tex) | The smallest counterexample, matching upper and lower bounds, the full $n=3d$ classification and the criterion for $n\le46$ or $d\le15$ |
 | [中文主文](zh.pdf) | [zh/zh.tex](zh/zh.tex) | 27 项树的完整短验证程序、等号线的充要条件、46 项以内的精确阈值和严格区的等价问题 |
+| [Individual testing through 49 items](../supplements/range49/range49.pdf) | [TeX](../supplements/range49/range49.tex) · [中文证明](../supplements/range49/README.zh-CN.md) | $M(46,15)=44$ by two program replays. [Lean](../supplements/range49/Range.lean) proves the deductions under the numerical lower bound |
+| [Exact costs with disjoint positive triples](../supplements/stretch/stretch.pdf) | [TeX](../supplements/stretch/stretch.tex) · [Guide](../supplements/stretch) | Six further unrestricted values, a table of 108 exact costs and a condition on optimal openings |
 
 The [27-item checks](../certificates) use the raw strategy and a matching lower certificate. The [37-, 40- and 43-item checks](../supplements/finite) are independent of the Lean proofs. The [weighted-terminal audit](audit_weighted.py) checks 3,852 inequalities in the 43-item proof. The [eight-defective table](../supplements/odd) gives nine consecutive exact costs.
 
@@ -58,7 +60,7 @@ The [27-item checks](../certificates) use the raw strategy and a matching lower 
 
 ## How to interpret the proofs
 
-The main threshold and the unrestricted $n=3d$ results have unconditional Lean proofs. The [width classification](../lean/Beyond/FullWidth.lean) and [total allowance](../lean/Beyond/Allowance.lean) also have unconditional Lean proofs. Other sections use explicit finite hypotheses, hand proofs or standalone computations. For example, [ten total triples](../supplements/width/triples/lower) and [nine positive triples](../supplements/width/triples/positive) are excluded at height 26 on $(29,9)$ by separate C++20 calculations. Counts of individual nodes in a raw strategy are checked on that serialized tree. A Lean existence proof may instead reuse a previously certified subtree.
+The main threshold through 46 items and the unrestricted $n=3d$ results have unconditional Lean proofs. The extension through 49 uses the stated external numerical bound. Run `bash verify.sh supplement-lean` for the additional Lean statements. The [width classification](../lean/Beyond/FullWidth.lean) and [total allowance](../lean/Beyond/Allowance.lean) also have unconditional Lean proofs. Other sections use explicit finite hypotheses, hand proofs or standalone computations. For example, [ten total triples](../supplements/width/triples/lower) and [nine positive triples](../supplements/width/triples/positive) are excluded at height 26 on $(29,9)$ by separate C++20 calculations. Counts of individual nodes in a raw strategy are checked on that serialized tree. A Lean existence proof may instead reuse a previously certified subtree.
 
 These drafts have not been peer reviewed. AI assistants contributed to research, implementation, verification and writing. Earlier reports of the counterexample and its propagation are credited in the main paper and the [project history](../README.md#earlier-work-and-scope).
 

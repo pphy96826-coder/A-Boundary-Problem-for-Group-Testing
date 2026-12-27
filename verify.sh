@@ -22,6 +22,16 @@ auxiliary() {
   python3 -B supplements/quinary/check.py
   (cd supplements/sparse && python3 -B check.py --through 8 && python3 -B verify_nine.py)
 }
+range49() {
+  bash supplements/range49/run.sh
+  bash supplements/range49/run_audit46.sh
+}
+supplement_lean() (
+  local script="$PWD/supplements/check_lean.sh"
+  cd lean
+  lake build +Beyond.FifteenCost +Beyond.Flats +Budget.WidthSparseCore +Odd8 +Odd9 +Lower.Rename
+  lake env bash "$script"
+)
 proofs() {
   (cd lean && lake build +Research +Audit)
 }
@@ -59,6 +69,9 @@ with lzma.open("supplements/shift/shift.xz") as f:
 )
 case "${1:-quick}" in
   quick) quick ;;
+  range49) range49 ;;
+  stretch) bash supplements/stretch/run.sh ;;
+  supplement-lean) supplement_lean ;;
   check) quick; auxiliary ;;
   finite) shift; bash supplements/finite/run.sh "$@" ;;
   budget) bash supplements/budget/nine/run.sh ;;
@@ -76,12 +89,13 @@ case "${1:-quick}" in
   lean) proofs ;;
   replay) proofs; (cd lean && lake env leanchecker --fresh -v Research) ;;
   all) quick; auxiliary; bash supplements/finite/run.sh; trees
+       range49; bash supplements/stretch/run.sh
        sh supplements/width/triples/run.sh
        bash supplements/budget/nine/run.sh
        sh supplements/budget/nine/independent/run.sh
        sh supplements/budget/nine/diagonal/independent/run.sh
        sh supplements/budget/nine/samepath/run.sh
        schedules; odd_layers; triple_lower; triple_positive; shift_trees
-       proofs ;;
-  *) printf 'Usage: bash verify.sh [quick|check|finite|odd|triples|triple-lower|triple-positive|shift|schedule|budget|independent|papers|trees|lean|replay|all]\n' >&2; exit 2 ;;
+       proofs; supplement_lean ;;
+  *) printf 'Usage: bash verify.sh [quick|check|finite|range49|stretch|supplement-lean|odd|triples|triple-lower|triple-positive|shift|schedule|budget|independent|papers|trees|lean|replay|all]\n' >&2; exit 2 ;;
 esac

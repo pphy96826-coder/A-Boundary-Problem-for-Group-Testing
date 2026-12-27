@@ -1,0 +1,580 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb}
+\usepackage[margin=26mm,top=25mm,bottom=27mm,headheight=22pt]{geometry}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{075D65}
+\definecolor{ink}{HTML}{465760}
+\hypersetup{pdftitle={Individual testing through 49 items},pdfauthor={pphy96826-coder},
+  pdfsubject={A replayable lower bound for adaptive group testing with 15 defectives},
+  colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Adaptive group testing with a known number of defectives}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ink!50}\leaders\hrule height \headrulewidth\hfill}}
+\raggedbottom
+\setlength{\emergencystretch}{1.4em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt,parsep=0pt}
+\clubpenalty=9000
+\widowpenalty=9000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\coe}[1]{[x^{#1}]}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing}{project repository}}
+\title{\bfseries\Large Individual testing through 49 items\\[4pt]
+\large A lower bound for 46 items with 15 defectives}
+\author{pphy96826-coder}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{abstract}
+We prove that identifying 15 defectives among 46 items by adaptive
+noiseless OR tests requires 44 tests in the worst case. A strategy
+using only singletons and pairs attains this height. The lower bound
+allows pools of any size. Two programs independently replay a certificate
+of 164,200 conditional problems. The result determines the individual
+testing threshold through 49 items. We specify the finite part of the
+proof, the weighted counting inequalities used to reduce it and the
+scope of the accompanying Lean verification.
+\end{abstract}
+
+\section{The boundary}
+
+A query on a nonempty pool asks whether it meets the defective set.
+Write $M(n,d)$ for the minimum worst-case number of queries needed to
+recover the set exactly when it is known to have size $d$ in a population
+of $n$ items. Queries may depend on all earlier answers. Assume
+$1\le d<n$ unless otherwise indicated. Write $B(d)$ for the last $n$
+at which $M(n,d)=n-1$, and $d_*(n)$ for the least $d$ with that
+equality. We use the population-first convention throughout.
+
+\begin{theorem}\label{main}
+The unrestricted optimum is $M(46,15)=44$.
+\end{theorem}
+
+The upper bound follows from the pair strategy
+\begin{equation}\label{pair}
+ M(n,d)\le \min\{n-1,\lfloor(n+3d)/2\rfloor-1\}.
+\end{equation}
+Indeed, a negative pair removes two items. After a positive pair, test
+one member and remove one defective. In the latter case any known good
+member can be retained in the instance on $n-1$ items. Induction gives
+\eqref{pair}, with the one-good case handled individually and trivial
+layers costing zero. The proof of the lower bound ends in
+Section~\ref{proof}.
+
+\begin{corollary}\label{threshold}
+If $d\le16$ or $n\le49$, individual testing is optimal precisely when
+\[
+ \begin{cases}
+ n\le3d,&n\le26,\\
+ n<3d,&n\ge27 .
+ \end{cases}
+\]
+In particular, $d_*(n)=\lceil n/3\rceil$ for $2\le n\le26$ and
+$d_*(n)=\lfloor n/3\rfloor+1$ for $27\le n\le49$.
+\end{corollary}
+\begin{proof}
+We use the boundary recurrence and the results through $d=15$
+from the main paper~\cite{main}. Individual testing is optimal
+exactly for $n\le B(d)$ and
+\[
+ B(d+1)=M(B(d)+2,d)+3,\qquad 2\le B(d+1)-B(d)\le3.
+\]
+Since $B(15)=44$, Theorem~\ref{main} gives $B(16)=47$.
+Also $B(17)\ge49$. Monotonicity covers all larger defective
+counts in the stated population range.
+\end{proof}
+
+The original Hu--Hwang--Wang~\cite{hhw}
+conjecture included the line $n=3d$. The $27$-item counterexample
+and its propagation along this line were already reported
+in~\cite{nick,spergel}. Our calculation concerns the remaining
+strict inequality. The next decision is whether $M(49,16)$ is
+46 or 47. These values give $d_*(50)=18$ or $17$, respectively.
+Neither the general strict inequality nor the limiting density
+follows from the finite result.
+
+\section{States and two reductions}\label{reductions}
+
+A state $(n,d,h,\mathcal F)$ asserts the impossibility of solving a
+problem in height $h$. Its admissible inputs are the $d$-subsets
+meeting every member of a list $\mathcal F$ of known positive pools.
+These constraints are upward closed before the size is specified.
+A negative answer deletes all tested items from the population and
+from every constraint. A positive answer appends the pool. For a lower
+bound one may append any nonempty subpool instead. Redundant supersets
+of known positive pools may be discarded. Pinning a tested item
+defective reduces \emph{both} $n$ and $d$ by one and drops the
+constraints that it meets.
+
+We also use a promise allowing every nonnegative size at most $d$
+of the same parity as $d$. Call this the parity promise. The cap can
+exceed the population after a restriction. The following two
+observations are useful in distinguishing an ordinary exact-size
+state from a node of a tree solving the parity promise.
+
+\begin{lemma}[Synchronization]\label{sync}
+Suppose $d<n$ and the exact-size state is nonempty. A height-$h$
+tree for this state can be completed to one for the parity promise at
+the same height. Any informative first test can be preserved.
+\end{lemma}
+\begin{proof}
+Prune tests with predetermined answers. At a node let $U$ be the set
+of items surviving all negatives. At a leaf reached by a smaller input,
+$|U|=d$. Otherwise that input would have at least two extensions to
+size $d$ by upward closure. The last answer must be negative, since
+a parent already having just $d$ survivors would have a single
+exact-size candidate. Fix an item $y$ newly removed by this answer.
+
+Let $X$ consist of the $x\in U$ for which $U\setminus\{x\}$ meets all
+positive constraints along the path. Every input at the leaf includes
+$U\setminus X$. In the sibling branch all sets
+$(U\setminus\{x\})\cup\{y\}$ for $x\in X$ are possible. Distinguishing
+these sets requires at least $|X|-1$ further tests, since a query can
+isolate at most one choice of the unique good item in $X$. Thus at
+least that much height remains at the leaf. Test all but one member
+of $X$ individually and use parity for the last. A leaf with only its
+original candidate needs no change.
+\end{proof}
+
+\begin{lemma}[A disjoint positive pair]\label{compress}
+Suppose a positive pair is disjoint from all other constraints, and
+some admissible input has a good item. Replacing the pair by a single
+free label reduces the population and the defective count or cap by
+one. Solvability at height $h$ implies solvability of the replacement
+problem at height $h-1$, for either promise.
+\end{lemma}
+\begin{proof}
+Expand the free label as two defectives when it is defective and as
+one defective in either orientation when it is good. At the first query
+touching the pair, declare a tested endpoint defective, follow the
+positive answer without asking and let the other endpoint stand for
+the free label. Until then simulate the tests outside the pair.
+
+There are at least two original candidates. Indeed, if the pair is
+all defective one may exchange one endpoint with an exterior good
+item. At a node reached without touching the pair where just one test
+remains, two distinct compressed candidates would give at least three
+original ones. This is immediate if the free label is good in one
+candidate. If the free label is defective in both, choose an exterior item
+good in one candidate and defective in the other. No earlier negative
+query contains it. In the former candidate exchange it with the free
+label. Prior positive answers and constraints persist by upward closure
+on the exterior. This gives the first case, so one can stop there.
+\end{proof}
+
+A related rule for an unconstrained problem is
+\begin{equation}\label{short}
+ M(n,d)\le h<n-1 \quad\Longrightarrow\quad M(n-1,d-1)\le h-2.
+\end{equation}
+With one good item only singletons give information and each
+isolates at most one position, so the antecedent is impossible.
+For a nonsingleton first test restrict the positive branch to a pair.
+For a singleton use the negative branch, apply induction there and add
+one item at a cost of at most one test. The last operation follows from
+the usual monotonicity in the defective count for nonterminal layers
+as in Leu~\cite{leu} and the main paper. Trivial layers can be handled
+directly. Rule~\eqref{short} is used only at unrestricted states.
+
+\section{Counting independent components}\label{weight}
+
+For any family of configurations let its polynomial count configurations
+by number of defectives. Before restricting the total count, disjoint
+components multiply. For a component on $u$ items with positive pools
+$\mathcal R$ the polynomial is
+\[
+ \sum_{\mathcal J\subseteq\mathcal R}
+ (-1)^{|\mathcal J|}(1+x)^{u-|\bigcup\mathcal J|}.
+\]
+Free items contribute $1+x$ each. Write $\preceq$ for coefficientwise
+inequality and $\wedge$ for coefficientwise minimum. For an ordinary
+counting polynomial $F$, the number of inputs under the parity promise
+is $\coe d F/(1-x^2)$, where extraction applies to the entire quotient.
+By Lemma~\ref{sync} this is also a lower bound on the required leaf
+capacity of a tree on the exact layer, provided the lemma applies.
+We now give two strengthenings.
+
+\subsection{Weights for several types of component}
+
+The components in the following table are disjoint from each other
+and from the remaining items. Letters in a row name distinct
+local items. Each juxtaposition denotes a pool known to be positive.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Type & Pools & Ordinary polynomial\\
+\midrule
+$K$ & $abc$ & $A=x(3+3x+x^2)$\\
+$S$ & $abc,ad,be,cf$ & $R=x^3(7+12x+6x^2+x^3)$\\
+$O$ & $abc,bh,ch$ & $P=x^2(4+4x+x^2)$\\
+$C_\ell$ & Edges of an odd cycle & $D=\sum_i D_ix^i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We specify replacement factors for these ordinary polynomials.
+Put $\epsilon\in\{54,75,95\}/1000$, $\mu=1+\epsilon$ and
+$\nu=1333/1000$, and define
+\begin{align*}
+ B_0&=x(3-\epsilon+4x+\mu x^2),&
+ U&=x^3(8+16x+8x^2+\nu x^3),\\
+ V&=x^3(8-\nu+16x+(8+\nu)x^2+\nu x^3),&
+ Z&=x^2(4+4666x/1000+x^2).
+\end{align*}
+For $k$ copies of $K$ and $s$ copies of $S$ start at $W_0=L_0=1$
+and use
+\[
+ W_k=(\mu A W_{k-1})\wedge(B_0 W_{k-1}),\qquad
+ L_s=(\nu R L_{s-1})\wedge(VL_{s-1})\wedge(UL_{s-1}).
+\]
+Set the top coefficients at $3k$ and $6s$ to one after each
+step. Replace each $O$ by $Z$. Replace the coefficient $D_i$ of
+each odd cycle by $\lfloor 2iD_i/\ell\rfloor$ for $i<\ell$, retaining
+$D_\ell=1$. In particular the triangle has factor $Y=x^2(4+x)$.
+
+\begin{lemma}\label{weights}
+Let $F'$ be the product with these replacements and ordinary weights
+on the exterior. A height-$h$ tree for the parity promise satisfies
+\[
+             \coe d \frac{F'}{1-x^2}\le 2^h.
+\]
+The same inequality holds on an exact layer with $d<n$ and a nonempty
+family of inputs.
+\end{lemma}
+
+\begin{proof}
+The exact-size claim follows by Lemma~\ref{sync}. We prove the
+parity claim by induction on height. The exterior conditions can be
+any increasing family. Known good items can be deleted. If there is
+a feasible configuration with a good item, a designated component
+admits at least two configurations on the same global layer.
+For $K,S,O$ the respective lower bounds are three, six and four.
+These follow by reading the coefficients below top degree. If the
+component is entirely defective, exchange one of its items with a
+good exterior item. For a cycle, use rotations in a mixed layer.
+This settles height zero, since top coefficients are one and empty
+families have weight zero.
+
+A query missing the designated components just splits the exterior
+polynomial. A query meeting an odd cycle permits pinning one tested
+cycle item defective in the positive branch. Rotational symmetry
+retains $iD_i/\ell$ configurations at size $i$, sufficient to pay for
+the query when doubled. The cycle is then part of the ordinary
+exterior. In the other cases write
+\[
+ H=x(2+x),\qquad G=x^3(4+4x+x^2),\qquad J=x^2(3+x)
+\]
+for the polynomials when one specified $K$ item, one specified outer
+$S$ item in $\{d,e,f\}$, or item $a$ of $O$, respectively, is good.
+
+For a positive restriction we can use twice its weight. Each
+compressed disjoint pair supplies a further factor of two by
+Lemma~\ref{compress}. The table lists sufficient coefficientwise
+comparisons. For two or three components, a specified position is
+taken in each, with at least one of these positions defective.
+All other tested positions may be ignored in that branch.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Positions touched & Required comparison\\
+\midrule
+Two in one $K$ & $B_0\preceq 2(A-x)$\\
+An inner item of $S$ & $U\preceq 8x^3(1+x)^3$\\
+Two outer items in one $S$ & $U\preceq 2(R-x^3(2+x))$\\
+Two different $K$ & $B_0^2\preceq 2(A^2-H^2)$\\
+Outer items of two different $S$ & $U^2\preceq 2(R^2-G^2)$\\
+One $K$ and one outer $S$ & $B_0U\preceq 2(AR-HG)$\\
+Item $h$ of $O$ & $Z\preceq 2x^2(3+3x+x^2)$\\
+Item $b$ or $c$ of $O$ & $Z\preceq 4x^2(1+x)^2$\\
+Item $a$ of $O$ and one $K$ & $B_0 Z\preceq 2(AP-HJ)$\\
+Item $a$ of $O$ and one outer $S$ & $VZ\preceq 2(RP-GJ)$\\
+Item $a$ in three distinct $O$ & $Z^3\preceq 2(P^3-J^3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, pinning an inner item of $S$ leaves two disjoint
+positive pairs and one free item. The two pair compressions and the
+first answer account for the factor eight. Empty restrictions contribute
+zero. If a child requiring $r$ compressions has just the all-defective
+input, its weight after applying the factors is at most $2^r$.
+The parent has at least three inputs for $r=1$ and at least six for
+$r=2$, so $2^r\le 2^{h-1}$ as needed. When a non-full input remains,
+a pair compression preserves such an input.
+
+It remains to cover a single $K$ item, a single outer item of $S$ or
+the $a$ positions of one or two $O$ components, possibly accompanied
+by ordinary exterior items. Combine the two child bounds with
+multipliers $\alpha,2-\alpha$ on the positive and negative branches.
+Their sum is at most $2^h$. If the exterior already hits the query,
+only the first branch contributes. Otherwise the three comparisons are
+\begin{align*}
+ B_0&=\mu(A-H)+(2-\mu)2x(1+x),\\
+ V&=\nu(R-G)+(2-\nu)4x^3(1+x)^2,\\
+ Z^u&\preceq \tfrac43(P^u-J^u)+\tfrac23Y^u,\qquad u=1,2 .
+\end{align*}
+The first two negatives leave one and two disjoint pairs. Each
+negative $O$ leaves a triangle. The exterior-hit comparisons use
+$\mu A,\nu R$ and $Z^u\preceq \tfrac43 P^u$. Thus the recursions
+cover both possibilities without exposing the exterior state to the
+algorithm. All comparisons follow by expansion. The table and the two
+mixed comparisons for $O$ are checked in \code{check.py}. Applying them at each degree
+and adding the allowed layers proves the claim.
+\end{proof}
+
+\subsection{A recurrence for the parity sum itself}\label{direct}
+
+There is a second way to weight $k$ isolated positive triples, retaining
+the ordinary polynomial $F$ on all other items. Here the parity sum
+is included in the recurrence. Keep $A,H$ as above and write
+$C=A^2-H^2$. Start with $T_0=(1-x^2)^{-1}$. For each $k\ge1$
+choose a number $1\le\lambda_k\le2$, set $\lambda=\lambda_k$, and put
+\[
+ X=\lambda A T_{k-1},\qquad
+ Y_0=((4-\lambda)x+4x^2+\lambda x^3)T_{k-1}.
+\]
+Choose any nonnegative row $T_k$ satisfying
+\begin{equation}\label{recursive}
+\begin{aligned}
+ T_k&\preceq X,&(1+x)T_k&\preceq Y_0+xX,\\
+ T_k&\preceq 4x(1+x)T_{k-1},&
+ T_k&\preceq 2C T_{k-2}\quad(k\ge2).
+\end{aligned}
+\end{equation}
+Rows need only be computed through the desired degree. The second
+comparison constrains coefficient $i$ by
+$\coe i Y_0+\coe{i-1}X-\coe{i-1}T_k$, with the coefficient at $-1$
+taken as zero. This uses the actual previously rounded value.
+
+\begin{lemma}\label{parity}
+For a parity promise of cap $d$ solvable in height $h$,
+$\coe d F T_k\le 2^h$.
+\end{lemma}
+\begin{proof}
+Use induction on height. At $k=0$ this is the ordinary leaf count.
+An empty problem has zero weight by $T_k\preceq 2^k A^kT_0$.
+When $k\ge1$ a feasible exterior assignment leaves a cap $i\ge k$
+on the triples. Either layer $k$ or layer $k+1$ has the prescribed
+parity and contains at least three possibilities. Thus $h\ge2$.
+
+A query disjoint from the triples splits $F$. If it meets two
+members of one triple, keep the positive restriction on those two
+members. Since $4x(1+x)\preceq2(A-x)$, the third comparison suffices.
+If it meets two triples, keep a positive pair across the two. Its
+polynomial with both original conditions is $C$, giving the last
+comparison. In both cases the touched triples can become ordinary
+exterior items.
+
+Suppose the query meets just one member of one triple. When there are
+no other queried items, take the negative answer and compress the
+remaining pair. This costs two levels and leaves factor $x(1+x)$.
+If the resulting family has only an all-defective input, the bound
+still holds since $h\ge2$.
+
+Otherwise split the exterior polynomial as $F=P_++P_-$ according
+as the exterior part of the query hits or misses. Adding a fixed
+queried exterior item to each missing set gives an injection, so
+$P_+\succeq xP_-$. Induction on the positive branch and on the
+negative branch with pair compression gives
+\begin{align*}
+ \coe d\big(AP_+ +x(1+x)^2P_-\big)T_{k-1}&\le 2^{h-1},\\
+ \coe d x(1+x)P_-T_{k-1}&\le 2^{h-2}.
+\end{align*}
+Multiply these bounds by $\lambda$ and $2(2-\lambda)$, respectively.
+They sum to $\coe d(P_+X+P_-Y_0)\le2^h$. Finally
+\[
+ P_+X+P_-Y_0-FT_k
+ =(P_+-xP_-)(X-T_k)+P_-\big(Y_0+xX-(1+x)T_k\big)
+ \succeq0.
+\]
+This proves the claim.
+\end{proof}
+
+The second-stage program tests 54 sequences $\lambda_k=1+e_k/40$ with integer
+$0\le e_k\le40$. The programs construct these rows by rounding the
+minimum of the bounds in~\eqref{recursive} down to a multiple of
+$2^{-30}$. The independent replay checks the resulting inequalities
+coefficient by coefficient. We take the largest final
+bound across complete sequences. Choosing an independent maximum
+for each coefficient would require an additional argument.
+
+\paragraph{An example.}
+Suppose 12 disjoint triples are positive among 46 items with 15
+defectives. The exterior polynomial is $(1+x)^{10}$. The exact layer
+has $863\,060\,184$ inputs and adding layer 13 gives $874\,751\,886$.
+Both counts fit in $2^{30}$. Taking
+$(e_1,\ldots,e_{12})=(0,13,4,3,3,3,3,3,3,3,3,3)$ gives
+\[
+ \left\lfloor\coe{15}(1+x)^{10}T_{12}\right\rfloor
+ =1\,117\,662\,724>2^{30}.
+\]
+Hence at least 31 further tests are needed. The script
+\code{coefficients.py} reproduces this example and checks the
+12,960 coefficients in all 810 rows using unbounded integers.
+
+\section{Replaying the finite proof}\label{proof}
+
+\subsection{A restricted set of replies to unrestricted queries}
+
+The initial state is $(46,15,43,\varnothing)$. Until the first
+stage hands a state to the second, its known pools have size two
+or three, two pools intersect in at most one position and each
+item appears in at most two pools. We reduce isolated pairs. Call
+items in zero, one and two pools free, private and shared. With
+$m$ pools, $c$ pairs having one private end and $j$ triangle
+components, use rule I when
+\[
+                 25(n-m-h)+14c+25j\le50
+\]
+and rule II otherwise. This score just selects which child to prove.
+
+For every informative test apply the following rules in order.
+In the positive cases it suffices to prove the indicated subfamily
+hard. Every negative answer uses the full query.
+\begin{enumerate}
+\item Pin a tested shared item defective if present. If two private
+items from one triple are queried, take these two as a positive pair.
+\item Under rule I, pin a queried private end of a pair defective.
+\item If two private items remain in the query, select two in
+different pools as a positive pair.
+\item Answer a singleton negatively.
+\item For three or more items, under rule I choose two free items as
+a positive pair. Under rule II pair a queried private end of a pair
+with one free item if present. Otherwise take a positive triple of
+free items, or of the sole private item and two free items.
+\item For two free items or a private triple item and a free item,
+take a positive pair under rule I and a negative answer under rule II.
+The remaining case pairs the private end of a pair with a free item
+under rule II and takes a positive answer.
+\end{enumerate}
+These rules preserve the stated incidence conditions after reduction.
+All permutations within one class of identically incident items give
+equivalent problems. The assertions are proved recursively with the
+height decreased at each query, and decreased further by any pair
+compressions. With one good item all the constraints are automatic.
+With two good items and $n\ge5$, at least $n-2$ tests are needed.
+One can pin a queried item defective repeatedly until five items
+remain. At most five pairs are then forbidden by the degree bound,
+leaving at least five good pairs and requiring three further tests.
+
+\subsection{Checking a list of states}
+
+Each row in \code{proof46.cert} gives $n,d,h$ followed by the masks
+of the positive pools in decimal. Both programs check all rows.
+A previously established state applies at the same or a smaller height.
+A relabeling used for reuse must preserve the complete incidence
+relation and the number of free items.
+
+At a nonterminal row enumerate tests by intersection counts within
+identical incidence classes. For $k$ isolated triples the numbers
+$a,b$ met in one and two positions satisfy $a+b\le k$. These two
+counts suffice up to exchanges of the triples. Meeting an entire
+triple forces a positive answer. For nine triples there are 55
+pairs $(a,b)$, including $(0,0)$. The factors on a negative branch
+are $2x+x^2$ and $x$, respectively. Other components are counted
+by inclusion--exclusion. The positive count is obtained by
+subtraction, leaving untouched triples separate when applying
+Lemma~\ref{parity}.
+
+A test with no negative exact candidate and all its extensions are
+uninformative. Otherwise a hard positive restriction rules out all
+supersets. In using a parity count at an informative first test we
+retain that test in Lemma~\ref{sync}. The positive family of a
+subquery is contained in the positive family of any larger query
+on the same parity promise. A negative lower bound alone rules out
+only that query. If counting does not suffice, check the negative
+state or a positive restriction by reduction to earlier rows or
+terminal bounds. Thus proving the list does not require trusting
+the procedure that found it.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+The first replay uses 87 early handoff hints. It checks the first
+stage and passes 7,459 obligations to the verified list. The
+independent replay needs only the list. It reconstructs the proof
+from the unrestricted root with its own component recognition,
+coefficient arithmetic and query enumeration. The two traversals can finish a state at different points. Their
+counts are given below.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Two-stage replay & Independent replay\\
+\midrule
+First-stage state checks & 1,088,040 & 790,816\\
+Rows checked & 164,200 & 164,200\\
+Query prefixes examined in the list & 17,937,143 & 19,454,827\\
+Explicit branch checks in the list & 1,060,517 & 1,070,599\\
+\bottomrule
+\end{tabular}
+\end{center}
+The simultaneous bounds of Lemma~\ref{weights} are evaluated
+with downward rounding at each recursion, to multiples of $2^{-30}$
+in the second stage. The first stage uses a $2^{-18}$ grid for
+triples. All comparisons are upper constraints on the newly chosen
+weights, so replacing them by these smaller nonnegative values is valid.
+Both replays exclude height 43. This proves the lower bound.
+The upper bound in~\eqref{pair} is 44.
+\end{proof}
+
+\clearpage
+\section{Verification and scope}
+
+From the \repo, enter \code{supplements/range49}. Run
+\code{bash run.sh} and \code{bash run\_audit46.sh}. The first uses
+Python 3.10 or later and both require a C++17 compiler with 128-bit
+integer support. Leave assertions enabled. The second also runs
+small-instance comparisons with minimax search, including a check
+that pinning a defective updates both population and defective count.
+For the 46-item run a signed inclusion--exclusion sum is bounded
+in absolute value by $2^{26+46}$ before cancellation. Each weighted
+component occupies at least three items and adds a factor of at most
+two relative to ordinary counts. A product of two scaled tables
+before rescaling is bounded by $2^{60+46+15}=2^{121}$, within
+signed 128-bit arithmetic.
+
+The two programs share the data and mathematics, so their agreement
+tests the implementations but cannot establish the soundness of a
+common lemma.
+
+The file \code{Range.lean} states the exclusion of height 43 explicitly
+as a hypothesis. Lean 4.33.1 checks the deduction of
+Corollary~\ref{threshold}, the next dichotomy, and
+\[
+ M(46,15)=M(47,15)=44,\qquad M(47,16)=M(48,16)=46 .
+\]
+The numerical lower bound in this supplement uses the program
+replays. The main paper contains unconditional Lean proofs of the
+threshold through 46 items. Its search is separate from these replays.
+
+This research draft has not been peer reviewed. AI assistants
+contributed to the mathematics, implementation, verification and
+writing.
+
+\begin{thebibliography}{9}
+\bibitem{hhw}
+M.~C. Hu, F.~K. Hwang and J.~K. Wang.
+\href{https://doi.org/10.1137/0602011}{A boundary problem for group testing}.
+\emph{SIAM Journal on Algebraic Discrete Methods} \textbf{2} (1981), 81--87.
+\bibitem{leu}
+M.-G. Leu.
+\href{https://doi.org/10.1017/S1446181108000175}{A note on the Hu--Hwang--Wang conjecture for group testing}.
+\emph{The ANZIAM Journal} \textbf{49} (2008), 561--571.
+\bibitem{nick}
+NickPlaysCrypto.
+\href{https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933}{Nine defectives among 27 items can be identified in 25 tests}.
+GitHub pull request 933, 15 December 2026.
+\bibitem{spergel}
+C.~D. Spergel.
+\href{https://doi.org/10.5281/zenodo.25612611}{Counterexamples to the Hu--Hwang--Wang conjecture for adaptive group testing at every $d\ge9$}.
+Preprint, version 1.4.0, 2026.
+\bibitem{main}
+pphy96826-coder.
+\href{https://github.com/pphy96826-coder/A-Boundary-Problem-for-Group-Testing/blob/7aeaf5686611b9ab6c5d7c94e25969a27554ffee/paper/main.pdf}{A formally verified counterexample to the Hu--Hwang--Wang conjecture in adaptive group testing}.
+Research draft, revision \code{7aeaf56}, 2026.
+\end{thebibliography}
+\end{document}

@@ -19,7 +19,7 @@ M(n,d)=n-1\iff d\ge d_\ast(n)\iff n\le B(d),\qquad
 B(1)=3,\qquad B(d+1)=M(B(d)+2,d)+3.
 $$
 
-Each increment of $B$ is two or three. **For every $d\le15$ or $n\le46$** the [Lean proof](lean/Beyond/Fifteen.lean) establishes
+Each increment of $B$ is two or three. **For every $d\le16$ or $n\le49$** we have the following criterion.
 
 $$
  M(n,d)=n-1\quad\Longleftrightarrow\quad
@@ -29,9 +29,11 @@ $$
  \end{cases}
 $$
 
-Hence $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le46$. In particular $d_\ast(27)=10$. The latter expression is a **lower bound** at every $n\ge27$.
+Hence $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3\rfloor+1$ for $27\le n\le49$. In particular $d_\ast(27)=10$. The latter expression is a **lower bound** at every $n\ge27$.
 
-**Open question.** Does $n<3d$ always imply $M(n,d)=n-1$? A first strict failure would have at least 47 items and at least 16 defectives. The next case is governed by $M(46,15)$. The value 43 would give $d_\ast(47)=17$, while 44 would give $d_\ast(47)=16$. Saving one test on the diagonal does not settle the limiting ratio. See [equivalent criteria](supplements/single) and [a difference test](supplements/extra).
+**How far the proofs reach.** The [unconditional Lean proof](lean/Beyond/Fifteen.lean) covers $d\le15$ or $n\le46$. Beyond it, two [program replays](supplements/range49) prove $M(46,15)>43$. The pair upper bound gives equality at 44. The [Lean implications](supplements/range49/Range.lean) take the numerical exclusion as a hypothesis and yield $B(16)=47$ and the criterion through 49 items.
+
+**Open question.** Does $n<3d$ always imply $M(n,d)=n-1$? A first strict failure would have at least 50 items and 17 defectives. If $M(49,16)=46$ then $d_\ast(50)=18$. If $M(49,16)=47$ then $d_\ast(50)=17$. Saving one test on the diagonal does not settle the limiting ratio. See [equivalent criteria](supplements/single) and [a difference test](supplements/extra).
 
 ## What to check first
 
@@ -40,6 +42,8 @@ Hence $d_\ast(n)=\lceil n/3\rceil$ for $2\le n\le26$, and $d_\ast(n)=\lfloor n/3
 | $M(26,8)=23$, $M(27,9)=25$ and $M(27,10)=26$ | [Lean statements and OR trees](lean/HHW.lean) and [executable certificates](certificates) |
 | Smallest failure and classification of all $n=3d$ | [Complete](lean/Complete.lean) |
 | $M(37,12)=35$, $M(40,13)=38$, $M(43,14)=41$ | [37](lean/Scale37.lean), [40](lean/Scale40.lean), [43](lean/Scale43.lean) and [an independent calculation](supplements/finite) |
+| $M(46,15)=44$ and $M(47,16)=46$ | [Paper](supplements/range49/range49.pdf) and [two independent programs](supplements/range49) |
+| $M(33,10)=M(34,10)=M(35,10)=30$ and $M(36,11)=M(37,11)=M(38,11)=33$ | [Disjoint triples and a restriction on optimal openings](supplements/stretch) |
 | For all $d\ge9$, a one-test saving at $3d$ requires and admits an allowance of nine tests of size at least three per path | [Theorem](lean/Beyond/Allowance.lean) and [12,209-row lower certificate](lean/Budget/Eight.lean) |
 | For $d\ge10$, pools of at most three items suffice to save a test at $3d$. Pairs and singletons alone cannot do so | [Least width](lean/Budget/TripleRange.lean) and [explicit trees](supplements/width/triples) |
 | For $n>d\ge8$, $M(n,d)\le\min\{n-1,2d+\lfloor n/3\rfloor-1\}$ | [Construction](supplements/shift) and [Lean proof](lean/Beyond/Tail.lean) |
@@ -65,6 +69,9 @@ Use Lean 4.33.1 with its bundled standard library for the proofs. No raw tree or
 | `bash verify.sh lean` | Build the full Lean source proofs and check the axiom reports |
 | `bash verify.sh replay` | Build, then replay proof terms in a fresh Lean checker |
 | `bash verify.sh finite` | Verify independent lower certificates at 37, 40 and 43 items |
+| `bash verify.sh range49` | Check the 46-item lower bound from the unrestricted root with both programs |
+| `bash verify.sh stretch` | Reproduce 36 lower bounds giving 108 exact costs with up to eight prior positive triples |
+| `bash verify.sh supplement-lean` | Check the new implications, 39 unconditional costs and the matching lemma |
 | `bash verify.sh check` | Run the quick check, Python audits, generator checks and supplemental computations |
 | `bash verify.sh trees` | Replay the ten original decision trees in Python and C++ |
 | `bash verify.sh odd` | Verify the three successive constant stretches with eight defectives |

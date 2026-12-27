@@ -1,0 +1,423 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[margin=27mm,top=25mm,bottom=26mm,headheight=21pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{075D65}
+\definecolor{running}{HTML}{525B66}
+\hypersetup{pdftitle={Exact costs with disjoint positive triples and an obstruction to optimal openings},
+  pdfauthor={pphy96826-coder},colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{running}Positive triples and optimal openings}
+\fancyhead[R]{\small\color{running}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\F}{\mathcal F}
+\clubpenalty=10000 \widowpenalty=10000
+\setlength{\emergencystretch}{1.5em}\raggedbottom
+\title{\Large\bfseries Exact costs with disjoint positive triples\\
+and an obstruction to optimal openings}
+\author{pphy96826-coder}\date{}
+\begin{document}
+\maketitle\vspace{-1.7em}
+\begin{abstract}
+For ten defectives the exact worst-case costs at 33, 34 and 35 items
+are all 30. For eleven defectives the costs at 36, 37 and 38 items
+are all 33. We obtain these values as part of a table with prior
+positive tests. The table also constrains adaptive openings on
+$3d$ items for $9\le d\le12$. Among the first $d-5$ tests on the
+all-positive path of an optimal tree, some nonempty subcollection
+of $j$ tests must use fewer than $3j$ distinct items. This applies
+even to overlapping pools of arbitrary size.
+\end{abstract}
+
+\section{Exact costs}
+Among $n$ labelled items an unknown set $D$ of exactly $d$ defectives
+is to be identified without error. A test on any nonempty set $Q$
+reports whether $D\cap Q\ne\varnothing$. The next test may depend on
+every preceding answer. Let $T(n,d,k)$ denote the minimum worst-case
+number of further tests given that $k$ specified pairwise disjoint
+triples are positive, with no other prior information.
+The initial information is free. Put $M(n,d)=T(n,d,0)$.
+
+\begin{theorem}\label{main}
+In every row of Table~\ref{table} and for each $s\in\{0,1,2\}$,
+\[
+          T(3d+3r+s,d,k)=3d+r-1-k .
+\]
+All the upper bounds admit pools of size at most four.
+\end{theorem}
+\begin{table}[h]
+\centering
+\begin{tabular}{ccclc}
+\toprule
+$r$ & $d$ & Population & Allowed $k$ & Further tests\\
+\midrule
+0 & 9  & 27--29 & 4, 5, 6, 7 & $26-k$\\
+0 & 10 & 30--32 & 5, 6, 7 & $29-k$\\
+0 & 11 & 33--35 & 6, 7 & $32-k$\\
+0 & 12 & 36--38 & 7, 8 & $35-k$\\
+\midrule
+1 & 8  & 27--29 & $0,\ldots,4$ & $24-k$\\
+1 & 9  & 30--32 & $0,\ldots,5$ & $27-k$\\
+1 & 10 & 33--35 & $0,\ldots,6$ & $30-k$\\
+1 & 11 & 36--38 & $0,\ldots,6$ & $33-k$\\
+\bottomrule
+\end{tabular}
+\caption{Each population interval includes both endpoints. The table has
+36 choices of $(r,d,k)$ and 108 choices of $(n,d,k)$.}
+\label{table}
+\end{table}
+The cases $k=0$ in the last two rows give the six unrestricted values
+in the abstract. They extend the shorter exact stretches in~\cite{odd}.
+
+\section{The opening obstruction}
+The conditional lower bounds carry information about the structure
+of an optimal tree even when no tests have been specified beforehand.
+
+\begin{lemma}\label{representatives}
+Let $Q_1,\ldots,Q_k$ be the first pools along a path of positive
+answers from the root of an exact-$d$ tree. Suppose
+\begin{equation}\label{hall}
+  \left|\bigcup_{i\in I} Q_i\right|\ge 3|I|
+       \qquad\text{for every } I\subseteq\{1,\ldots,k\}.
+\end{equation}
+If $k\le d<n$, the height of the original tree is at least
+$k+T(n,d,k)$.
+\end{lemma}
+\begin{proof}
+Make three copies of each index $i$, each with allowed labels $Q_i$.
+Any collection of copies representing indices $I$ has at most $3|I|$
+members. By~\eqref{hall}, its union of allowed labels contains at least
+as many labels as it has members.
+
+For completeness, any finite family of lists with this union property
+admits distinct representatives. Induct on its size, the assertion for
+zero or one list being immediate. If a nonempty proper subfamily is
+tight, meaning its union has exactly its own size, first match that
+subfamily by induction. Remove its union from every remaining list.
+For any collection of remaining lists, apply the original property
+to that collection together with the tight subfamily and subtract the
+size of the removed union. This gives the needed property after
+removal, so a second induction matches all remaining lists. If there
+is no tight proper subfamily, choose any label for one list, discard
+the list and erase that label everywhere else. Every nonempty
+collection of remaining lists initially had at least one label to
+spare. Induction again applies.
+
+The three representatives of index $i$ form a triple $P_i\subseteq Q_i$,
+and these triples are disjoint. Every $d$-set meeting all $P_i$ follows
+the specified $k$ positive answers, by induction along that path.
+Such $d$-sets exist by choosing one member of each $P_i$ and then
+padding to size $d$. Restrict the continuation to this family.
+It solves the conditional problem with the $k$ positive triples,
+so its height is at least $T(n,d,k)$, proving the claim.
+\end{proof}
+
+\begin{corollary}\label{opening}
+For $9\le d\le12$ consider any tree of height at most $3d-2$ for
+$3d$ items. Among its first $d-5$ pools on the all-positive path,
+some $j\ge1$ pools have union of size at most $3j-1$.
+In particular this path cannot start with $d-5$ disjoint pools
+each of size at least three.
+\end{corollary}
+\begin{proof}
+After $\ell<d-5$ positive answers, choose one item from each tested
+pool. Their union has size at most $\ell<d$ and has at least two
+extensions to a $d$-set because $3d>d$. Thus this path has the
+required length. If~\eqref{hall} held at $k=d-5$, Lemma~\ref{representatives}
+and the first four rows of Table~\ref{table} would force height at
+least $k+3d-1-k=3d-1$. This is a contradiction.
+\end{proof}
+The height $3d-2$ is optimal for these four values of $d$ by~\cite{boundary}.
+The assertion gives a necessary condition, without claiming that a
+particular shorter opening extends to an optimal tree.
+
+\section{Extending an endpoint}
+\begin{lemma}\label{extend}
+Let $d\ge8$, $0\le k<d$ and $r\ge0$ be integers. If
+$T(3d+3r,d,k)>3d+r-2-k$, then for $s=0,1,2$
+the cost $T(3d+3r+s,d,k)$ equals $3d+r-1-k$.
+Width four suffices for the upper bound.
+\end{lemma}
+\begin{proof}
+A tree on a larger population solves the smaller problem by making the
+extra free labels known good, deleting them from every test and
+skipping tests with a determined answer. This proves the lower bound
+for each $s$. For the upper bound it suffices by the same argument
+to use $3d+2+3r$ labels.
+
+We use the conditional row of~\cite{shift}, Proposition~2.1 with path
+length zero. On $3d+2$ labels with $a<d$ disjoint positive triples,
+it gives a tree of height at most $3d-1-a$ and width at most four.
+For $r=0$ apply it immediately with $a=k$. Otherwise, starting with
+the $k$ known positive triples, test unused disjoint triples until
+either $r$ new negatives or $d-k$ new positives have occurred.
+At most $r+d-k-1$ triples are needed, and the number of free
+labels is $3(d-k+r)+2$.
+
+If the last answer is the $r$th negative, remove the $3r$ known good
+labels. With $a$ positives including the $k$ initial ones, the total
+cost is at most
+\[
+        r+a-k+(3d-1-a)=3d+r-1-k .
+\]
+If instead the $d$th positive triple is obtained, these $d$ triples
+exhaust the defectives, one in each. At most $2d$ more singleton
+tests suffice. The combined cost is at most $r+d-k-1+2d$ as required.
+\end{proof}
+The formal theorem \code{marked\_upper} in \code{Stretch.lean} also
+bounds the numbers of subsequent large tests and positive large tests
+by $d+2+r-k$ and $d+1-k$ respectively. Here large means size at
+least three. The theorem \code{marked\_exact} takes the left endpoint
+exclusion as an explicit hypothesis.
+
+\section{Two reductions for the finite exclusions}
+
+A state has a set of labels, a prescribed number of defectives, and
+a list of pools required to be positive. Its feasible inputs are
+the sets of the prescribed size meeting every listed pool.
+Restricting a state to fewer feasible inputs never increases the
+minimum height. Fixing a label good permits its deletion. Fixing a
+label defective permits its deletion together with every pool
+containing it and decreases the defective count by one. In either
+case, skip any future test whose answer becomes known.
+
+\begin{lemma}\label{block}
+Suppose the only condition on a block of $m\ge2$ items is that it
+contains at most one good item. All other positive conditions are
+disjoint from the block. If $n>d$ and reducing the block size by
+one and the defective count by one leaves a nonempty problem,
+the original minimum height is at least one more than that of
+the reduced problem. A block of size one imposes no condition.
+\end{lemma}
+\begin{proof}
+Each reduced input extends by making the new label defective.
+Some reduced input has exactly one good block member. Indeed if
+the block is all defective, interchange a block member with an
+outside good item. Such an item exists since the number of good
+items is unchanged and positive. No outside positive condition is
+lost. For this input the position of the good member in the enlarged
+block can be chosen in at least two ways. Hence the original tree
+has height at least one, and at least two if the reduced problem
+has more than one input.
+
+Induct on the height $t$ of the original tree. A unique reduced
+input needs zero tests. Otherwise $t\ge2$. If the first test touches
+the block, fix a tested block member defective. Identify the remaining
+block with the smaller one by any bijection, and follow the positive
+branch. This solves the reduced problem within $t-1$ tests.
+If the test misses the block, repeat it on the reduced problem.
+Each nonempty reduced branch extends to the same original branch.
+For a negative answer remove the tested good labels, and for a
+positive answer add the tested pool to the outside conditions.
+When a good label remains, induction gives height at most $t-2$
+for the reduced branch. If no good label remains, all remaining
+statuses are known and $t-2\ge0$ suffices. The original tree thus
+gives height at most $t-1$ on the reduced problem in all cases.
+\end{proof}
+
+\begin{corollary}\label{five}
+Suppose an isolated component on $a,b,c,d',e$ consists of the
+four positive pools $ac,bd',abe,cd'e$. Remove its conditions,
+replace its five labels by two free labels, and reduce the defective
+count by three. If $n>d$ and this smaller state is nonempty, the
+original state costs at least three more tests than the smaller one.
+\end{corollary}
+\begin{proof}
+Strengthen the component by requiring at most one good member in
+each of the blocks $\{a,c,e\}$ and $\{b,d'\}$. This implies positivity
+of $ac$ and $bd'$, and also of $abe$ and $cd'e$ since each of the latter
+contains two members of the first block. Apply Lemma~\ref{block}
+twice on the first block and once on the second. The intermediate
+states are nonempty by successively adding defective labels to an
+input of the final smaller state. The total number of good items
+does not change. The strengthened family is a restriction, so its
+lower bound also applies to the original state.
+\end{proof}
+
+\begin{lemma}\label{transport}
+Suppose $T(m,r,q)>h$ with $m\ge3q+1$ and a feasible input.
+Take $n>d$ items with $a$ disjoint positive pools, each of size
+at least three, and no other conditions. Write $j=d-r$. If
+\[
+ j\ge0,\qquad n-d\ge m-r,\qquad a\le d,\qquad a\le q+j ,
+\]
+the cost exceeds $h+j$.
+\end{lemma}
+\begin{proof}
+Let $b=\max(0,a-q)$. Restrict $b$ pools to specified positive
+pairs and each remaining pool to a specified positive triple.
+Use Lemma~\ref{block} on the $b$ isolated pairs. Make $j-b$
+further compressions, each time requiring a pair of free labels
+to be positive before compressing it. At the end there are
+$n-j\ge m\ge3q+1$ items, with at most $q$ triples.
+Consequently at least two free labels are available before the
+last extra compression, and hence before each earlier extra one.
+
+The remaining defective count is $r$. Add disjoint positive triples
+among the free labels until there are $q$ of them and fix $n-j-m$
+other free labels good. This realizes the certified problem.
+Reversing the steps on a feasible input shows all the intermediate
+restrictions were nonempty. Each compression adds one to the lower
+bound. Thus the height is greater than $h+j$.
+\end{proof}
+
+\section{Finite proof and verification}
+
+\begin{proposition}\label{finite}
+For all 36 choices of $(r,d,k)$ in Table~\ref{table},
+\[
+             T(3d+3r,d,k)>3d+r-2-k .
+\]
+\end{proposition}
+\begin{proof}[Computer-assisted proof]
+The command \code{bash run.sh} in this supplement executes the
+following finite calculation. It uses the verified reductions,
+weighted bounds and query enumeration of~\cite{finite,odd}.
+We specify how the earlier checks are used and how the additional
+obligations are discharged. A proposed expansion is a tuple
+$(n,d,k,E,t)$ with $k$ isolated positive triples, a list $E$ of
+other positive components, and excluded height $t$. A component
+lists its pools as bit masks on local labels. All components are
+disjoint. Unused labels are free.
+
+\paragraph{Stage one.}
+For $r=1$ the program \code{reach.cpp} starts separately at each
+$k$ in the row. It uses the two-region traversal of~\cite[Section 2]{finite}
+for the larger roots, with threshold 50. For every first query
+it suffices to reject a restriction of one branch. A tested item
+shared by two marks can be fixed defective. Two tested private
+members of one triple can be required to form a positive pair.
+Otherwise distinct touched marks can be joined by a positive pair
+of tested private items, unless the rule first fixes one such item
+defective. With at most one touched mark the remaining cases use
+free items. A singleton may be declared good. For two items, use
+the specified negative answer or require the tested pair positive.
+For larger queries, a tested pair or triple indicated by the region
+rule suffices. As in~\cite{finite}, occurrences of a private item
+in a positive pair take priority where required. Every restriction
+decreases the remaining budget. Isolated positive pairs also use
+Lemma~\ref{block}. The arguments apply unchanged to $k$ initial triples,
+which meet all incidence conditions of that traversal.
+
+The program uses the parity leaf bound of~\cite[Section 5]{finite}
+and its weighted bound for isolated triples. Some states are printed
+for the second stage. Besides the usual count comparison, a state
+consisting of triples and at least one component of
+Corollary~\ref{five} may be printed when all components are of
+these two types. At $n=36$ a list of 17 further states can also
+trigger this handoff. Each emitted state must pass the second stage.
+The following counts are after normalizing and merging the emitted
+states for each full row.
+\begin{center}
+\begin{tabular}{rrl r}
+\toprule
+$n$ & $d$ & Emitted for increasing $k$ & Distinct\\
+\midrule
+27 & 8 & 30, 30, 28, 21, 1 & 30\\
+30 & 9 & 91, 91, 88, 69, 35, 1 & 91\\
+33 & 10 & 244, 244, 238, 200, 128, 43, 1 & 244\\
+36 & 11 & 694, 694, 688, 612, 403, 203, 1 & 694\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Stage two.}
+The Python routine \code{ways} from~\cite{odd} enumerates every
+informative first query up to permutations of identical membership
+classes. An isolated triple contributes zero, one or two tested
+members. Touching all three forces the answer positive. For each
+other component the query takes a prefix of each class, and any
+number of free items is allowed. If a partial query already has too
+many positive inputs, extending it cannot help. Queries with the same
+negative residual state share that check. Their positive restrictions
+are tested on every required representative.
+
+For each resulting query the checker proves either a leaf inequality
+on a branch, or impossibility on a restriction at strictly smaller
+height. The weights on components untouched by a positive restriction
+can be retained. This uses the parity and weighted inequalities
+of~\cite[Sections 3--5]{finite} and the single mixed test inequality
+of~\cite[Section 6 of the second verification]{odd}. In particular,
+fixing a tested item defective decreases both $n$ and $d$ by one
+before any further simplifications. The input files only authorize
+expansion of specified states. A state enters the cache of proved
+exclusions only after no informative query survives. This gives
+induction on height within each batch.
+
+\paragraph{Order of the batches.}
+First recheck the two seed tables of~\cite{odd} for $(20,6)$ and
+$(23,7)$. Use only their verified rows with disjoint triples in
+Lemma~\ref{transport}. Check $M(23,6)>18$ and $M(26,7)>21$ by the
+second stage. Then check the $r=1$ batches for $d=8,9,10$ in order
+using both stages. Recheck $M(30,8)>24$, the exclusion at height
+23 on 30 items with eight defectives and one positive four-item
+pool, and $M(33,8)>25$. The four-item exclusion persists for larger
+populations and a single larger positive pool by retaining four
+members of it and fixing extra labels good.
+
+Next check $r=0$ for $d=9,10$ and for $(d,k)=(11,7)$ as one batch,
+then $(11,6)$ separately. For these and the final $r=0$ batch we
+start directly at stage two. From here onward allow the restriction
+of Corollary~\ref{five}. Check $r=1,d=11$ with both stages and
+finally $r=0,d=12$ at $k=7,8$. Lemma~\ref{transport} uses a batch
+only after all its claims have been proved. Thus no endpoint
+depends circularly on its own verification.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Proposition~\ref{finite} gives the hypothesis of Lemma~\ref{extend}
+for each row and every indicated $k$. The lemma gives the three
+matching heights and the width bound.
+\end{proof}
+
+\paragraph{Scope.}
+The finite exclusions in Proposition~\ref{finite} use C++ and Python.
+The companion Lean file proves the upper construction and the
+implications from the lower bounds. Its statements expose these
+numerical hypotheses directly. The finite table makes no assertion
+about all larger $d$.
+
+\section{Two complete columns}
+
+\begin{corollary}
+For $d=10,11$ and $d<n\le3d+5$,
+\[
+ M(n,d)=
+ \begin{cases}
+  3d-2 & \text{if }n=3d,\\
+  \min\{n-1,2d+\lfloor n/3\rfloor-1\} & \text{otherwise}.
+ \end{cases}
+\]
+\end{corollary}
+\begin{proof}
+For $d<n<3d$ the boundary theorem of~\cite{boundary} gives $n-1$,
+equal to the displayed minimum. At $n=3d,3d+1,3d+2$ the values
+are $3d-2,3d-1,3d-1$ by the same endpoint calculation
+(\code{band\_of\_endpoint} in the Lean development).
+The final three values are $3d$ by Theorem~\ref{main} with $r=1,k=0$.
+These agree with the formula. The formal implication is
+\code{column} in \code{Stretch.lean}.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{boundary}
+pphy96826-coder, \emph{A boundary problem for group testing},
+main paper and accompanying proofs.
+\bibitem{shift}
+pphy96826-coder, \emph{A uniform upper bound for adaptive group
+testing by disjoint triples and paths}, Section~2.
+\bibitem{finite}
+pphy96826-coder, \emph{Finite lower bounds for adaptive OR group
+testing}, verification guide, Sections~1--5.
+\bibitem{odd}
+pphy96826-coder, \emph{Nine consecutive exact costs with eight
+defectives}, second verification and seed tables.
+\end{thebibliography}
+\end{document}
